@@ -122,6 +122,8 @@ export function EjnvWorkspaceClient() {
         }
       } else if (topic === 'dakshana-ncst') {
         setInput('Compare Dakshana NCST vs JDST eligibility and selection rules');
+      } else if (topic === 'campus-life') {
+        setInput('Explain JNV campus life, daily routine, 4 houses, mess system, and A-Z packing checklist');
       } else if (topic && topic.startsWith('career-')) {
         const goal = POST_JNV_CAREER_GOALS.find((x) => `career-${x.slug}` === topic);
         if (goal) {

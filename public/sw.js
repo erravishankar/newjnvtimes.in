@@ -6,12 +6,12 @@
    - Network-Only: /api/** (incl. /api/ejnv-tutor), /admin*, Firebase Auth/Firestore
    ========================================================================== */
 
-const CACHE_VERSION = 'jnvtimes-sw-v8';
+const CACHE_VERSION = 'jnvtimes-sw-v9';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const PAGES_CACHE = `${CACHE_VERSION}-pages`;
 
 const PRECACHE_STATIC = ['/assets/favicon.svg', '/assets/og-image.svg', '/offline.html'];
-const PRECACHE_PAGES = ['/', '/e-jnv', '/jnvst-prep', '/jnvst-prep/omr', '/partners/dakshana', '/partners/dakshana/ncst-vs-jdst', '/partners/dakshana/campuses', '/partners/dakshana/checklist', '/products', '/services', '/careers', '/courses', '/notes', '/directory', '/resources', '/faq', '/offline'];
+const PRECACHE_PAGES = ['/', '/e-jnv', '/jnvst-prep', '/jnvst-prep/omr', '/partners/dakshana', '/partners/dakshana/ncst-vs-jdst', '/partners/dakshana/campuses', '/partners/dakshana/checklist', '/products', '/services', '/careers', '/courses', '/notes', '/directory', '/resources', '/faq', '/campus-life', '/offline'];
 
 const BYPASS_HOST_PATTERNS = [
   /firebaseio\.com$/i,

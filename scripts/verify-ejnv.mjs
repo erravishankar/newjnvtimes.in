@@ -133,7 +133,8 @@ const tsDatasets = [
   { file: 'data/footer-modules.ts', pairs: [['titleEn', 'titleHi'], ['summaryEn', 'summaryHi'], ['askPromptEn', 'askPromptHi']] },
   { file: 'data/courses-catalog.ts', pairs: [['titleEn', 'titleHi'], ['subtitleEn', 'subtitleHi'], ['durationEn', 'durationHi']] },
   { file: 'data/indian-exams-index.ts', pairs: [['titleEn', 'titleHi'], ['descEn', 'descHi']] },
-  { file: 'data/handwritten-notes-catalog.ts', pairs: [['titleEn', 'titleHi'], ['subjectEn', 'subjectHi'], ['editionEn', 'editionHi']] }
+  { file: 'data/handwritten-notes-catalog.ts', pairs: [['titleEn', 'titleHi'], ['subjectEn', 'subjectHi'], ['editionEn', 'editionHi']] },
+  { file: 'data/jnv-campus-life.ts', pairs: [['activityEn', 'activityHi'], ['titleEn', 'titleHi'], ['itemEn', 'itemHi']] }
 ];
 
 for (const ds of tsDatasets) {

@@ -68,6 +68,7 @@ export function Footer() {
       ariaHi: 'JNV Times सेवाएँ नेविगेशन',
       links: [
         { href: '/resources', labelEn: 'Printable Study Sheets', labelHi: 'प्रिंटेबल अध्ययन शीट' },
+        { href: '/campus-life', labelEn: 'JNV Campus Life A–Z', labelHi: 'JNV कैंपस जीवन A–Z' },
         { href: '/partners/dakshana', labelEn: 'Dakshana Ecosystem Guide', labelHi: 'दक्षिणा इकोसिस्टम गाइड' },
         { href: '/faq', labelEn: 'Bilingual FAQ', labelHi: 'द्विभाषी FAQ' },
         { href: '/admin/status', labelEn: 'Cache & Quota Status', labelHi: 'कैश व कोटा स्थिति' }
