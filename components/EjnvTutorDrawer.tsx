@@ -7,6 +7,7 @@ import { useLanguage } from '../app/components/LanguageProvider';
 import { answerWithNavo, type TutorLink } from '../lib/ejnvTutor';
 import { trackEjnvQuery } from '../lib/ejnvAnalytics';
 import { detectSubjectForQuery } from '../lib/ejnvQuizBridge';
+import { ExamSeasonBanner } from './ExamSeasonBanner';
 
 interface ChatMessage {
   id: string;
@@ -274,6 +275,11 @@ export function EjnvTutorDrawer() {
                   <X size={15} />
                 </button>
               </div>
+            </div>
+
+            {/* Exam-Season Static Notice */}
+            <div className="border-b px-3 py-2" style={{ borderColor: 'var(--border-subtle)' }}>
+              <ExamSeasonBanner compact onNavigate={() => setOpen(false)} />
             </div>
 
             {/* Offline Fallback Notice */}

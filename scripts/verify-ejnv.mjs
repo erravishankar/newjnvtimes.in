@@ -109,16 +109,16 @@ for (const route of ['/e-jnv', '/jnvst-prep', '/directory', '/resources', '/faq'
 
 // 6. Bilingual datasets exist and contain non-empty EN/HI arrays
 const tsDatasets = [
-  { file: 'data/jnv-syllabus.ts', pattern: /subjectHi:|titleHi:/ },
-  { file: 'data/jnvst-prep.ts', pattern: /questionHi:|titleHi:/ },
-  { file: 'data/jnvst-class6-bank.ts', pattern: /questionHi:/ },
-  { file: 'data/jnvst-class9.ts', pattern: /questionHi:/ },
-  { file: 'data/jnvst-pyq-qa.ts', pattern: /questionHi:/ },
-  { file: 'data/jnvst-papers.ts', pattern: /titleHi:/ },
-  { file: 'data/jnv-faq.ts', pattern: /questionHi:/ },
-  { file: 'data/jnv-houses.ts', pattern: /nameHi:/ },
-  { file: 'data/nvs-regions.ts', pattern: /labelHi:/ },
-  { file: 'data/starter-notices.ts', pattern: /titleHi:/ }
+  { file: 'data/jnv-syllabus.ts', pairs: [['titleEn', 'titleHi'], ['subjectEn', 'subjectHi'], ['labelEn', 'labelHi']] },
+  { file: 'data/jnvst-prep.ts', pairs: [['questionEn', 'questionHi'], ['titleEn', 'titleHi']] },
+  { file: 'data/jnvst-class6-bank.ts', pairs: [['questionEn', 'questionHi'], ['explanationEn', 'explanationHi']] },
+  { file: 'data/jnvst-class9.ts', pairs: [['questionEn', 'questionHi'], ['explanationEn', 'explanationHi']] },
+  { file: 'data/jnvst-pyq-qa.ts', pairs: [['questionEn', 'questionHi'], ['answerEn', 'answerHi'], ['solutionEn', 'solutionHi']] },
+  { file: 'data/jnvst-papers.ts', pairs: [['titleEn', 'titleHi'], ['highlightsEn', 'highlightsHi']] },
+  { file: 'data/jnv-faq.ts', pairs: [['questionEn', 'questionHi'], ['answerEn', 'answerHi']] },
+  { file: 'data/jnv-houses.ts', pairs: [['nameEn', 'nameHi'], ['descriptionEn', 'descriptionHi']] },
+  { file: 'data/nvs-regions.ts', pairs: [['labelEn', 'labelHi'], ['hqCityEn', 'hqCityHi']] },
+  { file: 'data/starter-notices.ts', pairs: [['titleEn', 'titleHi'], ['summaryEn', 'summaryHi']] }
 ];
 
 for (const ds of tsDatasets) {
@@ -128,10 +128,27 @@ for (const ds of tsDatasets) {
     continue;
   }
   const hasExportArray = /export const\s+\w+(?::[^=]+)?=\s*\[/.test(txt);
-  const enCount = (txt.match(/\b(titleEn|nameEn|labelEn|questionEn|subjectEn):/g) || []).length;
-  const hiMatches = txt.match(new RegExp(ds.pattern.source, 'g')) || [];
-  if (!hasExportArray || enCount === 0 || hiMatches.length === 0) {
-    errors.push(`Dataset ${ds.file} failed EN/HI non-empty array check (en=${enCount}, hi=${hiMatches.length})`);
+  if (!hasExportArray) {
+    errors.push(`Dataset ${ds.file} is missing an exported array`);
+  }
+  for (const [enKey, hiKey] of ds.pairs) {
+    const enCount = (txt.match(new RegExp(`\\b${enKey}:`, 'g')) || []).length;
+    const hiCount = (txt.match(new RegExp(`\\b${hiKey}:`, 'g')) || []).length;
+    if (enCount === 0 || hiCount === 0 || enCount !== hiCount) {
+      errors.push(`Schema drift in ${ds.file}: ${enKey}=${enCount} vs ${hiKey}=${hiCount}`);
+    }
+  }
+}
+
+// 6b. Dependency hygiene — no heavy paid AI SDKs bloating client/server bundle
+const pkgRaw = readText('package.json');
+if (pkgRaw) {
+  const pkg = JSON.parse(pkgRaw);
+  const allDeps = { ...(pkg.dependencies || {}), ...(pkg.devDependencies || {}) };
+  for (const banned of ['openai', '@anthropic-ai/sdk', 'langchain', '@google/generative-ai']) {
+    if (allDeps[banned]) {
+      errors.push(`Heavy/paid AI SDK dependency found in package.json: ${banned}`);
+    }
   }
 }
 

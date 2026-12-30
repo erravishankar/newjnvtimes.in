@@ -4,6 +4,7 @@ import { LanguageProvider } from './components/LanguageProvider';
 import { AuthProvider } from '../components/AuthProvider';
 import { AuthCornerModal } from '../components/AuthCornerModal';
 import { EjnvTutorDrawer } from '../components/EjnvTutorDrawer';
+import { EjnvErrorBoundary } from '../components/EjnvErrorBoundary';
 import { SiteShell } from '../components/SiteShell';
 import { LazyAnalytics, LazyCommandPalette } from '../components/DynamicOverlays';
 
@@ -66,7 +67,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <AuthProvider>
             <SiteShell>{children}</SiteShell>
             <AuthCornerModal />
-            <EjnvTutorDrawer />
+            <EjnvErrorBoundary scope="Navo e-JNV Tutor">
+              <EjnvTutorDrawer />
+            </EjnvErrorBoundary>
             <LazyCommandPalette />
             <LazyAnalytics />
           </AuthProvider>

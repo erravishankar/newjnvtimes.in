@@ -21,6 +21,7 @@ import { PrepOmrTab } from './prep/PrepOmrTab';
 import { PrepBookmarksTab } from './prep/PrepBookmarksTab';
 import { PrepPapersTab } from './prep/PrepPapersTab';
 import { PrepPyqQaTab } from './prep/PrepPyqQaTab';
+import { QaDigestCard } from './QaDigestCard';
 
 type TabId = 'overview' | 'practice' | 'mock' | 'papers' | 'qa' | 'omr' | 'saved';
 
@@ -147,7 +148,12 @@ export function JnvstPrepClient() {
       </div>
 
       {/* Active Tab Panel */}
-      {activeTab === 'overview' ? <PrepOverviewTab /> : null}
+      {activeTab === 'overview' ? (
+        <>
+          <PrepOverviewTab />
+          <QaDigestCard />
+        </>
+      ) : null}
       {activeTab === 'practice' ? (
         <PrepPracticeTab bookmarkedIds={bookmarkedIds} onToggleBookmark={toggleBookmark} />
       ) : null}

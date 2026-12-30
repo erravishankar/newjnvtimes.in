@@ -19,6 +19,9 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '../app/components/LanguageProvider';
 import { NvsRegionsStrip } from './NvsRegionsStrip';
+import { ExamSeasonBanner } from './ExamSeasonBanner';
+import { EjnvErrorBoundary } from './EjnvErrorBoundary';
+import { QaDigestCard } from './QaDigestCard';
 import { answerWithNavo, type TutorLink } from '../lib/ejnvTutor';
 import {
   downloadNotesAsTxt,
@@ -301,6 +304,8 @@ export function EjnvWorkspaceClient() {
         </p>
       </header>
 
+      <ExamSeasonBanner />
+
       <div className="grid gap-6 lg:grid-cols-[1.35fr_0.9fr]">
         {/* Full-Height Tutor Console */}
         <section className="panel-card glass flex min-h-[520px] flex-col">
@@ -349,27 +354,7 @@ export function EjnvWorkspaceClient() {
             {messages.map((m) => {
               const display = isHi ? m.textHi : m.textEn;
               const isPinned = pinned.some((p) => p.id === m.id);
-              const handleCopyParentSummary = async () => {
-    const thread = messages
-      .slice(-4)
-      .map((m) => `${m.role === 'user' ? 'Student' : 'Navo'}: ${isHi ? m.textHi : m.textEn}`)
-      .join('\n\n');
-    const planText = sevenDayPlan
-      .map((d) => `Day ${d.day}: ${isHi ? d.focusHi : d.focusEn}`)
-      .join('\n');
-    const summary = isHi
-      ? `📘 JNV Times — अभिभावक / छात्र सारांश (कक्षा ${planClass})\n\n${thread}\n\n📅 7-दिन का प्लान (${planHours} घंटे/दिन):\n${planText}\n\nhttps://jnvtimes.in/e-jnv`
-      : `📘 JNV Times — Parent / Student Summary (Class ${planClass})\n\n${thread}\n\n📅 7-Day Plan (${planHours} hrs/day):\n${planText}\n\nhttps://jnvtimes.in/e-jnv`;
-    try {
-      await navigator.clipboard.writeText(summary);
-      setSummaryCopied(true);
-      setTimeout(() => setSummaryCopied(false), 2000);
-    } catch {
-      // ignore
-    }
-  };
-
-  return (
+              return (
                 <div
                   key={m.id}
                   className={`flex flex-col gap-2 rounded-2xl border p-3.5 text-sm leading-relaxed ${
@@ -498,6 +483,7 @@ export function EjnvWorkspaceClient() {
         </section>
 
         {/* Pinned Notes & Flashcards */}
+        <EjnvErrorBoundary scope="Pinned Notes & Flashcards">
         <aside className="panel-card glass">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="panel-title">
@@ -570,9 +556,11 @@ export function EjnvWorkspaceClient() {
             </div>
           ) : null}
         </aside>
+        </EjnvErrorBoundary>
       </div>
 
       {/* 7-Day Study Plan Builder */}
+      <EjnvErrorBoundary scope="7-Day Study Plan Builder">
       <section className="panel-card glass">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -650,7 +638,9 @@ export function EjnvWorkspaceClient() {
           ))}
         </div>
       </section>
+      </EjnvErrorBoundary>
 
+      <QaDigestCard />
       <NvsRegionsStrip />
     </div>
   );

@@ -135,6 +135,21 @@ export function answerWithNavo(rawQuery: string): TutorReply {
     };
   }
 
+  // 6b. Alumni mentorship & senior tips across all 8 NVS regions
+  if (/alumni|mentor|senior|guidance|experience|hostel tip/.test(q)) {
+    const regionsEn = NVS_REGIONS_META.map((r) => r.id).join(', ');
+    const regionsHi = NVS_REGIONS_META.map((r) => r.labelHi).join(', ');
+    return {
+      textEn: `Approved JNV alumni mentorship notes and senior study tips cover all 8 NVS regions (${regionsEn}). For privacy and accuracy, we never publish unverified personal phone numbers or private addresses. Browse verified stories on /alumni or submit your own mentorship note via /contribute (moderated in /admin).`,
+      textHi: `सत्यापित JNV पूर्व छात्र मार्गदर्शन और सीनियर्स के अध्ययन सुझाव सभी 8 NVS रीजन (${regionsHi}) को कवर करते हैं। गोपनीयता व सटीकता हेतु हम असत्यापित व्यक्तिगत फोन नंबर या पते प्रकाशित नहीं करते। /alumni पर कहानियाँ पढ़ें या /contribute के माध्यम से अपना सुझाव भेजें।`,
+      links: [
+        { labelEn: 'Alumni Spotlight', labelHi: 'पूर्व छात्र मार्गदर्शन', href: '/alumni' },
+        { labelEn: 'Share a Tip', labelHi: 'सुझाव साझा करें', href: '/contribute' },
+        { labelEn: '8-Region Directory', labelHi: '8-रीजन डायरेक्टरी', href: '/directory' }
+      ]
+    };
+  }
+
   // 7. Find My JNV / Region lookup
   if (/find|jnv|school|region|district|patna|lucknow|bhopal|jaipur|pune|shillong|chandigarh|hyderabad|bihar|jharkhand|west bengal/.test(q)) {
     const total = getAllDirectorySchools().length;
