@@ -1,0 +1,380 @@
+// File: /data/jnvst-class6-bank.ts
+export interface JnvstClass6Question {
+  id: string;
+  classLevel: '6';
+  subject: 'MAT' | 'Arithmetic' | 'Language';
+  subjectHi: string;
+  topic: string;
+  difficulty: 'easy' | 'medium' | 'hard';
+  questionEn: string;
+  questionHi: string;
+  optionsEn: string[];
+  optionsHi: string[];
+  correctIndex: number;
+  hintEn: string;
+  hintHi: string;
+  explanationEn: string;
+  explanationHi: string;
+}
+
+export const JNVST_CLASS6_BANK: JnvstClass6Question[] = [
+  // ===================== MENTAL ABILITY (MAT) - 8 Qs =====================
+  {
+    id: 'c6-mat-1',
+    classLevel: '6',
+    subject: 'MAT',
+    subjectHi: 'मानसिक योग्यता',
+    topic: 'Odd-Man Out',
+    difficulty: 'easy',
+    questionEn: 'Find the odd one out: Triangle, Square, Circle, Cube',
+    questionHi: 'असंगत को अलग कीजिए: त्रिभुज, वर्ग, वृत्त, घन',
+    optionsEn: ['Triangle', 'Square', 'Circle', 'Cube'],
+    optionsHi: ['त्रिभुज', 'वर्ग', 'वृत्त', 'घन'],
+    correctIndex: 3,
+    hintEn: 'Check which shape is 3D instead of 2D.',
+    hintHi: 'देखिए कि कौन-सी आकृति 2D नहीं बल्कि 3D है।',
+    explanationEn: 'Triangle, Square, and Circle are 2D flat shapes, whereas a Cube is a 3D solid shape.',
+    explanationHi: 'त्रिभुज, वर्ग और वृत्त 2D समतल आकृतियाँ हैं, जबकि घन एक 3D ठोस आकृति है।'
+  },
+  {
+    id: 'c6-mat-2',
+    classLevel: '6',
+    subject: 'MAT',
+    subjectHi: 'मानसिक योग्यता',
+    topic: 'Number Series',
+    difficulty: 'easy',
+    questionEn: 'Complete the series: 5, 10, 20, 40, ?',
+    questionHi: 'श्रृंखला को पूरा कीजिए: 5, 10, 20, 40, ?',
+    optionsEn: ['60', '70', '80', '100'],
+    optionsHi: ['60', '70', '80', '100'],
+    correctIndex: 2,
+    hintEn: 'Multiply each number by the same factor.',
+    hintHi: 'प्रत्येक संख्या को एक समान संख्या से गुणा करें।',
+    explanationEn: 'Each term is doubled (×2): 40 × 2 = 80.',
+    explanationHi: 'प्रत्येक संख्या को 2 से गुणा किया गया है: 40 × 2 = 80।'
+  },
+  {
+    id: 'c6-mat-3',
+    classLevel: '6',
+    subject: 'MAT',
+    subjectHi: 'मानसिक योग्यता',
+    topic: 'Analogy',
+    difficulty: 'easy',
+    questionEn: 'Book : Reading :: Pen : ?',
+    questionHi: 'पुस्तक : पढ़ना :: कलम : ?',
+    optionsEn: ['Paper', 'Writing', 'Ink', 'School'],
+    optionsHi: ['कागज', 'लिखना', 'स्याही', 'विद्यालय'],
+    correctIndex: 1,
+    hintEn: 'What is the main action done using a pen?',
+    hintHi: 'कलम से मुख्य रूप से कौन-सा काम किया जाता है?',
+    explanationEn: 'A book is used for reading; similarly, a pen is used for writing.',
+    explanationHi: 'पुस्तक का उपयोग पढ़ने के लिए होता है, उसी प्रकार कलम का उपयोग लिखने के लिए होता है।'
+  },
+  {
+    id: 'c6-mat-4',
+    classLevel: '6',
+    subject: 'MAT',
+    subjectHi: 'मानसिक योग्यता',
+    topic: 'Number Series',
+    difficulty: 'medium',
+    questionEn: 'Find the next number in the series: 1, 4, 9, 16, 25, ?',
+    questionHi: 'श्रृंखला में अगली संख्या ज्ञात कीजिए: 1, 4, 9, 16, 25, ?',
+    optionsEn: ['30', '32', '36', '49'],
+    optionsHi: ['30', '32', '36', '49'],
+    correctIndex: 2,
+    hintEn: 'Think of square numbers (1², 2², 3²...).',
+    hintHi: 'वर्ग संख्याओं (1², 2², 3²...) के बारे में सोचें।',
+    explanationEn: 'The pattern is consecutive squares: 1², 2², 3², 4², 5², so the next is 6² = 36.',
+    explanationHi: 'यह क्रमागत संख्याओं के वर्ग की श्रृंखला है: 1², 2², 3², 4², 5², अगली संख्या 6² = 36 होगी।'
+  },
+  {
+    id: 'c6-mat-5',
+    classLevel: '6',
+    subject: 'MAT',
+    subjectHi: 'मानसिक योग्यता',
+    topic: 'Odd-Man Out',
+    difficulty: 'medium',
+    questionEn: 'Find the odd number out: 12, 18, 24, 35',
+    questionHi: 'असंगत संख्या चुनिए: 12, 18, 24, 35',
+    optionsEn: ['12', '18', '24', '35'],
+    optionsHi: ['12', '18', '24', '35'],
+    correctIndex: 3,
+    hintEn: 'Check which number is NOT divisible by 6.',
+    hintHi: 'देखिए कि कौन-सी संख्या 6 से विभाज्य नहीं है।',
+    explanationEn: '12, 18, and 24 are all multiples of 6 (and even numbers), while 35 is odd and not divisible by 6.',
+    explanationHi: '12, 18 और 24 सभी 6 के गुणज (और सम) हैं, जबकि 35 विषम है और 6 से विभाज्य नहीं है।'
+  },
+  {
+    id: 'c6-mat-6',
+    classLevel: '6',
+    subject: 'MAT',
+    subjectHi: 'मानसिक योग्यता',
+    topic: 'Mirror Imaging',
+    difficulty: 'medium',
+    questionEn: 'Which capital letter looks the SAME in a vertical mirror?',
+    questionHi: 'कौन-सा अंग्रेजी बड़ा अक्षर लंबवत दर्पण में बिल्कुल वैसा ही दिखता है?',
+    optionsEn: ['B', 'F', 'M', 'P'],
+    optionsHi: ['B', 'F', 'M', 'P'],
+    correctIndex: 2,
+    hintEn: 'Look for a letter that is symmetrical left-to-right.',
+    hintHi: 'ऐसा अक्षर खोजें जो बाएँ से दाएँ सममित (बराबर) हो।',
+    explanationEn: "The letter 'M' is vertically symmetrical, so its mirror image remains 'M'.",
+    explanationHi: "'M' अक्षर बाएँ-दाएँ से समान है, इसलिए दर्पण में इसका प्रतिबिंब 'M' ही दिखता है।"
+  },
+  {
+    id: 'c6-mat-7',
+    classLevel: '6',
+    subject: 'MAT',
+    subjectHi: 'मानसिक योग्यता',
+    topic: 'Analogy',
+    difficulty: 'medium',
+    questionEn: 'Clock : Time :: Thermometer : ?',
+    questionHi: 'घड़ी : समय :: थर्मामीटर : ?',
+    optionsEn: ['Fever', 'Temperature', 'Water', 'Doctor'],
+    optionsHi: ['बुखार', 'तापमान', 'पानी', 'डॉक्टर'],
+    correctIndex: 1,
+    hintEn: 'What physical quantity does a thermometer measure?',
+    hintHi: 'थर्मामीटर किस चीज़ को मापता है?',
+    explanationEn: 'A clock measures time; a thermometer measures temperature.',
+    explanationHi: 'घड़ी समय मापती है, और थर्मामीटर तापमान मापता है।'
+  },
+  {
+    id: 'c6-mat-8',
+    classLevel: '6',
+    subject: 'MAT',
+    subjectHi: 'मानसिक योग्यता',
+    topic: 'Direction Sense',
+    difficulty: 'hard',
+    questionEn: 'If you face North and turn 90° clockwise, which direction are you facing?',
+    questionHi: 'यदि आपका मुख उत्तर दिशा की ओर है और आप घड़ी की दिशा में 90° मुड़ते हैं, तो अब आप किस दिशा में देख रहे हैं?',
+    optionsEn: ['East', 'West', 'South', 'North-West'],
+    optionsHi: ['पूर्व', 'पश्चिम', 'दक्षिण', 'उत्तर-पश्चिम'],
+    correctIndex: 0,
+    hintEn: 'Clockwise from North goes to the right side of a compass.',
+    hintHi: 'उत्तर से घड़ी की दिशा का अर्थ दाईं ओर मुड़ना है।',
+    explanationEn: 'Turning 90° clockwise from North points directly towards the East.',
+    explanationHi: 'उत्तर दिशा से घड़ी की सुई की दिशा में 90° मुड़ने पर पूर्व दिशा आती है।'
+  },
+
+  // ===================== ARITHMETIC - 7 Qs =====================
+  {
+    id: 'c6-arith-1',
+    classLevel: '6',
+    subject: 'Arithmetic',
+    subjectHi: 'अंकगणित',
+    topic: 'Number System',
+    difficulty: 'easy',
+    questionEn: 'What is the place value of 7 in the number 47,235?',
+    questionHi: 'संख्या 47,235 में 7 का स्थानीय मान क्या है?',
+    optionsEn: ['70', '700', '7,000', '70,000'],
+    optionsHi: ['70', '700', '7,000', '70,000'],
+    correctIndex: 2,
+    hintEn: 'Count the digits to the right of 7.',
+    hintHi: '7 के दाईं ओर कितने अंक हैं, गिनें।',
+    explanationEn: 'The digit 7 is in the thousands place, so its place value is 7 × 1,000 = 7,000.',
+    explanationHi: 'अंक 7 हजार के स्थान पर है, इसलिए इसका स्थानीय मान 7 × 1,000 = 7,000 होगा।'
+  },
+  {
+    id: 'c6-arith-2',
+    classLevel: '6',
+    subject: 'Arithmetic',
+    subjectHi: 'अंकगणित',
+    topic: 'LCM & HCF',
+    difficulty: 'easy',
+    questionEn: 'What is the LCM of 12 and 18?',
+    questionHi: '12 और 18 का लघुत्तम समापवर्त्य (LCM) क्या है?',
+    optionsEn: ['6', '24', '36', '72'],
+    optionsHi: ['6', '24', '36', '72'],
+    correctIndex: 2,
+    hintEn: 'Find the smallest common multiple of 12 and 18.',
+    hintHi: '12 और 18 दोनों से कटने वाली सबसे छोटी संख्या खोजें।',
+    explanationEn: 'Multiples of 12: 12, 24, 36. Multiples of 18: 18, 36. The smallest common multiple is 36.',
+    explanationHi: '12 के गुणज: 12, 24, 36 और 18 के गुणज: 18, 36। सबसे छोटा समान गुणज 36 है।'
+  },
+  {
+    id: 'c6-arith-3',
+    classLevel: '6',
+    subject: 'Arithmetic',
+    subjectHi: 'अंकगणित',
+    topic: 'Fractions',
+    difficulty: 'medium',
+    questionEn: 'Convert the fraction 3/4 into a percentage.',
+    questionHi: 'भिन्न 3/4 को प्रतिशत में बदलिए।',
+    optionsEn: ['25%', '50%', '75%', '80%'],
+    optionsHi: ['25%', '50%', '75%', '80%'],
+    correctIndex: 2,
+    hintEn: 'Multiply the fraction by 100.',
+    hintHi: 'भिन्न को 100 से गुणा करें।',
+    explanationEn: '(3/4) × 100 = 3 × 25 = 75%.',
+    explanationHi: '(3/4) × 100 = 3 × 25 = 75%।'
+  },
+  {
+    id: 'c6-arith-4',
+    classLevel: '6',
+    subject: 'Arithmetic',
+    subjectHi: 'अंकगणित',
+    topic: 'Profit & Loss',
+    difficulty: 'medium',
+    questionEn: 'A pen is bought for ₹40 and sold for ₹50. What is the profit percentage?',
+    questionHi: 'एक कलम ₹40 में खरीदी गई और ₹50 में बेची गई। लाभ प्रतिशत कितना है?',
+    optionsEn: ['10%', '20%', '25%', '40%'],
+    optionsHi: ['10%', '20%', '25%', '40%'],
+    correctIndex: 2,
+    hintEn: 'Profit% = (Profit / Cost Price) × 100.',
+    hintHi: 'लाभ% = (लाभ / क्रय मूल्य) × 100।',
+    explanationEn: 'Profit = ₹50 − ₹40 = ₹10. Profit% = (10 / 40) × 100 = 25%.',
+    explanationHi: 'लाभ = ₹50 − ₹40 = ₹10। लाभ% = (10 / 40) × 100 = 25%।'
+  },
+  {
+    id: 'c6-arith-5',
+    classLevel: '6',
+    subject: 'Arithmetic',
+    subjectHi: 'अंकगणित',
+    topic: 'Area & Perimeter',
+    difficulty: 'medium',
+    questionEn: 'Find the area of a rectangle with length 15 m and breadth 8 m.',
+    questionHi: 'उस आयत का क्षेत्रफल ज्ञात कीजिए जिसकी लंबाई 15 मी और चौड़ाई 8 मी है।',
+    optionsEn: ['46 sq m', '100 sq m', '120 sq m', '140 sq m'],
+    optionsHi: ['46 वर्ग मी', '100 वर्ग मी', '120 वर्ग मी', '140 वर्ग मी'],
+    correctIndex: 2,
+    hintEn: 'Area of rectangle = length × breadth.',
+    hintHi: 'आयत का क्षेत्रफल = लंबाई × चौड़ाई।',
+    explanationEn: 'Area = 15 m × 8 m = 120 sq m.',
+    explanationHi: 'क्षेत्रफल = 15 मी × 8 मी = 120 वर्ग मी।'
+  },
+  {
+    id: 'c6-arith-6',
+    classLevel: '6',
+    subject: 'Arithmetic',
+    subjectHi: 'अंकगणित',
+    topic: 'Speed, Time & Distance',
+    difficulty: 'medium',
+    questionEn: 'A bus travels 180 km in 3 hours. What is its average speed?',
+    questionHi: 'एक बस 3 घंटे में 180 किमी की दूरी तय करती है। उसकी औसत चाल क्या है?',
+    optionsEn: ['45 km/h', '50 km/h', '60 km/h', '90 km/h'],
+    optionsHi: ['45 किमी/घंटा', '50 किमी/घंटा', '60 किमी/घंटा', '90 किमी/घंटा'],
+    correctIndex: 2,
+    hintEn: 'Speed = Distance ÷ Time.',
+    hintHi: 'चाल = दूरी ÷ समय।',
+    explanationEn: 'Speed = 180 ÷ 3 = 60 km/h.',
+    explanationHi: 'चाल = 180 ÷ 3 = 60 किमी/घंटा।'
+  },
+  {
+    id: 'c6-arith-7',
+    classLevel: '6',
+    subject: 'Arithmetic',
+    subjectHi: 'अंकगणित',
+    topic: 'Simplification',
+    difficulty: 'hard',
+    questionEn: 'Simplify: 20 + 12 ÷ 4 × 2',
+    questionHi: 'सरल कीजिए: 20 + 12 ÷ 4 × 2',
+    optionsEn: ['16', '26', '32', '44'],
+    optionsHi: ['16', '26', '32', '44'],
+    correctIndex: 1,
+    hintEn: 'Follow BODMAS: divide first, then multiply, then add.',
+    hintHi: 'BODMAS नियम लगाएं: पहले भाग, फिर गुणा, फिर जोड़।',
+    explanationEn: '12 ÷ 4 = 3 → 3 × 2 = 6 → 20 + 6 = 26.',
+    explanationHi: '12 ÷ 4 = 3 → 3 × 2 = 6 → 20 + 6 = 26।'
+  },
+
+  // ===================== LANGUAGE - 5 Qs =====================
+  {
+    id: 'c6-lang-1',
+    classLevel: '6',
+    subject: 'Language',
+    subjectHi: 'भाषा परीक्षण',
+    topic: 'Synonyms',
+    difficulty: 'easy',
+    questionEn: "Choose the synonym (similar meaning) of 'Brave':",
+    questionHi: "'साहसी' शब्द का पर्यायवाची (समान अर्थ) शब्द चुनिए:",
+    optionsEn: ['Weak', 'Courageous', 'Shy', 'Quiet'],
+    optionsHi: ['कमजोर', 'वीर', 'शर्मीला', 'शांत'],
+    correctIndex: 1,
+    hintEn: 'Which word describes someone who is not afraid?',
+    hintHi: 'जो व्यक्ति डरता नहीं है, उसे क्या कहते हैं?',
+    explanationEn: "'Courageous' (वीर) has the same meaning as 'Brave' (साहसी).",
+    explanationHi: "'साहसी' का समानार्थी शब्द 'वीर' होता है।"
+  },
+  {
+    id: 'c6-lang-2',
+    classLevel: '6',
+    subject: 'Language',
+    subjectHi: 'भाषा परीक्षण',
+    topic: 'Antonyms',
+    difficulty: 'easy',
+    questionEn: "Choose the opposite (antonym) of 'Success':",
+    questionHi: "'सफलता' शब्द का विलोम शब्द चुनिए:",
+    optionsEn: ['Victory', 'Failure', 'Hard work', 'Reward'],
+    optionsHi: ['जीत', 'असफलता', 'कठिन परिश्रम', 'पुरस्कार'],
+    correctIndex: 1,
+    hintEn: 'What is the opposite of achieving a goal?',
+    hintHi: 'लक्ष्य पाने का विपरीत शब्द क्या है?',
+    explanationEn: "The opposite of 'Success' is 'Failure' (असफलता).",
+    explanationHi: "'सफलता' का विलोम शब्द 'असफलता' होता है।"
+  },
+  {
+    id: 'c6-lang-3',
+    classLevel: '6',
+    subject: 'Language',
+    subjectHi: 'भाषा परीक्षण',
+    topic: 'Vocabulary',
+    difficulty: 'easy',
+    questionEn: 'Fill in the blank: The sun rises in the ____.',
+    questionHi: 'रिक्त स्थान भरिए: सूर्य ____ दिशा में उगता है।',
+    optionsEn: ['West', 'East', 'North', 'South'],
+    optionsHi: ['पश्चिम', 'पूर्व', 'उत्तर', 'दक्षिण'],
+    correctIndex: 1,
+    hintEn: 'Morning sunlight comes from this direction.',
+    hintHi: 'सुबह की धूप किस दिशा से आती है?',
+    explanationEn: 'The sun always rises in the East (पूर्व) and sets in the West.',
+    explanationHi: 'सूर्य सदैव पूर्व दिशा में उगता है और पश्चिम दिशा में अस्त होता है।'
+  },
+  {
+    id: 'c6-lang-4',
+    classLevel: '6',
+    subject: 'Language',
+    subjectHi: 'भाषा परीक्षण',
+    topic: 'Grammar',
+    difficulty: 'medium',
+    questionEn: "Identify the adjective in the sentence: 'Rani is a clever student.'",
+    questionHi: "वाक्य में विशेषण पहचानिए: 'रानी एक चतुर छात्रा है।'",
+    optionsEn: ['Rani', 'is', 'clever', 'student'],
+    optionsHi: ['रानी', 'एक', 'चतुर', 'छात्रा'],
+    correctIndex: 2,
+    hintEn: 'An adjective describes a noun (student).',
+    hintHi: 'जो शब्द संज्ञा (छात्रा) की विशेषता बताए वह विशेषण होता है।',
+    explanationEn: "'Clever' (चतुर) describes the noun 'student', so it is the adjective.",
+    explanationHi: "'चतुर' शब्द छात्रा की विशेषता बताता है, इसलिए यह विशेषण है।"
+  },
+  {
+    id: 'c6-lang-5',
+    classLevel: '6',
+    subject: 'Language',
+    subjectHi: 'भाषा परीक्षण',
+    topic: 'Reading Comprehension',
+    difficulty: 'medium',
+    questionEn:
+      "Short passage: 'Trees give us oxygen, shade, and fruits. We should protect them.' What is the main message?",
+    questionHi:
+      "संक्षिप्त गद्यांश: 'पेड़ हमें ऑक्सीजन, छाया और फल देते हैं। हमें उनकी रक्षा करनी चाहिए।' इसका मुख्य संदेश क्या है?",
+    optionsEn: [
+      'Cut more trees',
+      'Trees are not useful',
+      'We should save trees',
+      'Only fruits are important'
+    ],
+    optionsHi: [
+      'अधिक पेड़ काटने चाहिए',
+      'पेड़ उपयोगी नहीं हैं',
+      'हमें पेड़ों की रक्षा करनी चाहिए',
+      'केवल फल महत्वपूर्ण हैं'
+    ],
+    correctIndex: 2,
+    hintEn: 'Read the last sentence carefully.',
+    hintHi: 'अंतिम वाक्य को ध्यान से पढ़ें।',
+    explanationEn:
+      'The passage explains the benefits of trees and clearly concludes that we should protect/save them.',
+    explanationHi:
+      'गद्यांश पेड़ों के लाभ बताता है और निष्कर्ष देता है कि हमें उनकी रक्षा करनी चाहिए।'
+  }
+];

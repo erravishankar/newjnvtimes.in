@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { onAuthStateChanged, signOut } from 'firebase/auth';
-import { auth } from '../../lib/firebase';
+import { ShieldAlert } from 'lucide-react';
+import { useAuth } from '../../components/AuthProvider';
+import { signOutUser } from '../../lib/auth';
 import {
   fetchAlumni,
   fetchNotices,
@@ -19,8 +19,7 @@ import {
 } from '../../lib/firestore';
 
 export default function AdminDashboardPage() {
-  const router = useRouter();
-  const [userEmail, setUserEmail] = useState('');
+  const { user, loading, isAdmin, openModal } = useAuth();
   const [counts, setCounts] = useState({ notices: 0, schools: 0, resources: 0, quizzes: 0, alumni: 0, pending: 0 });
   const [subs, setSubs] = useState<SubmissionDoc[]>([]);
   const [filter, setFilter] = useState<'pending' | 'approved' | 'rejected' | 'all'>('pending');
@@ -41,21 +40,65 @@ export default function AdminDashboardPage() {
   };
 
   useEffect(() => {
-    if (!auth) {
-      router.replace('/admin/login');
-      return;
+    if (user && isAdmin) {
+      refresh();
     }
-    const unsub = onAuthStateChanged(auth, (u) => {
-      if (!u) router.replace('/admin/login');
-      else {
-        setUserEmail(u.email || 'admin');
-        refresh();
-      }
-    });
-    return () => unsub();
-  }, [router]);
+  }, [user, isAdmin]);
 
-  if (!userEmail) return null;
+  if (loading) {
+    return (
+      <main className="page-shell">
+        <div className="container max-w-lg">
+          <div className="panel-card glass h-40 animate-pulse" />
+        </div>
+      </main>
+    );
+  }
+
+  if (!user) {
+    return (
+      <main className="page-shell">
+        <div className="container max-w-md">
+          <section className="panel-card glass p-8 text-center">
+            <span className="badge badge-new mx-auto w-fit">Protected Admin Console</span>
+            <h1 className="page-title text-3xl">Admin Sign-In Required</h1>
+            <p className="panel-desc">Sign in with an allowlisted admin account to manage notices, schools, and submissions.</p>
+            <div className="flex flex-wrap justify-center gap-2">
+              <button type="button" className="btn btn-primary" onClick={() => openModal('signin')}>
+                Sign In
+              </button>
+              <Link href="/admin/login" className="btn btn-ghost">Direct Login Page</Link>
+            </div>
+          </section>
+        </div>
+      </main>
+    );
+  }
+
+  if (!isAdmin) {
+    return (
+      <main className="page-shell">
+        <div className="container max-w-lg">
+          <section className="panel-card glass p-8 text-center">
+            <ShieldAlert size={36} className="mx-auto" style={{ color: 'var(--urgent)' }} />
+            <h1 className="page-title text-2xl">Access Restricted</h1>
+            <p className="panel-desc">
+              Signed in as <strong>{user.email}</strong>, which is a standard member account.
+              Admin CRUD is restricted to custom-claim admins or emails listed in{' '}
+              <code>NEXT_PUBLIC_ADMIN_EMAILS</code>.
+            </p>
+            <div className="flex flex-wrap justify-center gap-2">
+              <Link href="/resources" className="btn btn-primary btn-sm">Go to Resources</Link>
+              <Link href="/contribute" className="btn btn-ghost btn-sm">Submit Campus News</Link>
+              <button type="button" className="btn btn-danger btn-sm" onClick={() => signOutUser()}>
+                Sign Out
+              </button>
+            </div>
+          </section>
+        </div>
+      </main>
+    );
+  }
 
   const visibleSubs = subs.filter((x) => filter === 'all' || x.status === filter);
 
@@ -64,13 +107,13 @@ export default function AdminDashboardPage() {
       <div className="container flex flex-col gap-6">
         <header className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <span className="badge badge-verified">Signed in: {userEmail}</span>
+            <span className="badge badge-verified">Admin: {user.email}</span>
             <h1 className="page-title mt-2 text-3xl">JNV Times Admin Console</h1>
           </div>
           <div className="flex flex-wrap gap-2">
             <Link href="/admin/seed" className="btn btn-primary btn-sm">Seed Data</Link>
             <Link href="/admin/backup" className="btn btn-ghost btn-sm">Backup JSON</Link>
-            <button type="button" className="btn btn-amber btn-sm" onClick={() => auth && signOut(auth)}>Sign Out</button>
+            <button type="button" className="btn btn-amber btn-sm" onClick={() => signOutUser()}>Sign Out</button>
           </div>
         </header>
 

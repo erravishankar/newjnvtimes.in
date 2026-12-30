@@ -30,6 +30,8 @@ export interface JnvDirectoryEntry {
   status: 'active' | 'pending';
   sourceUrl: string;
   officialWebsite: string | null;
+  officialPortal?: string;
+  sourceNote?: string;
   lastVerified: string;
 }
 

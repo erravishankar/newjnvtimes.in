@@ -1,8 +1,26 @@
-import Link from 'next/link';
-import { fetchNotices } from '../../lib/firestore';
+import type { Metadata } from 'next';
 import { AdUnit } from '../../components/AdUnit';
+import { UpdatesClient } from '../../components/UpdatesClient';
+import { fetchNotices } from '../../lib/firestore';
 
 export const revalidate = 300;
+
+export const metadata: Metadata = {
+  title: 'Latest JNVST Updates, Results & Circulars | JNV Times',
+  description:
+    'Browse categorized JNVST admission updates, lateral entry notices, CBSE results, admit card alerts, scholarships, and campus news on jnvtimes.in.',
+  alternates: { canonical: 'https://jnvtimes.in/updates' },
+  openGraph: {
+    type: 'website',
+    url: 'https://jnvtimes.in/updates',
+    title: 'Latest JNVST Updates & Notices | JNV Times',
+    description:
+      'Categorized JNVST notices, results, admit card alerts, and campus updates.',
+    siteName: 'JNV Times',
+    images: [{ url: 'https://jnvtimes.in/assets/og-image.svg', width: 1200, height: 630 }]
+  },
+  twitter: { card: 'summary_large_image' }
+};
 
 export default async function UpdatesListingPage() {
   const notices = await fetchNotices();
@@ -10,20 +28,9 @@ export default async function UpdatesListingPage() {
   return (
     <main className="page-shell">
       <div className="container">
-        <h1 className="page-title">Notice Alert Hub</h1>
-        <AdUnit slot="updates-top-infeed" variant="in-feed" />
-        <div className="updates-grid" style={{ marginTop: 20 }}>
-          {notices.length ? (
-            notices.map((n) => (
-              <Link key={n.slug} href={`/updates/${n.slug}`} className="update-card glass">
-                <span className="badge badge-neutral">{n.category}</span>
-                <h2 className="update-title">{n.title}</h2>
-                <p className="update-summary">{n.summary}</p>
-              </Link>
-            ))
-          ) : (
-            <div className="empty-state">No notices available right now. Check back shortly.</div>
-          )}
+        <UpdatesClient notices={notices} />
+        <div style={{ marginTop: 28 }}>
+          <AdUnit slot="updates-top-infeed" variant="in-feed" />
         </div>
       </div>
     </main>

@@ -1,6 +1,9 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { LanguageProvider } from './components/LanguageProvider';
+import { AuthProvider } from '../components/AuthProvider';
+import { AuthCornerModal } from '../components/AuthCornerModal';
+import { EjnvTutorDrawer } from '../components/EjnvTutorDrawer';
 import { SiteShell } from '../components/SiteShell';
 import { LazyAnalytics, LazyCommandPalette } from '../components/DynamicOverlays';
 
@@ -60,9 +63,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="font-sans antialiased">
         <LanguageProvider>
-          <SiteShell>{children}</SiteShell>
-          <LazyCommandPalette />
-          <LazyAnalytics />
+          <AuthProvider>
+            <SiteShell>{children}</SiteShell>
+            <AuthCornerModal />
+            <EjnvTutorDrawer />
+            <LazyCommandPalette />
+            <LazyAnalytics />
+          </AuthProvider>
         </LanguageProvider>
       </body>
     </html>

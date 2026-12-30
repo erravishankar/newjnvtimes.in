@@ -1,14 +1,16 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { Bookmark, BookOpen, ExternalLink, RotateCcw } from 'lucide-react';
+import { Bookmark, BookOpen, ChevronDown, ExternalLink, RotateCcw } from 'lucide-react';
 import { CURATED_RESOURCES } from '../../data/jnv-resources';
-import { JNV_EXAM_GUIDES } from '../../data/jnv-guides';
+import { JNVST_EXAM_PATTERNS, JNVST_SYLLABUS } from '../../data/jnv-syllabus';
 import { fetchResources, trackResourceDownload, type ResourceDoc } from '../../lib/firestore';
 import { toDirectDownloadUrl } from '../../lib/fileUtils';
 import { useBookmarks } from '../../components/SiteShell';
 import { useLanguage } from '../components/LanguageProvider';
 import { AdUnit } from '../../components/AdUnit';
+import { PrepPapersTab } from '../../components/prep/PrepPapersTab';
+import { PrepPyqQaTab } from '../../components/prep/PrepPyqQaTab';
 
 interface UnifiedResource {
   id: string;
@@ -37,7 +39,8 @@ export default function ResourcesPage() {
   const [subject, setSubject] = useState('All');
   const [exam, setExam] = useState('All');
   const [savedOnly, setSavedOnly] = useState(false);
-  const [activeGuide, setActiveGuide] = useState<'class-6' | 'class-9' | 'class-11'>('class-6');
+  const [activeGuide, setActiveGuide] = useState<'class6' | 'class9'>('class6');
+  const [expandedSubject, setExpandedSubject] = useState<string>('');
 
   useEffect(() => {
     fetchResources()
@@ -109,7 +112,9 @@ export default function ResourcesPage() {
   }, [allItems, q, cls, subject, exam, savedOnly, isSaved]);
 
   const hasFilters = q.trim() !== '' || cls !== 'All' || subject !== 'All' || exam !== 'All' || savedOnly;
-  const currentGuide = JNV_EXAM_GUIDES.find((g) => g.id === activeGuide) ?? JNV_EXAM_GUIDES[0];
+  const currentPattern =
+    JNVST_EXAM_PATTERNS.find((g) => g.id === activeGuide) ?? JNVST_EXAM_PATTERNS[0];
+  const currentSections = JNVST_SYLLABUS[currentPattern.id];
 
   const handleOpen = async (r: UnifiedResource) => {
     if (r.url.startsWith('http')) {
@@ -267,7 +272,7 @@ export default function ResourcesPage() {
           )}
         </div>
 
-        {/* Structured JNVST Syllabus & Exam Pattern Guides */}
+        {/* Tabbed JNVST Class 6 & Class 9 Exam Pattern + Expandable Syllabus */}
         <section className="panel-card glass">
           <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
             <div>
@@ -276,96 +281,118 @@ export default function ResourcesPage() {
                 {isHi ? 'परीक्षा पैटर्न व पाठ्यक्रम' : 'Exam Pattern & Syllabus'}
               </span>
               <h2 className="panel-title">
-                {isHi ? currentGuide.titleHi : currentGuide.titleEn}
+                {isHi ? currentPattern.titleHi : currentPattern.titleEn}
               </h2>
             </div>
             <div role="tablist" style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-              {JNV_EXAM_GUIDES.map((g) => (
+              {JNVST_EXAM_PATTERNS.map((p) => (
                 <button
-                  key={g.id}
+                  key={p.id}
                   type="button"
                   role="tab"
-                  aria-selected={activeGuide === g.id}
-                  className={`btn btn-sm ${activeGuide === g.id ? 'btn-primary' : 'btn-ghost'}`}
-                  onClick={() => setActiveGuide(g.id)}
+                  aria-selected={activeGuide === p.id}
+                  className={`btn btn-sm ${activeGuide === p.id ? 'btn-primary' : 'btn-ghost'}`}
+                  onClick={() => {
+                    setActiveGuide(p.id);
+                    setExpandedSubject('');
+                  }}
                 >
-                  {g.id === 'class-6'
+                  {p.id === 'class6'
                     ? isHi
                       ? 'कक्षा 6'
                       : 'Class 6'
-                    : g.id === 'class-9'
-                      ? isHi
-                        ? 'कक्षा 9'
-                        : 'Class 9'
-                      : isHi
-                        ? 'कक्षा 11'
-                        : 'Class 11'}
+                    : isHi
+                      ? 'कक्षा 9'
+                      : 'Class 9'}
                 </button>
               ))}
             </div>
           </div>
 
-          <div className="modal-info-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))' }}>
+          <div className="modal-info-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))' }}>
             <div className="modal-info-box">
-              <span>{isHi ? 'प्रारूप' : 'Format'}</span>
-              <strong>{isHi ? currentGuide.badgeHi : currentGuide.badgeEn}</strong>
+              <span>{isHi ? 'कुल प्रश्न' : 'Total Questions'}</span>
+              <strong>{currentPattern.totalQuestions}</strong>
             </div>
             <div className="modal-info-box">
-              <span>{isHi ? 'कुल प्रश्न / अंक' : 'Questions / Marks'}</span>
-              <strong>
-                {currentGuide.totalQuestions
-                  ? `${currentGuide.totalQuestions} Q · ${currentGuide.totalMarks} Marks`
-                  : isHi
-                    ? 'अधिसूचना के अनुसार'
-                    : 'Per Annual Notice'}
-              </strong>
+              <span>{isHi ? 'कुल अंक' : 'Total Marks'}</span>
+              <strong>{currentPattern.totalMarks}</strong>
             </div>
             <div className="modal-info-box">
               <span>{isHi ? 'अवधि' : 'Duration'}</span>
-              <strong>{isHi ? currentGuide.durationLabelHi : currentGuide.durationLabelEn}</strong>
+              <strong>
+                {currentPattern.durationMinutes} {isHi ? 'मिनट' : 'mins'}
+              </strong>
             </div>
             <div className="modal-info-box">
               <span>{isHi ? 'नेगेटिव मार्किंग' : 'Negative Marking'}</span>
-              <strong>{isHi ? currentGuide.negativeMarkingHi : currentGuide.negativeMarkingEn}</strong>
+              <strong>
+                {isHi ? currentPattern.negativeMarkingHi : currentPattern.negativeMarkingEn}
+              </strong>
             </div>
           </div>
 
-          <div className="updates-grid">
-            {currentGuide.sections.map((sec) => (
-              <div key={sec.sectionEn} className="modal-info-box" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                  <strong>{isHi ? sec.sectionHi : sec.sectionEn}</strong>
-                  {sec.questions > 0 ? (
-                    <span className="badge badge-new">
-                      {sec.questions}Q · {sec.marks}M
-                    </span>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            {currentSections.map((sec, idx) => {
+              const key = `${currentPattern.id}-${sec.subjectEn}`;
+              const isOpen = expandedSubject ? expandedSubject === key : idx === 0;
+              const topics = isHi ? sec.topicsHi : sec.topicsEn;
+              return (
+                <div
+                  key={key}
+                  className="modal-info-box"
+                  style={{
+                    padding: 0,
+                    overflow: 'hidden',
+                    borderColor: isOpen ? 'var(--border-glow)' : 'var(--border-subtle)'
+                  }}
+                >
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={() => setExpandedSubject(isOpen ? '__none__' : key)}
+                    className="flex w-full items-center justify-between gap-3 p-4 text-left"
+                  >
+                    <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+                      <strong>{isHi ? sec.subjectHi : sec.subjectEn}</strong>
+                      <span className="badge badge-new">
+                        {sec.questions} {isHi ? 'प्रश्न' : 'Q'} · {sec.marks} {isHi ? 'अंक' : 'M'}
+                      </span>
+                    </div>
+                    <ChevronDown
+                      size={17}
+                      style={{
+                        flexShrink: 0,
+                        color: 'var(--cyan-text)',
+                        transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+                        transition: 'transform 180ms ease'
+                      }}
+                    />
+                  </button>
+                  {isOpen ? (
+                    <ul
+                      style={{
+                        padding: '0 18px 16px 34px',
+                        fontSize: '0.86rem',
+                        color: 'var(--text-secondary)',
+                        lineHeight: 1.7,
+                        listStyleType: 'disc'
+                      }}
+                    >
+                      {topics.map((topic) => (
+                        <li key={topic}>{topic}</li>
+                      ))}
+                    </ul>
                   ) : null}
                 </div>
-                <ul style={{ paddingLeft: 18, fontSize: '0.84rem', color: 'var(--text-secondary)', lineHeight: 1.65 }}>
-                  {(isHi ? sec.topicsHi : sec.topicsEn).map((t) => (
-                    <li key={t}>{t}</li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-
-          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
-            <ul style={{ paddingLeft: 18, fontSize: '0.82rem', color: 'var(--text-muted)', lineHeight: 1.6 }}>
-              {(isHi ? currentGuide.eligibilityNotesHi : currentGuide.eligibilityNotesEn).map((note) => (
-                <li key={note}>{note}</li>
-              ))}
-            </ul>
-            <a
-              href={currentGuide.sourceUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn-ghost btn-sm"
-            >
-              {currentGuide.sourceLabel} <ExternalLink size={13} />
-            </a>
+              );
+            })}
           </div>
         </section>
+
+        <PrepPapersTab />
+
+        <PrepPyqQaTab />
 
         <AdUnit slot="resources-vault-bottom" variant="banner" />
       </div>

@@ -8,7 +8,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "verify:ejnv": "node scripts/verify-ejnv.mjs"
   },
   "dependencies": {
     "firebase": "^11.0.0",

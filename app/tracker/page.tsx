@@ -3,8 +3,10 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { BookOpen, CheckCircle2, ClipboardCheck, Printer, ShieldCheck } from 'lucide-react';
-import { JNV_EXAM_GUIDES, READINESS_CHECKLIST } from '../../data/jnv-guides';
+import { JNV_EXAM_GUIDES } from '../../data/jnv-guides';
+import { ADMISSION_DOCUMENTS } from '../../data/jnv-syllabus';
 import { useLanguage } from '../components/LanguageProvider';
+import { AdUnit } from '../../components/AdUnit';
 
 const CHECK_KEY = 'jnvtimes-next-checklist-v2';
 
@@ -83,10 +85,8 @@ export default function TrackerPage() {
     }
   };
 
-  const completedCount = READINESS_CHECKLIST.filter((item) => checked[item.id]).length;
-  const readinessPct = Math.round((completedCount / READINESS_CHECKLIST.length) * 100);
-  const examDayItems = READINESS_CHECKLIST.filter((i) => i.category === 'exam-day');
-  const documentItems = READINESS_CHECKLIST.filter((i) => i.category === 'documents');
+  const completedCount = ADMISSION_DOCUMENTS.filter((item) => checked[item.id]).length;
+  const readinessPct = Math.round((completedCount / ADMISSION_DOCUMENTS.length) * 100);
 
   return (
     <main className="page-shell">
@@ -154,8 +154,8 @@ export default function TrackerPage() {
           >
             <ClipboardCheck size={16} />
             {isHi
-              ? `परीक्षा दिवस व दस्तावेज़ तैयारी (${completedCount}/${READINESS_CHECKLIST.length})`
-              : `Exam Day & Document Readiness (${completedCount}/${READINESS_CHECKLIST.length})`}
+              ? `प्रवेश दस्तावेज़ चेकलिस्ट (${completedCount}/${ADMISSION_DOCUMENTS.length})`
+              : `Admission Document Checklist (${completedCount}/${ADMISSION_DOCUMENTS.length})`}
           </button>
         </div>
 
@@ -279,10 +279,10 @@ export default function TrackerPage() {
               </div>
 
               <h3 className="font-bold" style={{ fontSize: '0.96rem', marginTop: 4 }}>
-                {isHi ? '1. परीक्षा दिवस आवश्यक जाँच' : '1. Exam Day Essentials'}
+                {isHi ? 'प्रवेश सत्यापन के लिए आवश्यक दस्तावेज़' : 'Required Admission Documents'}
               </h3>
               <div className="grid gap-2.5 sm:grid-cols-2">
-                {examDayItems.map((item) => (
+                {ADMISSION_DOCUMENTS.map((item) => (
                   <label key={item.id} className="modal-info-box flex cursor-pointer items-start gap-3">
                     <input
                       type="checkbox"
@@ -295,31 +295,7 @@ export default function TrackerPage() {
                         {isHi ? item.labelHi : item.labelEn}
                       </strong>
                       <span style={{ fontSize: '0.76rem', color: 'var(--text-muted)', textTransform: 'none' }}>
-                        {isHi ? item.noteHi : item.noteEn}
-                      </span>
-                    </div>
-                  </label>
-                ))}
-              </div>
-
-              <h3 className="font-bold" style={{ fontSize: '0.96rem', marginTop: 6 }}>
-                {isHi ? '2. प्रवेश सत्यापन दस्तावेज़' : '2. Admission Verification Documents'}
-              </h3>
-              <div className="grid gap-2.5 sm:grid-cols-2">
-                {documentItems.map((item) => (
-                  <label key={item.id} className="modal-info-box flex cursor-pointer items-start gap-3">
-                    <input
-                      type="checkbox"
-                      style={{ marginTop: 4 }}
-                      checked={Boolean(checked[item.id])}
-                      onChange={() => toggleDoc(item.id)}
-                    />
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                      <strong className={checked[item.id] ? 'line-through opacity-75' : ''}>
-                        {isHi ? item.labelHi : item.labelEn}
-                      </strong>
-                      <span style={{ fontSize: '0.76rem', color: 'var(--text-muted)', textTransform: 'none' }}>
-                        {isHi ? item.noteHi : item.noteEn}
+                        {isHi ? item.requiredForHi : item.requiredForEn}
                       </span>
                     </div>
                   </label>
@@ -358,6 +334,8 @@ export default function TrackerPage() {
             </section>
           </div>
         )}
+
+        <AdUnit slot="tracker-bottom-banner" variant="banner" />
       </div>
     </main>
   );

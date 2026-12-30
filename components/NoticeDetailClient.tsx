@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Check, Copy, ExternalLink, Printer, Share2 } from 'lucide-react';
 import { useLanguage } from '../app/components/LanguageProvider';
+import { formatLocalizedDate, pickField } from '../lib/i18n';
 import type { NoticeDoc } from '../lib/firestore';
 import { extractGoogleDriveId, toPreviewUrl } from '../lib/fileUtils';
 
@@ -18,10 +19,20 @@ export function NoticeDetailClient({ notice, paragraphs }: NoticeDetailClientPro
   const [copiedLink, setCopiedLink] = useState(false);
   const [copiedPost, setCopiedPost] = useState(false);
 
+  const displayTitle = pickField(notice.title, notice.titleHi, lang);
+  const displaySummary = pickField(notice.summary, notice.summaryHi, lang);
+  const displayParagraphs =
+    lang === 'hi' && notice.contentHi
+      ? notice.contentHi
+          .split(/\n\n+/)
+          .map((p) => p.trim())
+          .filter(Boolean)
+      : paragraphs;
+
   const shareUrl = `https://jnvtimes.in/updates/${notice.slug}`;
-  const formattedPost = `📢 ${notice.title}\n\n${notice.summary}\n\nCategory: ${notice.category} · Priority: ${notice.priority}\n\nRead full details on JNV Times:\n${shareUrl}`;
+  const formattedPost = `📢 ${displayTitle}\n\n${displaySummary}\n\nCategory: ${notice.category} · Priority: ${notice.priority}\n\nRead full details on JNV Times:\n${shareUrl}`;
   const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(formattedPost)}`;
-  const telegramUrl = `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(`${notice.title} — ${notice.summary}`)}`;
+  const telegramUrl = `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(`${displayTitle} — ${displaySummary}`)}`;
 
   const handleCopyLink = async () => {
     try {
@@ -43,13 +54,7 @@ export function NoticeDetailClient({ notice, paragraphs }: NoticeDetailClientPro
     }
   };
 
-  const publishedDate = notice.publishedAt
-    ? new Date(notice.publishedAt).toLocaleDateString('en-IN', {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric'
-      })
-    : '';
+  const publishedDate = formatLocalizedDate(notice.publishedAt, lang);
 
   const hasValidPdf = Boolean(
     notice.pdfUrl && notice.pdfUrl.startsWith('http') && !/Sample/i.test(notice.pdfUrl)
@@ -64,7 +69,7 @@ export function NoticeDetailClient({ notice, paragraphs }: NoticeDetailClientPro
 
       <article className="article-body glass">
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
-          <span className="badge badge-new">{notice.category}</span>
+          <span className="badge badge-new">{pickField(notice.category, notice.categoryHi, lang)}</span>
           <span
             className={`badge ${
               notice.priority === 'Urgent'
@@ -81,7 +86,7 @@ export function NoticeDetailClient({ notice, paragraphs }: NoticeDetailClientPro
           ) : null}
         </div>
 
-        <h1 className="page-title">{notice.title}</h1>
+        <h1 className="page-title">{displayTitle}</h1>
 
         {/* Clean Table of Contents */}
         <nav
@@ -109,14 +114,14 @@ export function NoticeDetailClient({ notice, paragraphs }: NoticeDetailClientPro
           <h2 className="panel-title" style={{ marginBottom: 8 }}>
             {isHi ? 'सारांश' : 'Summary'}
           </h2>
-          <p>{notice.summary}</p>
+          <p>{displaySummary}</p>
         </section>
 
         <section id="details" style={{ scrollMarginTop: 88, display: 'flex', flexDirection: 'column', gap: 12 }}>
           <h2 className="panel-title">
             {isHi ? 'विस्तृत जानकारी' : 'Full Notice Details'}
           </h2>
-          {paragraphs.map((p, idx) => (
+          {displayParagraphs.map((p, idx) => (
             <p key={idx}>{p}</p>
           ))}
         </section>

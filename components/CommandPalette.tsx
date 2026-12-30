@@ -3,7 +3,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useLanguage } from '../app/components/LanguageProvider';
-import { sampleNotices, sampleResources, sampleSchools } from '../lib/seedData';
+import { pickField } from '../lib/i18n';
+import { CURATED_RESOURCES } from '../data/jnv-resources';
+import { sampleNotices, sampleSchools } from '../lib/seedData';
 
 interface PaletteItem {
   id: string;
@@ -93,7 +95,7 @@ export function CommandPalette() {
     const notices: PaletteItem[] = sampleNotices.map((n) => ({
       id: `n-${n.slug}`,
       group: 'notices',
-      title: n.title,
+      title: pickField(n.title, n.titleHi, lang),
       meta: `${n.category} · ${n.priority}`,
       href: `/updates/${n.slug}`
     }));
@@ -106,10 +108,10 @@ export function CommandPalette() {
       href: `/directory/${s.slug}`
     }));
 
-    const resources: PaletteItem[] = sampleResources.map((r) => ({
-      id: `r-${r.slug}`,
+    const resources: PaletteItem[] = CURATED_RESOURCES.map((r) => ({
+      id: `r-${r.id}`,
       group: 'resources',
-      title: r.title,
+      title: pickField(r.titleEn, r.titleHi, lang),
       meta: `${r.examType} · ${r.classLevel} · ${r.subject}`,
       href: '/resources'
     }));
@@ -120,7 +122,7 @@ export function CommandPalette() {
     return all
       .filter((item) => `${item.title} ${item.meta}`.toLowerCase().includes(q))
       .slice(0, 14);
-  }, [copy, query]);
+  }, [copy, lang, query]);
 
   useEffect(() => {
     setActiveIndex(0);

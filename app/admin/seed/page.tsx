@@ -5,11 +5,14 @@ import Link from 'next/link';
 import { auth, db, isFirebaseReady } from '../../../lib/firebase';
 import { sampleAlumni, sampleNotices, sampleQuizzes, sampleResources, sampleSchools } from '../../../lib/seedData';
 import {
+  importCollectionBySlug,
   populateSampleData,
   syncRegionSchoolsBatched,
+  type CollectionImportResult,
   type RegionBatchProgress,
   type SeedImportReport
 } from '../../../lib/firebaseImport';
+import { STARTER_NOTICE_DOCS } from '../../../lib/firestore';
 import {
   getDirectoryRegionSummaries,
   getDirectorySchoolsByRegion,
@@ -42,6 +45,8 @@ function writeSyncMap(next: SyncMap): void {
 
 export default function AdminSeedPage() {
   const [loading, setLoading] = useState(false);
+  const [starterLoading, setStarterLoading] = useState(false);
+  const [starterResult, setStarterResult] = useState<CollectionImportResult | null>(null);
   const [error, setError] = useState('');
   const [report, setReport] = useState<SeedImportReport | null>(null);
 
@@ -64,6 +69,28 @@ export default function AdminSeedPage() {
   const pctDone = regionSchools.length
     ? Math.round((Math.min(alreadySynced.length, regionSchools.length) / regionSchools.length) * 100)
     : 0;
+
+  const handleSeedStarterNotices = async () => {
+    setStarterLoading(true);
+    setError('');
+    setStarterResult(null);
+    try {
+      if (!isFirebaseReady || !db || !auth) {
+        setError('Firebase is not initialized. Check your .env.local keys.');
+        return;
+      }
+      if (!auth.currentUser) {
+        setError('Please sign in at /admin/login first before seeding starter notices.');
+        return;
+      }
+      const res = await importCollectionBySlug(db, 'notices', STARTER_NOTICE_DOCS);
+      setStarterResult(res);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to seed starter notices.');
+    } finally {
+      setStarterLoading(false);
+    }
+  };
 
   const handleSeed = async () => {
     setLoading(true);
@@ -182,7 +209,15 @@ export default function AdminSeedPage() {
             <button
               type="button"
               className="btn btn-primary"
-              disabled={loading || regionSyncing}
+              disabled={loading || starterLoading || regionSyncing}
+              onClick={handleSeedStarterNotices}
+            >
+              {starterLoading ? 'Seeding Starter Notices…' : 'Seed Starter Notices (5 Bilingual)'}
+            </button>
+            <button
+              type="button"
+              className="btn btn-amber"
+              disabled={loading || starterLoading || regionSyncing}
               onClick={handleSeed}
             >
               {loading ? 'Populating Firestore…' : 'Populate Sample Data'}
@@ -191,6 +226,15 @@ export default function AdminSeedPage() {
               ← Back to Admin
             </Link>
           </div>
+
+          {starterResult ? (
+            <div className="eligibility-result eligible" aria-live="polite">
+              <strong>Starter Notices Synced (Spark-Plan Safe)</strong>
+              <span>
+                <strong>{starterResult.created} created</strong>, {starterResult.skipped} existing slugs skipped.
+              </span>
+            </div>
+          ) : null}
 
           {error ? (
             <div className="eligibility-result ineligible" role="alert">

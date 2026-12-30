@@ -10,6 +10,7 @@ import {
   Bookmark,
   Compass,
   Home,
+  LogIn,
   MapPin,
   Menu,
   Moon,
@@ -18,6 +19,8 @@ import {
   X
 } from 'lucide-react';
 import { useLanguage } from '../app/components/LanguageProvider';
+import { useAuth } from './AuthProvider';
+import { Footer } from './Footer';
 
 export interface SavedBookmark {
   id: string;
@@ -45,6 +48,7 @@ export function useBookmarks() {
 export function SiteShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const { lang, toggleLang, t } = useLanguage();
+  const { user, isAdmin, openModal } = useAuth();
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
   const [menuOpen, setMenuOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -65,6 +69,18 @@ export function SiteShell({ children }: { children: ReactNode }) {
       // ignore storage errors
     }
   }, []);
+
+  // Global Alt+L shortcut to toggle EN | हिं
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.altKey && e.key.toLowerCase() === 'l') {
+        e.preventDefault();
+        toggleLang();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [toggleLang]);
 
   const toggleTheme = () => {
     const next = theme === 'dark' ? 'light' : 'dark';
@@ -102,9 +118,9 @@ export function SiteShell({ children }: { children: ReactNode }) {
     { href: '/resources', label: t('nav.resources', 'Resources') },
     { href: '/directory', label: t('nav.directory', 'Directory') },
     { href: '/tracker', label: t('nav.tracker', 'Tracker') },
-    { href: '/quiz', label: lang === 'hi' ? 'क्विज़' : 'Quiz' },
-    { href: '/alumni', label: lang === 'hi' ? 'पूर्व छात्र' : 'Alumni' },
-    { href: '/contribute', label: t('nav.contribute', 'Contribute') }
+    { href: '/quiz', label: t('nav.quiz', 'Quiz') },
+    { href: '/campus-life', label: t('nav.campus', 'Campus Life') },
+    { href: '/faq', label: t('nav.faq', 'FAQ') }
   ];
 
   return (
@@ -203,6 +219,46 @@ export function SiteShell({ children }: { children: ReactNode }) {
 
             <button
               type="button"
+              onClick={() => openModal('signin')}
+              className="inline-flex h-11 items-center gap-2 rounded-full border px-3 text-xs font-semibold transition hover:brightness-110"
+              style={{
+                borderColor: user ? 'var(--border-glow)' : 'var(--border-glass)',
+                background: user ? 'var(--cyan-soft)' : 'var(--bg-chip)',
+                color: 'var(--cyan-text)'
+              }}
+              aria-label={user ? (lang === 'hi' ? 'प्रोफ़ाइल खोलें' : 'Open account menu') : (lang === 'hi' ? 'साइन इन करें' : 'Sign in')}
+            >
+              {user ? (
+                user.photoURL ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={user.photoURL}
+                    alt=""
+                    width={24}
+                    height={24}
+                    className="h-6 w-6 rounded-full object-cover"
+                  />
+                ) : (
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-bold" style={{ background: 'var(--cyan)', color: '#061018' }}>
+                    {(user.displayName || user.email || 'N').charAt(0).toUpperCase()}
+                  </span>
+                )
+              ) : (
+                <LogIn size={15} />
+              )}
+              <span className="hidden sm:inline">
+                {user
+                  ? isAdmin
+                    ? 'Admin'
+                    : (user.displayName?.split(' ')[0] || (lang === 'hi' ? 'खाता' : 'Account'))
+                  : lang === 'hi'
+                    ? 'साइन इन'
+                    : 'Sign In'}
+              </span>
+            </button>
+
+            <button
+              type="button"
               onClick={() => setMenuOpen((v) => !v)}
               className="inline-flex h-11 w-11 items-center justify-center rounded-full border lg:hidden"
               style={{ borderColor: 'var(--border-subtle)', background: 'var(--bg-chip)' }}
@@ -234,44 +290,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
 
       <div className="pb-20 lg:pb-0">{children}</div>
 
-      <footer
-        className="no-print border-t py-10 text-sm"
-        style={{ borderColor: 'var(--border-subtle)', background: 'var(--bg-canvas-alt)' }}
-      >
-        <div className="container grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          <div>
-            <div className="text-base font-extrabold">JNV Times</div>
-            <p className="mt-2 text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-              Independent digital hub for Jawahar Navodaya Vidyalaya students, alumni, teachers, and aspirants.
-            </p>
-          </div>
-          <div className="flex flex-col gap-1.5" style={{ color: 'var(--text-muted)' }}>
-            <strong style={{ color: 'var(--text-primary)' }}>Explore</strong>
-            <Link href="/updates">Updates</Link>
-            <Link href="/resources">Resources</Link>
-            <Link href="/directory">Directory</Link>
-            <Link href="/tracker">Tracker</Link>
-          </div>
-          <div className="flex flex-col gap-1.5" style={{ color: 'var(--text-muted)' }}>
-            <strong style={{ color: 'var(--text-primary)' }}>Community</strong>
-            <Link href="/quiz">Daily JNVST Quiz</Link>
-            <Link href="/alumni">Alumni Directory</Link>
-            <Link href="/contribute">Submit News</Link>
-            <Link href="/admin">Admin Console</Link>
-          </div>
-          <div className="flex flex-col gap-1.5" style={{ color: 'var(--text-muted)' }}>
-            <strong style={{ color: 'var(--text-primary)' }}>Trust &amp; Feeds</strong>
-            <Link href="/about">About Us</Link>
-            <Link href="/contact">Contact</Link>
-            <Link href="/privacy-policy">Privacy Policy</Link>
-            <Link href="/disclaimer">Disclaimer</Link>
-            <a href="/feed.xml">RSS Feed (/feed.xml)</a>
-          </div>
-        </div>
-        <div className="container mt-8 border-t pt-5 text-xs" style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-subtle)' }}>
-          © 2026 JNV Times (jnvtimes.in) · Independent platform, not officially affiliated with NVS or MoE.
-        </div>
-      </footer>
+      <Footer />
 
       {/* Mobile Sticky Bottom Navigation */}
       <nav
@@ -280,10 +299,10 @@ export function SiteShell({ children }: { children: ReactNode }) {
         aria-label="Mobile bottom navigation"
       >
         {[
-          { href: '/', label: 'Home', Icon: Home },
-          { href: '/updates', label: 'Updates', Icon: Bell },
-          { href: '/resources', label: 'Resources', Icon: BookOpen },
-          { href: '/directory', label: 'Directory', Icon: MapPin }
+          { href: '/', label: t('nav.home'), Icon: Home },
+          { href: '/updates', label: t('nav.updates'), Icon: Bell },
+          { href: '/resources', label: t('nav.resources'), Icon: BookOpen },
+          { href: '/directory', label: t('nav.directory'), Icon: MapPin }
         ].map(({ href, label, Icon }) => {
           const active = href === '/' ? pathname === '/' : pathname.startsWith(href);
           return (
@@ -311,8 +330,8 @@ export function SiteShell({ children }: { children: ReactNode }) {
         >
           <Compass size={20} style={{ color: 'var(--verified)' }} />
           <div className="min-w-0 flex-1 text-xs">
-            <strong className="block">Instant JNVST Alerts</strong>
-            <span style={{ color: 'var(--text-muted)' }}>Join JNV Times WhatsApp Channel</span>
+            <strong className="block">{t('wa.title')}</strong>
+            <span style={{ color: 'var(--text-muted)' }}>{t('wa.subtitle')}</span>
           </div>
           <a
             href="https://whatsapp.com/channel/jnvtimes-in"
@@ -320,7 +339,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
             rel="noopener noreferrer"
             className="btn btn-whatsapp btn-sm"
           >
-            Join
+            {t('wa.join')}
           </a>
           <button
             type="button"
@@ -354,7 +373,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
             style={{ background: 'var(--bg-modal)', borderColor: 'var(--border-glow)' }}
           >
             <div className="flex items-center justify-between">
-              <h2 className="text-xl font-extrabold">Reading List ({items.length})</h2>
+              <h2 className="text-xl font-extrabold">{t('drawer.title')} ({items.length})</h2>
               <button
                 type="button"
                 aria-label="Close reading list"
@@ -381,12 +400,12 @@ export function SiteShell({ children }: { children: ReactNode }) {
               </div>
             ) : (
               <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
-                Save important notices, exam dates, and PYQs to access them quickly on your phone.
+                {t('drawer.empty')}
               </p>
             )}
             {items.length > 0 ? (
               <button type="button" className="btn btn-ghost btn-sm" onClick={bmValue.clear}>
-                Clear Reading List
+                {t('drawer.clear')}
               </button>
             ) : null}
           </aside>

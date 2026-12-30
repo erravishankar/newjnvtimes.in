@@ -1,11 +1,13 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ChevronLeft, ChevronRight, ExternalLink, MapPin, RotateCcw, Search } from 'lucide-react';
 import { useLanguage } from '../app/components/LanguageProvider';
 import type { JnvDirectoryEntry, RegionSummary } from '../lib/jnvDirectory';
 import { filterDirectorySchools, getDirectoryDistricts, getDirectoryStates } from '../lib/jnvDirectory';
+import { NVS_REGIONS_META, getNvsRegionMeta } from '../data/nvs-regions';
+import type { NvsRegion } from '../lib/jnvDirectory';
 
 const PAGE_SIZE = 24;
 
@@ -23,6 +25,18 @@ export function DirectoryExplorer({ totalCount, regionSummaries }: DirectoryExpl
   const [state, setState] = useState('All');
   const [district, setDistrict] = useState('All');
   const [page, setPage] = useState(1);
+
+  useEffect(() => {
+    try {
+      const param = new URLSearchParams(window.location.search).get('region');
+      if (param && NVS_REGIONS_META.some((r) => r.id.toLowerCase() === param.toLowerCase())) {
+        const matched = NVS_REGIONS_META.find((r) => r.id.toLowerCase() === param.toLowerCase());
+        if (matched) setRegion(matched.id);
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
 
   const states = useMemo(() => getDirectoryStates(region), [region]);
   const districts = useMemo(() => getDirectoryDistricts(region, state), [region, state]);
@@ -97,17 +111,46 @@ export function DirectoryExplorer({ totalCount, regionSummaries }: DirectoryExpl
         >
           {isHi ? 'सभी' : 'All'} ({totalCount})
         </button>
-        {regionSummaries.map((r) => (
-          <button
-            key={r.region}
-            type="button"
-            onClick={() => handleRegionChange(r.region)}
-            className={`btn btn-sm ${region === r.region ? 'btn-primary' : 'btn-ghost'}`}
-          >
-            {r.region} ({r.count})
-          </button>
-        ))}
+        {regionSummaries.map((r) => {
+          const meta = NVS_REGIONS_META.find((m) => m.id === r.region);
+          return (
+            <button
+              key={r.region}
+              type="button"
+              onClick={() => handleRegionChange(r.region)}
+              className={`btn btn-sm ${region === r.region ? 'btn-primary' : 'btn-ghost'}`}
+            >
+              {meta ? (isHi ? meta.labelHi : meta.labelEn.replace(' Region', '')) : r.region} ({r.count})
+            </button>
+          );
+        })}
       </div>
+
+      {/* Selected Regional Office Info Strip */}
+      {region !== 'All' ? (() => {
+        const activeMeta = getNvsRegionMeta(region as NvsRegion);
+        if (!activeMeta) return null;
+        return (
+          <div className="glass flex flex-wrap items-center justify-between gap-3 p-4" style={{ borderColor: 'var(--border-glass)' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+              <strong style={{ fontSize: '0.94rem' }}>
+                {isHi ? activeMeta.labelHi : activeMeta.labelEn} — {isHi ? activeMeta.hqCityHi : activeMeta.hqCityEn}
+              </strong>
+              <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                {isHi ? activeMeta.addressHi : activeMeta.addressEn}
+              </span>
+            </div>
+            <a
+              href={activeMeta.officialUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-ghost btn-sm"
+            >
+              {isHi ? 'आधिकारिक RO पोर्टल' : 'Official RO Portal'} <ExternalLink size={13} />
+            </a>
+          </div>
+        );
+      })() : null}
 
       {/* Search & Cascading Filters */}
       <section className="panel-card glass" style={{ padding: 18 }}>

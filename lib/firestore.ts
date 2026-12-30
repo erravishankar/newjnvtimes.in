@@ -22,7 +22,6 @@ import {
 import { db, isFirebaseReady } from './firebase';
 import {
   sampleAlumni,
-  sampleNotices,
   sampleQuizzes,
   sampleResources,
   sampleSchools,
@@ -32,6 +31,23 @@ import {
   type SeedResource,
   type SeedSchool
 } from './seedData';
+import { STARTER_NOTICES } from '../data/starter-notices';
+
+export const STARTER_NOTICE_DOCS: SeedNotice[] = STARTER_NOTICES.map((n, idx) => ({
+  slug: n.slug,
+  title: n.titleEn,
+  titleHi: n.titleHi,
+  category: n.category,
+  categoryHi: n.categoryHi,
+  priority: n.isPinned ? 'Verified' : 'New',
+  summary: n.summaryEn,
+  summaryHi: n.summaryHi,
+  content: n.contentEn,
+  contentHi: n.contentHi,
+  pdfUrl: n.officialUrl,
+  publishedAt: new Date(Date.UTC(2026, 11, 30 - idx, 4, 30, 0)).toISOString(),
+  isPinned: n.isPinned
+}));
 
 export type NoticeDoc = SeedNotice & { id: string };
 export type SchoolDoc = SeedSchool & { id: string };
@@ -86,21 +102,22 @@ function slugify(str: string): string {
 
 /* ---------- 1. Notices ---------- */
 export async function fetchNotices(): Promise<NoticeDoc[]> {
+  const fallbackList = STARTER_NOTICE_DOCS.map((n) => ({ id: n.slug, ...n }));
   if (!isFirebaseReady || !db) {
-    return sampleNotices.map((n) => ({ id: n.slug, ...n }));
+    return fallbackList;
   }
   try {
     const snap = await getDocs(query(collection(db, 'notices'), orderBy('publishedAt', 'desc')));
-    if (snap.empty) return sampleNotices.map((n) => ({ id: n.slug, ...n }));
+    if (snap.empty) return fallbackList;
     const rows = snap.docs.map((d) => ({ id: d.id, ...(d.data() as SeedNotice) }));
     return rows.sort((a, b) => Number(Boolean(b.isPinned)) - Number(Boolean(a.isPinned)));
   } catch {
-    return sampleNotices.map((n) => ({ id: n.slug, ...n }));
+    return fallbackList;
   }
 }
 
 export async function fetchNoticeBySlug(slug: string): Promise<NoticeDoc | null> {
-  const fallback = sampleNotices.find((n) => n.slug === slug);
+  const fallback = STARTER_NOTICE_DOCS.find((n) => n.slug === slug);
   if (!isFirebaseReady || !db) {
     return fallback ? { id: fallback.slug, ...fallback } : null;
   }

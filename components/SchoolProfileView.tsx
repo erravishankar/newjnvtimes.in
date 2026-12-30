@@ -17,6 +17,7 @@ import {
 import { useLanguage } from '../app/components/LanguageProvider';
 import type { JnvDirectoryEntry } from '../lib/jnvDirectory';
 import type { SubmissionDoc } from '../lib/firestore';
+import { getNvsRegionMeta } from '../data/nvs-regions';
 
 interface SchoolProfileViewProps {
   school: JnvDirectoryEntry;
@@ -51,6 +52,7 @@ export function SchoolProfileView({
   };
 
   const notListed = isHi ? 'सार्वजनिक रूप से सूचीबद्ध नहीं' : 'Not publicly listed';
+  const regionMeta = getNvsRegionMeta(school.region);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
@@ -62,7 +64,9 @@ export function SchoolProfileView({
       {/* Main Profile Card */}
       <article className="article-body glass">
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
-          <span className="badge badge-new">{school.region} RO</span>
+          <span className="badge badge-new">
+            {regionMeta ? (isHi ? regionMeta.labelHi : regionMeta.labelEn) : `${school.region} RO`}
+          </span>
           <span className={`badge ${school.status === 'active' ? 'badge-verified' : 'badge-amber'}`}>
             {school.status === 'active'
               ? isHi
@@ -107,8 +111,10 @@ export function SchoolProfileView({
             <strong>{school.state}</strong>
           </div>
           <div className="modal-info-box">
-            <span>{isHi ? 'NVS रीजन' : 'NVS Region'}</span>
-            <strong>{school.region} RO</strong>
+            <span>{isHi ? 'NVS रीजन व मुख्यालय' : 'NVS Region & HQ'}</span>
+            <strong>
+              {regionMeta ? (isHi ? `${regionMeta.labelHi} (${regionMeta.hqCityHi})` : `${regionMeta.labelEn} (${regionMeta.hqCityEn})`) : `${school.region} RO`}
+            </strong>
           </div>
           <div className="modal-info-box">
             <span>{isHi ? 'स्थापना वर्ष' : 'Established Year'}</span>

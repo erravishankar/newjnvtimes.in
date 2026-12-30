@@ -570,21 +570,6 @@
     "lastVerified": "2026-12-30"
   },
   {
-    "id": "jnv-chhatarpur",
-    "slug": "jnv-chhatarpur",
-    "nameEn": "Jawahar Navodaya vidyalaya, Chhatarpur",
-    "nameHi": "जवाहर नवोदय विद्यालय, Chhatarpur",
-    "state": "Madhya Pradesh",
-    "district": "Chhatarpur",
-    "region": "Bhopal",
-    "establishedYear": 1987,
-    "stream": null,
-    "status": "active",
-    "sourceUrl": "https://www.navodaya.gov.in/nvs/nvs-school/CHHATARPUR/en/home/",
-    "officialWebsite": "https://www.navodaya.gov.in/nvs/nvs-school/CHHATARPUR/en/home/",
-    "lastVerified": "2026-12-30"
-  },
-  {
     "id": "jnv-chhindwara",
     "slug": "jnv-chhindwara",
     "nameEn": "Jawahar Navodaya Vidyalaya, Chhindwara",
@@ -1227,6 +1212,21 @@
     "status": "active",
     "sourceUrl": "https://navodaya.gov.in/nvs/nvs-school/VIDISHA/en/home/",
     "officialWebsite": "https://navodaya.gov.in/nvs/nvs-school/VIDISHA/en/home/",
+    "lastVerified": "2026-12-30"
+  },
+  {
+    "id": "jnv-chhatarpur",
+    "slug": "jnv-chhatarpur",
+    "nameEn": "Jawahar Navodaya vidyalaya, Chhatarpur",
+    "nameHi": "जवाहर नवोदय विद्यालय, Chhatarpur",
+    "state": "Madhya Pradesh",
+    "district": "Chhatarpur",
+    "region": "Bhopal",
+    "establishedYear": 1987,
+    "stream": null,
+    "status": "active",
+    "sourceUrl": "https://www.navodaya.gov.in/nvs/nvs-school/CHHATARPUR/en/home/",
+    "officialWebsite": "https://www.navodaya.gov.in/nvs/nvs-school/CHHATARPUR/en/home/",
     "lastVerified": "2026-12-30"
   },
   {
@@ -2520,21 +2520,6 @@
     "lastVerified": "2026-12-30"
   },
   {
-    "id": "jnv-sangrur",
-    "slug": "jnv-sangrur",
-    "nameEn": "Jawahar Navodaya Vidyalaya, Sangrur",
-    "nameHi": "जवाहर नवोदय विद्यालय, Sangrur",
-    "state": "Punjab",
-    "district": "Sangrur",
-    "region": "Chandigarh",
-    "establishedYear": 1985,
-    "stream": null,
-    "status": "active",
-    "sourceUrl": "https://navodaya.gov.in/nvs/nvs-school/Sangrur/en/home/index.html",
-    "officialWebsite": "https://navodaya.gov.in/nvs/nvs-school/Sangrur/en/home/index.html",
-    "lastVerified": "2026-12-30"
-  },
-  {
     "id": "jnv-sbs-nagar",
     "slug": "jnv-sbs-nagar",
     "nameEn": "Jawahar Navodaya Vidyalaya, SBS Nagar",
@@ -2547,6 +2532,21 @@
     "status": "active",
     "sourceUrl": "https://navodaya.gov.in/nvs/nvs-school/sbsnagar/en/home/index.html",
     "officialWebsite": "https://navodaya.gov.in/nvs/nvs-school/sbsnagar/en/home/index.html",
+    "lastVerified": "2026-12-30"
+  },
+  {
+    "id": "jnv-sangrur",
+    "slug": "jnv-sangrur",
+    "nameEn": "Jawahar Navodaya Vidyalaya, Sangrur",
+    "nameHi": "जवाहर नवोदय विद्यालय, Sangrur",
+    "state": "Punjab",
+    "district": "Sangrur",
+    "region": "Chandigarh",
+    "establishedYear": 1985,
+    "stream": null,
+    "status": "active",
+    "sourceUrl": "https://navodaya.gov.in/nvs/nvs-school/Sangrur/en/home/index.html",
+    "officialWebsite": "https://navodaya.gov.in/nvs/nvs-school/Sangrur/en/home/index.html",
     "lastVerified": "2026-12-30"
   },
   {
@@ -5130,6 +5130,21 @@
     "lastVerified": "2026-12-30"
   },
   {
+    "id": "jnv-jp-nagar",
+    "slug": "jnv-jp-nagar",
+    "nameEn": "Jawahar Navodaya Vidyalaya, JP Nagar",
+    "nameHi": "जवाहर नवोदय विद्यालय, JP Nagar",
+    "state": "Uttar Pradesh",
+    "district": "JP Nagar",
+    "region": "Lucknow",
+    "establishedYear": null,
+    "stream": null,
+    "status": "active",
+    "sourceUrl": "https://en.wikipedia.org/wiki/List_of_Jawahar_Navodaya_Vidyalayas#Uttar_Pradesh",
+    "officialWebsite": null,
+    "lastVerified": "2026-12-30"
+  },
+  {
     "id": "jnv-jalaun",
     "slug": "jnv-jalaun",
     "nameEn": "Jawahar Navodaya Vidyalaya, Jalaun",
@@ -5166,21 +5181,6 @@
     "nameHi": "जवाहर नवोदय विद्यालय, Jhansi",
     "state": "Uttar Pradesh",
     "district": "Jhansi",
-    "region": "Lucknow",
-    "establishedYear": null,
-    "stream": null,
-    "status": "active",
-    "sourceUrl": "https://en.wikipedia.org/wiki/List_of_Jawahar_Navodaya_Vidyalayas#Uttar_Pradesh",
-    "officialWebsite": null,
-    "lastVerified": "2026-12-30"
-  },
-  {
-    "id": "jnv-jp-nagar",
-    "slug": "jnv-jp-nagar",
-    "nameEn": "Jawahar Navodaya Vidyalaya, JP Nagar",
-    "nameHi": "जवाहर नवोदय विद्यालय, JP Nagar",
-    "state": "Uttar Pradesh",
-    "district": "JP Nagar",
     "region": "Lucknow",
     "establishedYear": null,
     "stream": null,
@@ -6075,21 +6075,6 @@
     "lastVerified": "2026-12-30"
   },
   {
-    "id": "jnv-gaya-i",
-    "slug": "jnv-gaya-i",
-    "nameEn": "Jawahar Navodaya Vidyalaya, Gaya-I",
-    "nameHi": "जवाहर नवोदय विद्यालय, Gaya-I",
-    "state": "Bihar",
-    "district": "Gaya-I",
-    "region": "Patna",
-    "establishedYear": 1986,
-    "stream": "Science, Humanities",
-    "status": "active",
-    "sourceUrl": "https://en.wikipedia.org/wiki/List_of_Jawahar_Navodaya_Vidyalayas#Bihar",
-    "officialWebsite": null,
-    "lastVerified": "2026-12-30"
-  },
-  {
     "id": "jnv-gaya-ii",
     "slug": "jnv-gaya-ii",
     "nameEn": "Jawahar Navodaya Vidyalaya, GAYA-II",
@@ -6103,6 +6088,23 @@
     "sourceUrl": "https://en.wikipedia.org/wiki/List_of_Jawahar_Navodaya_Vidyalayas#Bihar",
     "officialWebsite": null,
     "lastVerified": "2026-12-30"
+  },
+  {
+    "id": "jnv-gaya-i",
+    "slug": "jnv-gaya-i",
+    "nameEn": "Jawahar Navodaya Vidyalaya, Gaya-I",
+    "nameHi": "जवाहर नवोदय विद्यालय, गया-I",
+    "state": "Bihar",
+    "district": "Gaya-I",
+    "region": "Patna",
+    "establishedYear": 1986,
+    "stream": "Science, Humanities",
+    "status": "active",
+    "sourceUrl": "https://en.wikipedia.org/wiki/List_of_Jawahar_Navodaya_Vidyalayas#Bihar",
+    "officialWebsite": null,
+    "lastVerified": "2026-12-30",
+    "sourceNote": "District entry ready for official NVS CSV enrichment",
+    "officialPortal": "https://navodaya.gov.in"
   },
   {
     "id": "jnv-gopalganj",
@@ -6168,7 +6170,7 @@
     "id": "jnv-katihar",
     "slug": "jnv-katihar",
     "nameEn": "Jawahar Navodaya Vidyalaya, Katihar",
-    "nameHi": "जवाहर नवोदय विद्यालय, Katihar",
+    "nameHi": "जवाहर नवोदय विद्यालय, कटिहार",
     "state": "Bihar",
     "district": "Katihar",
     "region": "Patna",
@@ -6177,7 +6179,9 @@
     "status": "active",
     "sourceUrl": "https://en.wikipedia.org/wiki/List_of_Jawahar_Navodaya_Vidyalayas#Bihar",
     "officialWebsite": null,
-    "lastVerified": "2026-12-30"
+    "lastVerified": "2026-12-30",
+    "sourceNote": "District entry ready for official NVS CSV enrichment",
+    "officialPortal": "https://navodaya.gov.in"
   },
   {
     "id": "jnv-khagaria",
@@ -6327,13 +6331,15 @@
     "status": "active",
     "sourceUrl": "https://en.wikipedia.org/wiki/List_of_Jawahar_Navodaya_Vidyalayas#Bihar",
     "officialWebsite": null,
-    "lastVerified": "2026-12-30"
+    "lastVerified": "2026-12-30",
+    "sourceNote": "District entry ready for official NVS CSV enrichment",
+    "officialPortal": "https://navodaya.gov.in"
   },
   {
     "id": "jnv-purnea",
     "slug": "jnv-purnea",
     "nameEn": "Jawahar Navodaya Vidyalaya, Purnea",
-    "nameHi": "जवाहर नवोदय विद्यालय, Purnea",
+    "nameHi": "जवाहर नवोदय विद्यालय, पूर्णिया",
     "state": "Bihar",
     "district": "Purnea",
     "region": "Patna",
@@ -6342,7 +6348,9 @@
     "status": "active",
     "sourceUrl": "https://en.wikipedia.org/wiki/List_of_Jawahar_Navodaya_Vidyalayas#Bihar",
     "officialWebsite": null,
-    "lastVerified": "2026-12-30"
+    "lastVerified": "2026-12-30",
+    "sourceNote": "District entry ready for official NVS CSV enrichment",
+    "officialPortal": "https://navodaya.gov.in"
   },
   {
     "id": "jnv-rohtas",
@@ -6543,7 +6551,7 @@
     "id": "jnv-deoghar",
     "slug": "jnv-deoghar",
     "nameEn": "Jawahar Navodaya Vidyalaya, Deoghar",
-    "nameHi": "जवाहर नवोदय विद्यालय, Deoghar",
+    "nameHi": "जवाहर नवोदय विद्यालय, देवघर",
     "state": "Jharkhand",
     "district": "Deoghar",
     "region": "Patna",
@@ -6552,7 +6560,9 @@
     "status": "active",
     "sourceUrl": "https://en.wikipedia.org/wiki/List_of_Jawahar_Navodaya_Vidyalayas#Jharkhand",
     "officialWebsite": null,
-    "lastVerified": "2026-12-30"
+    "lastVerified": "2026-12-30",
+    "sourceNote": "District entry ready for official NVS CSV enrichment",
+    "officialPortal": "https://navodaya.gov.in"
   },
   {
     "id": "jnv-dhanbad",
@@ -6567,7 +6577,9 @@
     "status": "active",
     "sourceUrl": "https://en.wikipedia.org/wiki/List_of_Jawahar_Navodaya_Vidyalayas#Jharkhand",
     "officialWebsite": null,
-    "lastVerified": "2026-12-30"
+    "lastVerified": "2026-12-30",
+    "sourceNote": "District entry ready for official NVS CSV enrichment",
+    "officialPortal": "https://navodaya.gov.in"
   },
   {
     "id": "jnv-dumka",
@@ -7110,6 +7122,23 @@
     "lastVerified": "2026-12-30"
   },
   {
+    "id": "jnv-paschim-bardhaman-west-bengal",
+    "slug": "jnv-paschim-bardhaman-west-bengal",
+    "nameEn": "Jawahar Navodaya Vidyalaya, Paschim Bardhaman",
+    "nameHi": "जवाहर नवोदय विद्यालय, पश्चिम बर्दवान",
+    "state": "West Bengal",
+    "district": "Paschim Bardhaman",
+    "region": "Patna",
+    "establishedYear": null,
+    "stream": null,
+    "status": "active",
+    "sourceUrl": "https://navodaya.gov.in",
+    "officialWebsite": null,
+    "officialPortal": "https://navodaya.gov.in",
+    "sourceNote": "District entry ready for official NVS CSV enrichment",
+    "lastVerified": "2026-12-30"
+  },
+  {
     "id": "jnv-purulia",
     "slug": "jnv-purulia",
     "nameEn": "Jawahar Navodaya Vidyalaya, Purulia",
@@ -7152,6 +7181,23 @@
     "status": "active",
     "sourceUrl": "https://navodaya.gov.in/nvs/nvs-school/SOUTH24PARGANAS-2/en/home/",
     "officialWebsite": "https://navodaya.gov.in/nvs/nvs-school/SOUTH24PARGANAS-2/en/home/",
+    "lastVerified": "2026-12-30"
+  },
+  {
+    "id": "jnv-south-24-parganas-west-bengal",
+    "slug": "jnv-south-24-parganas-west-bengal",
+    "nameEn": "Jawahar Navodaya Vidyalaya, South 24 Parganas",
+    "nameHi": "जवाहर नवोदय विद्यालय, दक्षिण 24 परगना",
+    "state": "West Bengal",
+    "district": "South 24 Parganas",
+    "region": "Patna",
+    "establishedYear": null,
+    "stream": null,
+    "status": "active",
+    "sourceUrl": "https://navodaya.gov.in",
+    "officialWebsite": null,
+    "officialPortal": "https://navodaya.gov.in",
+    "sourceNote": "District entry ready for official NVS CSV enrichment",
     "lastVerified": "2026-12-30"
   },
   {
@@ -9405,6 +9451,21 @@
     "lastVerified": "2026-12-30"
   },
   {
+    "id": "jnv-jnv-mokokchung",
+    "slug": "jnv-jnv-mokokchung",
+    "nameEn": "JNV, Mokokchung",
+    "nameHi": "जवाहर नवोदय विद्यालय, JNV, Mokokchung",
+    "state": "Nagaland",
+    "district": "JNV, Mokokchung",
+    "region": "Shillong",
+    "establishedYear": null,
+    "stream": null,
+    "status": "active",
+    "sourceUrl": "https://en.wikipedia.org/wiki/List_of_Jawahar_Navodaya_Vidyalayas#Nagaland",
+    "officialWebsite": null,
+    "lastVerified": "2026-12-30"
+  },
+  {
     "id": "jnv-dimapur",
     "slug": "jnv-dimapur",
     "nameEn": "Jawahar Navodaya Vidyalaya, Dimapur",
@@ -9546,21 +9607,6 @@
     "nameHi": "जवाहर नवोदय विद्यालय, Zunheboto",
     "state": "Nagaland",
     "district": "Zunheboto",
-    "region": "Shillong",
-    "establishedYear": null,
-    "stream": null,
-    "status": "active",
-    "sourceUrl": "https://en.wikipedia.org/wiki/List_of_Jawahar_Navodaya_Vidyalayas#Nagaland",
-    "officialWebsite": null,
-    "lastVerified": "2026-12-30"
-  },
-  {
-    "id": "jnv-jnv-mokokchung",
-    "slug": "jnv-jnv-mokokchung",
-    "nameEn": "JNV, Mokokchung",
-    "nameHi": "जवाहर नवोदय विद्यालय, JNV, Mokokchung",
-    "state": "Nagaland",
-    "district": "JNV, Mokokchung",
     "region": "Shillong",
     "establishedYear": null,
     "stream": null,

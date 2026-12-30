@@ -3,14 +3,19 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Authenticated admin check.
-    // To restrict to specific accounts when public signup is enabled, tighten to:
-    //   return request.auth != null && request.auth.token.admin == true;
+    // Strict admin-only check:
+    // Blocks standard Google Sign-In / Email Sign-Up users from admin CRUD.
+    // Grant either custom claim `admin: true` OR add verified admin email below.
     function isAdmin() {
-      return request.auth != null;
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && (
+          request.auth.token.admin == true
+          || request.auth.token.email in ['admin@jnvtimes.in']
+        );
     }
 
-    // Public read, admin-only write collections
+    // Public read, strict admin-only write collections
     match /notices/{noticeId} {
       allow read: if true;
       allow write: if isAdmin();
@@ -36,17 +41,20 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
-    // Submissions: public create-only with field validation, admin-only read/update/delete
+    // Submissions: public create-only with strict field & size validation, admin-only read/update/delete
     match /submissions/{submissionId} {
       allow read, update, delete: if isAdmin();
       allow create: if request.resource.data.keys().hasAll(['name', 'title', 'message', 'status'])
         && request.resource.data.status == 'pending'
         && request.resource.data.name is string
         && request.resource.data.name.size() >= 2
+        && request.resource.data.name.size() <= 120
         && request.resource.data.title is string
         && request.resource.data.title.size() >= 5
+        && request.resource.data.title.size() <= 160
         && request.resource.data.message is string
-        && request.resource.data.message.size() >= 10;
+        && request.resource.data.message.size() >= 10
+        && request.resource.data.message.size() <= 2000;
     }
 
     // Default deny everything else
