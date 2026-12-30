@@ -93,8 +93,8 @@ export function formatNotesText(
 ): string {
   const header =
     lang === 'hi'
-      ? 'JNV Times — नवो (e-JNV) सेव किए गए अध्ययन नोट्स\nhttps://jnvtimes.in/e-jnv\n========================================\n\n'
-      : 'JNV Times — Navo (e-JNV) Pinned Study Notes\nhttps://jnvtimes.in/e-jnv\n========================================\n\n';
+      ? 'JNV Times — नवो सेव किए गए अध्ययन नोट्स\nhttps://jnvtimes.in/e-jnv\n========================================\n\n'
+      : 'JNV Times — Navo Pinned Study Notes\nhttps://jnvtimes.in/e-jnv\n========================================\n\n';
   return (
     header +
     notes

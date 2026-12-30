@@ -3,14 +3,14 @@ import { AdUnit } from '../../components/AdUnit';
 import { EjnvWorkspaceClient } from '../../components/EjnvWorkspaceClient';
 
 export const metadata: Metadata = {
-  title: 'Navo — e-JNV AI Tutor Workspace & 7-Day Study Plan Builder',
+  title: 'Navo — AI Tutor Workspace & 7-Day Study Plan Builder',
   description:
-    'Interactive bilingual e-JNV AI Tutor workspace grounded in verified JNVST Class 6 & 9 syllabi, PYQs, FAQs, and 652 JNVs—plus a custom 7-day study plan builder.',
+    'Interactive bilingual Navo AI Tutor workspace grounded in verified JNVST Class 6 & 9 syllabi, PYQs, FAQs, and 652 JNVs—plus a custom 7-day study plan builder.',
   alternates: { canonical: 'https://jnvtimes.in/e-jnv' },
   openGraph: {
     type: 'website',
     url: 'https://jnvtimes.in/e-jnv',
-    title: 'Navo — e-JNV AI Tutor Workspace | JNV Times',
+    title: 'Navo — AI Tutor Workspace | JNV Times',
     description:
       'Ask Navo about JNVST patterns, rural quota, documents, PYQs, and build a custom 7-day study plan.',
     siteName: 'JNV Times',
@@ -23,7 +23,7 @@ export default function EjnvWorkspacePage() {
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
-    name: 'Navo — e-JNV AI Tutor',
+    name: 'Navo',
     applicationCategory: 'EducationalApplication',
     operatingSystem: 'Web',
     url: 'https://jnvtimes.in/e-jnv',

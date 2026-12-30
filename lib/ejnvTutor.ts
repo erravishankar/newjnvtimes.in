@@ -195,9 +195,9 @@ export function answerWithNavo(rawQuery: string): TutorReply {
   // 8. Default helpful overview
   return {
     textEn:
-      "Namaste! I'm Navo (e-JNV Tutor). I can help with:\n• Class 6 & Class 9 exam patterns & syllabus\n• Rural quota (75%) & eligibility guidance\n• Mandatory admission document checklist\n• Step-by-step MAT / Arithmetic / Science Q&As\n• Finding your JNV across all 8 NVS regions\n• Campus life & the 4 Houses",
+      "Namaste! I'm Navo. I can help with:\n• Class 6 & Class 9 exam patterns & syllabus\n• Rural quota (75%) & eligibility guidance\n• Mandatory admission document checklist\n• Step-by-step MAT / Arithmetic / Science Q&As\n• Finding your JNV across all 8 NVS regions\n• Campus life & the 4 Houses",
     textHi:
-      'नमस्ते! मैं नवो (e-JNV ट्यूटर) हूँ। मैं आपकी मदद कर सकता हूँ:\n• कक्षा 6 व कक्षा 9 परीक्षा पैटर्न और पाठ्यक्रम\n• 75% ग्रामीण आरक्षण और पात्रता मार्गदर्शन\n• आवश्यक प्रवेश दस्तावेज़ चेकलिस्ट\n• MAT / अंकगणित / विज्ञान के प्रश्न-उत्तर\n• सभी 8 NVS रीजन में अपना JNV खोजना\n• कैंपस जीवन और चार सदन प्रणाली',
+      'नमस्ते! मैं नवो हूँ। मैं आपकी मदद कर सकता हूँ:\n• कक्षा 6 व कक्षा 9 परीक्षा पैटर्न और पाठ्यक्रम\n• 75% ग्रामीण आरक्षण और पात्रता मार्गदर्शन\n• आवश्यक प्रवेश दस्तावेज़ चेकलिस्ट\n• MAT / अंकगणित / विज्ञान के प्रश्न-उत्तर\n• सभी 8 NVS रीजन में अपना JNV खोजना\n• कैंपस जीवन और चार सदन प्रणाली',
     links: [
       { labelEn: 'JNVST Prep Hub', labelHi: 'JNVST तैयारी हब', href: '/jnvst-prep' },
       { labelEn: 'JNV Directory', labelHi: 'JNV डायरेक्टरी', href: '/directory' },

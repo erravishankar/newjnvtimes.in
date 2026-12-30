@@ -70,9 +70,9 @@ const INITIAL_MSG: WsMessage = {
   id: 'init',
   role: 'navo',
   textEn:
-    "Welcome to the e-JNV Tutor Workspace! Pick any preset topic, ask a question below, pin helpful answers to your notes, or generate a custom 7-Day Study Plan.",
+    "Welcome to Navo! Pick any preset topic, ask a question below, pin helpful answers to your notes, or generate a custom 7-Day Study Plan.",
   textHi:
-    'e-JNV ट्यूटर वर्कस्पेस में आपका स्वागत है! कोई भी विषय चुनें, नीचे प्रश्न पूछें, उपयोगी उत्तर अपने नोट्स में सेव करें या 7-दिन का अध्ययन प्लान बनाएँ।',
+    'नवो में आपका स्वागत है! कोई भी विषय चुनें, नीचे प्रश्न पूछें, उपयोगी उत्तर अपने नोट्स में सेव करें या 7-दिन का अध्ययन प्लान बनाएँ।',
   links: [
     { labelEn: 'JNVST Prep Hub', labelHi: 'JNVST तैयारी हब', href: '/jnvst-prep' },
     { labelEn: 'JNV Directory', labelHi: 'JNV डायरेक्टरी', href: '/directory' }
@@ -287,7 +287,7 @@ export function EjnvWorkspaceClient() {
       <header className="page-hero" style={{ marginBottom: 0 }}>
         <span className="badge badge-new w-fit">
           <Sparkles size={12} />
-          {isHi ? 'e-JNV AI ट्यूटर वर्कस्पेस' : 'e-JNV AI Tutor Workspace'}
+          {isHi ? 'नवो (Navo) वर्कस्पेस' : 'Navo AI Workspace'}
         </span>
         <h1 className="page-title">
           {isHi ? (

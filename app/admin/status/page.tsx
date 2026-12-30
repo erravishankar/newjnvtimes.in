@@ -88,12 +88,12 @@ export default function AdminStatusPage() {
           </div>
         </section>
 
-        {/* e-JNV Tutor & Auth Readiness Diagnostics */}
+        {/* Navo & Auth Readiness Diagnostics */}
         <section className="panel-card glass">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="panel-title">
               <Sparkles size={18} style={{ display: 'inline', marginRight: 6, color: 'var(--cyan-text)' }} />
-              {isHi ? 'e-JNV ट्यूटर व Auth तैयारी' : 'e-JNV Tutor & Auth Readiness'}
+              {isHi ? 'नवो (Navo) व Auth तैयारी' : 'Navo & Auth Readiness'}
             </h2>
             <span className={`badge ${tutorOk ? 'badge-verified' : tutorOk === false ? 'badge-amber' : 'badge-neutral'}`}>
               {tutorOk

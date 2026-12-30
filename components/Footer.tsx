@@ -48,7 +48,7 @@ export function Footer() {
           <Link href="/directory">{t('nav.directory')}</Link>
           <Link href="/tracker">{t('nav.tracker')}</Link>
           <Link href="/jnvst-prep">{isHi ? 'नवोदय तैयारी (JNVST Prep)' : 'JNVST Prep Hub'}</Link>
-          <Link href="/e-jnv">{isHi ? 'नवो e-JNV ट्यूटर' : 'Navo e-JNV Tutor'}</Link>
+          <Link href="/e-jnv">{isHi ? 'नवो (Navo)' : 'Navo'}</Link>
         </div>
 
         <div className="flex flex-col gap-1.5" style={{ color: 'var(--text-muted)' }}>

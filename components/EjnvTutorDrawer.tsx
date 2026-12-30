@@ -24,9 +24,9 @@ const WELCOME_MSG: ChatMessage = {
   id: 'welcome',
   role: 'navo',
   textEn:
-    "Hi! I'm Navo (e-JNV Tutor). Ask me about Class 6 & 9 JNVST patterns, the 75% rural quota, admission documents, PYQs, campus life, or your district's JNV.",
+    "Hi! I'm Navo. Ask me about Class 6 & 9 JNVST patterns, the 75% rural quota, admission documents, PYQs, campus life, or your district's JNV.",
   textHi:
-    'नमस्ते! मैं नवो (e-JNV ट्यूटर) हूँ। कक्षा 6 व 9 JNVST पैटर्न, 75% ग्रामीण आरक्षण, दस्तावेज़ सूची, PYQ, कैंपस जीवन या अपने जिले के JNV के बारे में पूछें।',
+    'नमस्ते! मैं नवो हूँ। कक्षा 6 व 9 JNVST पैटर्न, 75% ग्रामीण आरक्षण, दस्तावेज़ सूची, PYQ, कैंपस जीवन या अपने जिले के JNV के बारे में पूछें।',
   links: [
     { labelEn: 'JNVST Prep Hub', labelHi: 'JNVST तैयारी हब', href: '/jnvst-prep' },
     { labelEn: '652 JNV Directory', labelHi: '652 JNV डायरेक्टरी', href: '/directory' }
@@ -160,8 +160,8 @@ export function EjnvTutorDrawer() {
 
   const handleCopySummary = async () => {
     const header = isHi
-      ? '📘 JNV Times — नवो (e-JNV) चैट सारांश\n'
-      : '📘 JNV Times — Navo (e-JNV) Study Summary\n';
+      ? '📘 JNV Times — नवो चैट सारांश\n'
+      : '📘 JNV Times — Navo Study Summary\n';
     const body = messages
       .slice(-8)
       .map((m) => `${m.role === 'user' ? 'Student' : 'Navo'}: ${isHi ? m.textHi : m.textEn}`)
@@ -177,12 +177,12 @@ export function EjnvTutorDrawer() {
 
   return (
     <>
-      {/* Floating e-JNV Launcher Pill */}
+      {/* Floating Navo Launcher Pill */}
       {!open ? (
         <button
           type="button"
           onClick={() => setOpen(true)}
-          aria-label={isHi ? 'नवो e-JNV ट्यूटर खोलें' : 'Open Navo e-JNV AI Tutor'}
+          aria-label={isHi ? 'नवो खोलें' : 'Open Navo AI'}
           className="no-print fixed bottom-20 right-4 z-40 inline-flex h-12 items-center gap-2 rounded-full border px-4 text-sm font-bold shadow-2xl transition hover:scale-105 lg:bottom-5 lg:right-5"
           style={{
             background: 'linear-gradient(120deg, var(--cyan), #00C4D4)',
@@ -192,7 +192,7 @@ export function EjnvTutorDrawer() {
           }}
         >
           <Bot size={18} />
-          <span>{isHi ? 'नवो · e-JNV' : 'Navo · e-JNV'}</span>
+          <span>{isHi ? 'नवो' : 'Navo'}</span>
         </button>
       ) : null}
 
@@ -208,7 +208,7 @@ export function EjnvTutorDrawer() {
           <section
             role="dialog"
             aria-modal="true"
-            aria-label={isHi ? 'नवो e-JNV ट्यूटर' : 'Navo e-JNV Tutor'}
+            aria-label={isHi ? 'नवो' : 'Navo'}
             className="flex h-[min(560px,82vh)] w-full max-w-[400px] flex-col overflow-hidden rounded-2xl border shadow-2xl"
             style={{
               background: 'var(--bg-modal)',
@@ -229,7 +229,7 @@ export function EjnvTutorDrawer() {
                 </div>
                 <div className="leading-tight">
                   <strong className="block text-sm">
-                    {isHi ? 'नवो · e-JNV ट्यूटर' : 'Navo · e-JNV Tutor'}
+                    {isHi ? 'नवो' : 'Navo'}
                   </strong>
                   <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
                     {isHi ? 'सत्यापित लोकल डेटासेट आधारित' : 'Grounded in verified jnvtimes.in data'}

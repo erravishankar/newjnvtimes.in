@@ -68,7 +68,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <AuthProvider>
             <SiteShell>{children}</SiteShell>
             <AuthCornerModal />
-            <EjnvErrorBoundary scope="Navo e-JNV Tutor">
+            <EjnvErrorBoundary scope="Navo">
               <EjnvTutorDrawer />
             </EjnvErrorBoundary>
             <LazyCommandPalette />
