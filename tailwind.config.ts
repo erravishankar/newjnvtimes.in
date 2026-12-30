@@ -15,8 +15,8 @@ const config: Config = {
         amberPulse: '#FFB020'
       },
       fontFamily: {
-        sans: ['var(--font-inter)', 'Inter', 'system-ui', 'sans-serif'],
-        display: ['var(--font-jakarta)', 'Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif']
+        sans: ['"Google Sans"', 'var(--font-plus-jakarta-sans)', '"Noto Sans Devanagari"', 'system-ui', 'sans-serif'],
+        display: ['"Google Sans"', 'var(--font-plus-jakarta-sans)', '"Noto Sans Devanagari"', 'system-ui', 'sans-serif']
       }
     }
   },
