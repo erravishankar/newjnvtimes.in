@@ -1,8 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import { Sparkles } from 'lucide-react';
+import { MessageCircle, Sparkles } from 'lucide-react';
 import { useLanguage } from '../app/components/LanguageProvider';
+import { WHATSAPP_CHANNEL_URL } from '../lib/constants';
 
 export function Footer() {
   const { lang, t } = useLanguage();
@@ -29,6 +30,15 @@ export function Footer() {
             <Sparkles size={14} />
             {isHi ? 'नवोदय तैयारी हब' : 'JNVST Prep Hub'}
           </Link>
+          <a
+            href={WHATSAPP_CHANNEL_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-whatsapp btn-sm w-fit"
+          >
+            <MessageCircle size={14} />
+            {isHi ? 'WhatsApp चैनल से जुड़ें' : 'Join WhatsApp Channel'}
+          </a>
         </div>
 
         <div className="flex flex-col gap-1.5" style={{ color: 'var(--text-muted)' }}>
@@ -48,6 +58,13 @@ export function Footer() {
           <Link href="/campus-life">{t('nav.campus')}</Link>
           <Link href="/faq">{t('nav.faq')}</Link>
           <Link href="/contribute">{t('nav.contribute')}</Link>
+          <a
+            href={WHATSAPP_CHANNEL_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {isHi ? 'WhatsApp चैनल' : 'WhatsApp Channel'}
+          </a>
         </div>
 
         <div className="flex flex-col gap-1.5" style={{ color: 'var(--text-muted)' }}>

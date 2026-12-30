@@ -19,6 +19,7 @@ import {
   X
 } from 'lucide-react';
 import { useLanguage } from '../app/components/LanguageProvider';
+import { WHATSAPP_CHANNEL_URL } from '../lib/constants';
 import { useAuth } from './AuthProvider';
 import { Footer } from './Footer';
 
@@ -334,7 +335,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
             <span style={{ color: 'var(--text-muted)' }}>{t('wa.subtitle')}</span>
           </div>
           <a
-            href="https://whatsapp.com/channel/jnvtimes-in"
+            href={WHATSAPP_CHANNEL_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="btn btn-whatsapp btn-sm"

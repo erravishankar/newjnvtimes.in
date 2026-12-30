@@ -15,6 +15,7 @@ import {
   Users
 } from 'lucide-react';
 import { useLanguage } from '../app/components/LanguageProvider';
+import { WHATSAPP_CHANNEL_URL } from '../lib/constants';
 import { JNV_FAQS } from '../data/jnv-faq';
 import { getNvsRegionMeta } from '../data/nvs-regions';
 import { pickField } from '../lib/i18n';
@@ -368,7 +369,7 @@ export function HomeClient({
         </p>
         <div className="mt-5 flex flex-wrap justify-center gap-3">
           <a
-            href="https://whatsapp.com/channel/jnvtimes-in"
+            href={WHATSAPP_CHANNEL_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="btn btn-whatsapp"
