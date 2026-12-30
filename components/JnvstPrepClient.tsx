@@ -1,11 +1,14 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
 import {
+  Award,
   Bookmark,
   BookOpen,
   BookOpenCheck,
   ClipboardCheck,
+  ExternalLink,
   FileText,
   LayoutGrid,
   Sparkles,
@@ -121,6 +124,24 @@ export function JnvstPrepClient() {
             ? 'कक्षा 6 (JNVST) और कक्षा 9 (LEST) के लिए परीक्षा ब्लूप्रिंट, दैनिक अध्ययन प्लानर, विषयवार अभ्यास, टाइम्ड मॉक टेस्ट और मिनी-OMR ट्रेनर।'
             : 'Complete Class 6 (JNVST) & Class 9 (LEST) blueprint, daily study planner, topic-wise untimed practice, full timed mock tests, and interactive mini-OMR trainer.'}
         </p>
+        <div className="mt-1 flex flex-wrap gap-2">
+          <Link href="/jnvst-prep/omr" className="btn btn-amber btn-sm">
+            <ClipboardCheck size={14} />
+            {isHi ? 'OMR + गलती नोटबुक' : 'OMR + Mistake Notebook'}
+          </Link>
+          <Link href="/partners/dakshana" className="btn btn-ghost btn-sm">
+            <Award size={14} />
+            {isHi ? 'दक्षिणा फाउंडेशन गाइड' : 'Dakshana Guide'}
+          </Link>
+          <a
+            href="https://www.dakshana.org/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-ghost btn-sm"
+          >
+            dakshana.org <ExternalLink size={12} />
+          </a>
+        </div>
       </header>
 
       {/* 5-Tab Navigation Bar */}

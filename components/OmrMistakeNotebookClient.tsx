@@ -17,7 +17,7 @@ import { useLanguage } from '../app/components/LanguageProvider';
 import { JNVST_ALL_QUESTIONS, type JnvstPrepQuestion } from '../data/jnvst-prep';
 
 const MISTAKES_KEY = 'jnvtimes-mistake-notebook-v1';
-const MAX_MISTAKES = 40;
+const MAX_MISTAKES = 20;
 const LETTERS = ['A', 'B', 'C', 'D'] as const;
 
 interface MistakeEntry {
@@ -405,8 +405,8 @@ export function OmrMistakeNotebookClient() {
             </h2>
             <p className="panel-desc">
               {isHi
-                ? 'आपके ब्राउज़र (localStorage) में अधिकतम 40 गलत प्रश्न सहेजे जाते हैं — 0 Firestore राइट।'
-                : 'Stores up to 40 wrong questions locally in your browser with zero Firestore writes.'}
+                ? 'आपके ब्राउज़र (localStorage) में अधिकतम 20 गलत प्रश्न सहेजे जाते हैं — 0 Firestore राइट।'
+                : 'Stores up to 20 wrong questions locally in your browser with zero Firestore writes.'}
             </p>
           </div>
           {mistakes.length > 0 ? (

@@ -63,7 +63,8 @@ const TOPIC_PRESETS = [
   { en: 'Rural Quota & Eligibility', hi: 'ग्रामीण आरक्षण व पात्रता', query: 'Rural quota 75% reservation rule' },
   { en: 'Document Checklist', hi: 'दस्तावेज़ चेकलिस्ट', query: 'Admission document checklist' },
   { en: '4 Houses & Migration', hi: '4 सदन व माइग्रेशन', query: '4 houses and migration scheme' },
-  { en: 'All-India JNV Directory', hi: 'अखिल भारतीय JNV डायरेक्टरी', query: 'Find my JNV across 8 regions' }
+  { en: 'All-India JNV Directory', hi: 'अखिल भारतीय JNV डायरेक्टरी', query: 'Find my JNV across 8 regions' },
+  { en: 'Dakshana Guide', hi: 'दक्षिणा गाइड', query: 'Dakshana Foundation JDST selection and eligibility' }
 ];
 
 const INITIAL_MSG: WsMessage = {
@@ -334,6 +335,9 @@ export function EjnvWorkspaceClient() {
               </button>
               <Link href="/contribute" className="btn btn-ghost btn-sm">
                 {isHi ? 'विषय सुझाएँ / रिपोर्ट' : 'Report / Suggest Topic'}
+              </Link>
+              <Link href="/partners/dakshana" className="btn btn-ghost btn-sm">
+                {isHi ? 'दक्षिणा गाइड' : 'Dakshana Guide'}
               </Link>
               <button
                 type="button"

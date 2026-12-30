@@ -38,7 +38,8 @@ const QUICK_CHIPS = [
   { en: 'Rural Quota Rule', hi: 'ग्रामीण आरक्षण', query: 'Rural quota 75% reservation rule' },
   { en: 'Document Checklist', hi: 'दस्तावेज़ सूची', query: 'Admission document checklist' },
   { en: 'Solve a MAT Question', hi: 'MAT प्रश्न हल करें', query: 'Solve a MAT question' },
-  { en: 'Find My JNV', hi: 'मेरा JNV खोजें', query: 'Find my JNV school' }
+  { en: 'Find My JNV', hi: 'मेरा JNV खोजें', query: 'Find my JNV school' },
+  { en: 'Dakshana Guide', hi: 'दक्षिणा गाइड', query: 'Dakshana Foundation JDST selection and eligibility' }
 ];
 
 export function EjnvTutorDrawer() {
@@ -426,6 +427,9 @@ export function EjnvTutorDrawer() {
               <Link href="/contribute" onClick={() => setOpen(false)} className="inline-flex items-center gap-1 hover:underline" style={{ color: 'var(--cyan-text)' }}>
                 <MessageSquarePlus size={11} />
                 {isHi ? 'विषय सुझाएँ' : 'Suggest Topic'}
+              </Link>
+              <Link href="/partners/dakshana" onClick={() => setOpen(false)} className="hover:underline" style={{ color: 'var(--amber-text)' }}>
+                {isHi ? 'दक्षिणा गाइड' : 'Dakshana Guide'}
               </Link>
             </div>
           </section>
