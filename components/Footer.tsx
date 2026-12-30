@@ -14,7 +14,7 @@ export function Footer() {
       className="no-print border-t py-10 text-sm"
       style={{ borderColor: 'var(--border-subtle)', background: 'var(--bg-canvas-alt)' }}
     >
-      <div className="container grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="container grid gap-6 sm:grid-cols-2 lg:grid-cols-5">
         <div className="flex flex-col gap-3">
           <div className="text-base font-extrabold">JNV Times</div>
           <p className="text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
@@ -48,6 +48,7 @@ export function Footer() {
           <Link href="/directory">{t('nav.directory')}</Link>
           <Link href="/tracker">{t('nav.tracker')}</Link>
           <Link href="/jnvst-prep">{isHi ? 'नवोदय तैयारी (JNVST Prep)' : 'JNVST Prep Hub'}</Link>
+          <Link href="/jnvst-prep/omr">{isHi ? 'OMR व गलती नोटबुक' : 'OMR & Mistake Notebook'}</Link>
           <Link href="/e-jnv">{isHi ? 'नवो (Navo)' : 'Navo'}</Link>
         </div>
 
@@ -75,6 +76,29 @@ export function Footer() {
           <Link href="/disclaimer">{t('footer.disclaimer')}</Link>
           <Link href="/terms">{t('footer.terms')}</Link>
           <a href="/feed.xml">RSS Feed (/feed.xml)</a>
+        </div>
+
+        <div className="flex flex-col gap-1.5" style={{ color: 'var(--text-muted)' }}>
+          <strong style={{ color: 'var(--text-primary)' }}>
+            {isHi ? 'पार्टनर / इकोसिस्टम' : 'Partner'}
+          </strong>
+          <Link href="/partners/dakshana">
+            {isHi ? 'दक्षिणा फाउंडेशन गाइड' : 'Dakshana Foundation Guide'}
+          </Link>
+          <Link href="/e-jnv">{isHi ? 'नवो (Navo) ट्यूटर' : 'Ask Navo'}</Link>
+          <Link href="/jnvst-prep">{isHi ? 'JNVST तैयारी हब' : 'JNVST Prep Hub'}</Link>
+          <a
+            href="https://www.dakshana.org/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            dakshana.org ↗
+          </a>
+          <span className="mt-1 text-[11px] leading-snug" style={{ color: 'var(--text-subtle)' }}>
+            {isHi
+              ? 'स्वतंत्र सूचना संदर्भ (आधिकारिक समझौता नहीं)।'
+              : 'Informational ecosystem reference only.'}
+          </span>
         </div>
       </div>
 

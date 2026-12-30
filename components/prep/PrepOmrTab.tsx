@@ -43,6 +43,9 @@ export function PrepOmrTab() {
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
+            <Link href="/jnvst-prep/omr" className="btn btn-primary btn-sm">
+              {isHi ? 'पूर्ण टाइम्ड OMR + नोटबुक' : 'Full Timed OMR + Notebook'}
+            </Link>
             <button
               type="button"
               onClick={() => setPen('blue')}

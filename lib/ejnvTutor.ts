@@ -150,6 +150,26 @@ export function answerWithNavo(rawQuery: string): TutorReply {
     };
   }
 
+  // 6c. Dakshana Foundation ecosystem reference (independent informational guide)
+  if (/dakshana|jdst|iit-jee|jee.*jnv|neet.*jnv|dakshana valley/.test(q)) {
+    return {
+      textEn:
+        'Dakshana Foundation supports meritorious JNV scholars (typically Class 10 & Class 12) with free residential IIT-JEE/NEET coaching. Exact JDST dates, income criteria, and cutoffs change yearly and are governed solely by official notifications on dakshana.org. Note: jnvtimes.in has no official or commercial tie-up with Dakshana—our guide is an independent informational reference.',
+      textHi:
+        'दक्षिणा फाउंडेशन मेधावी JNV छात्रों (आमतौर पर कक्षा 10 व 12) को निःशुल्क आवासीय IIT-JEE/NEET कोचिंग छात्रवृत्ति प्रदान करता है। JDST की सटीक तिथियाँ, आय मानदंड व कटऑफ हर वर्ष केवल dakshana.org के आधिकारिक परिपत्र से तय होते हैं। नोट: यह jnvtimes.in की एक स्वतंत्र सूचनात्मक मार्गदर्शिका है।',
+      links: [
+        { labelEn: 'Dakshana Guide', labelHi: 'दक्षिणा गाइड', href: '/partners/dakshana' },
+        { labelEn: 'JNVST Prep Hub', labelHi: 'तैयारी हब', href: '/jnvst-prep' },
+        {
+          labelEn: 'dakshana.org',
+          labelHi: 'dakshana.org',
+          href: 'https://www.dakshana.org/',
+          external: true
+        }
+      ]
+    };
+  }
+
   // 7. Find My JNV / Region lookup
   if (/find|jnv|school|region|district|patna|lucknow|bhopal|jaipur|pune|shillong|chandigarh|hyderabad|bihar|jharkhand|west bengal/.test(q)) {
     const total = getAllDirectorySchools().length;

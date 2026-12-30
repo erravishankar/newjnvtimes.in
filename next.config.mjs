@@ -73,7 +73,7 @@ const nextConfig = {
         ]
       },
       {
-        source: '/(e-jnv|jnvst-prep|directory|resources|faq|campus-life|tracker|quiz|alumni|updates)',
+        source: '/(e-jnv|jnvst-prep|jnvst-prep/omr|partners/dakshana|directory|resources|faq|campus-life|tracker|quiz|alumni|updates)',
         headers: [
           { key: 'Cache-Control', value: 'public, max-age=0, s-maxage=300, stale-while-revalidate=86400' }
         ]

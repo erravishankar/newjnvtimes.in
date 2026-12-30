@@ -6,12 +6,12 @@
    - Network-Only: /api/** (incl. /api/ejnv-tutor), /admin*, Firebase Auth/Firestore
    ========================================================================== */
 
-const CACHE_VERSION = 'jnvtimes-sw-v2';
+const CACHE_VERSION = 'jnvtimes-sw-v3';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const PAGES_CACHE = `${CACHE_VERSION}-pages`;
 
 const PRECACHE_STATIC = ['/assets/favicon.svg', '/assets/og-image.svg', '/offline.html'];
-const PRECACHE_PAGES = ['/', '/e-jnv', '/jnvst-prep', '/directory', '/resources', '/faq', '/offline'];
+const PRECACHE_PAGES = ['/', '/e-jnv', '/jnvst-prep', '/jnvst-prep/omr', '/partners/dakshana', '/directory', '/resources', '/faq', '/offline'];
 
 const BYPASS_HOST_PATTERNS = [
   /firebaseio\.com$/i,
@@ -88,6 +88,8 @@ function isCoreSvrPath(pathname) {
     pathname === '/' ||
     pathname === '/e-jnv' ||
     pathname === '/jnvst-prep' ||
+    pathname === '/jnvst-prep/omr' ||
+    pathname === '/partners/dakshana' ||
     pathname === '/directory' ||
     pathname.startsWith('/directory/') ||
     pathname === '/resources' ||

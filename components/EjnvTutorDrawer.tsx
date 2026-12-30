@@ -79,6 +79,22 @@ export function EjnvTutorDrawer() {
     }
   }, [messages, open]);
 
+  useEffect(() => {
+    const onAskNavo = (evt: Event) => {
+      const custom = evt as CustomEvent<{ question?: string }>;
+      const q = custom.detail?.question?.trim();
+      setOpen(true);
+      if (q) {
+        setTimeout(() => {
+          void askNavo(q);
+        }, 60);
+      }
+    };
+    window.addEventListener('jnvtimes:ask-navo', onAskNavo);
+    return () => window.removeEventListener('jnvtimes:ask-navo', onAskNavo);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [messages, busy]);
+
   const persist = (next: ChatMessage[]) => {
     const trimmed = next.slice(-MAX_MESSAGES);
     setMessages(trimmed);

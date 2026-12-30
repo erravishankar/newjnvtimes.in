@@ -77,6 +77,8 @@ for (const rel of codeFiles) {
 const requiredRoutes = [
   '/e-jnv',
   '/jnvst-prep',
+  '/jnvst-prep/omr',
+  '/partners/dakshana',
   '/directory',
   '/resources',
   '/faq',
@@ -101,7 +103,7 @@ for (const route of requiredRoutes) {
 
 // 5. Sitemap includes key routes
 const sitemap = readText('app/sitemap.ts') || '';
-for (const route of ['/e-jnv', '/jnvst-prep', '/directory', '/resources', '/faq', '/campus-life']) {
+for (const route of ['/e-jnv', '/jnvst-prep', '/jnvst-prep/omr', '/partners/dakshana', '/directory', '/resources', '/faq', '/campus-life']) {
   if (!sitemap.includes(route)) {
     errors.push(`Route ${route} is missing from app/sitemap.ts`);
   }
@@ -118,7 +120,8 @@ const tsDatasets = [
   { file: 'data/jnv-faq.ts', pairs: [['questionEn', 'questionHi'], ['answerEn', 'answerHi']] },
   { file: 'data/jnv-houses.ts', pairs: [['nameEn', 'nameHi'], ['descriptionEn', 'descriptionHi']] },
   { file: 'data/nvs-regions.ts', pairs: [['labelEn', 'labelHi'], ['hqCityEn', 'hqCityHi']] },
-  { file: 'data/starter-notices.ts', pairs: [['titleEn', 'titleHi'], ['summaryEn', 'summaryHi']] }
+  { file: 'data/starter-notices.ts', pairs: [['titleEn', 'titleHi'], ['summaryEn', 'summaryHi']] },
+  { file: 'data/partners-dakshana.ts', pairs: [['titleEn', 'titleHi'], ['questionEn', 'questionHi'], ['answerEn', 'answerHi']] }
 ];
 
 for (const ds of tsDatasets) {
@@ -183,6 +186,7 @@ const linkAuditFiles = [
   'components/EjnvTutorDrawer.tsx',
   'components/EjnvWorkspaceClient.tsx',
   'components/NvsRegionsStrip.tsx',
+  'components/DakshanaPartnerClient.tsx',
   'lib/ejnvTutor.ts'
 ];
 
