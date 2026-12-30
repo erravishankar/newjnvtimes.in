@@ -1,30 +1,37 @@
-import Link from 'next/link';
-import { fetchSchools } from '../../lib/firestore';
+import type { Metadata } from 'next';
 import { AdUnit } from '../../components/AdUnit';
+import { DirectoryExplorer } from '../../components/DirectoryExplorer';
+import { getAllDirectorySchools, getDirectoryRegionSummaries } from '../../lib/jnvDirectory';
 
 export const revalidate = 300;
 
-export default async function DirectoryListingPage() {
-  const schools = await fetchSchools();
+export const metadata: Metadata = {
+  title: 'Navodaya Explorer — 650+ JNV Schools Directory | JNV Times',
+  description:
+    'Search and filter all 650 Jawahar Navodaya Vidyalayas across India by NVS Region, State, and District. Fast, mobile-first directory with verified NVS links.',
+  alternates: { canonical: 'https://jnvtimes.in/directory' },
+  openGraph: {
+    type: 'website',
+    url: 'https://jnvtimes.in/directory',
+    title: 'Navodaya Explorer — 650+ JNV Schools Directory | JNV Times',
+    description:
+      'Browse all 650 Jawahar Navodaya Vidyalayas across 8 NVS Regions with instant filtering and official reference links.',
+    siteName: 'JNV Times',
+    images: [{ url: 'https://jnvtimes.in/assets/og-image.svg', width: 1200, height: 630 }]
+  },
+  twitter: { card: 'summary_large_image' }
+};
+
+export default function DirectoryListingPage() {
+  const totalCount = getAllDirectorySchools().length;
+  const regionSummaries = getDirectoryRegionSummaries();
 
   return (
     <main className="page-shell">
       <div className="container">
-        <h1 className="page-title">Navodaya Explorer</h1>
-        <AdUnit slot="directory-top-banner" variant="banner" />
-        <div className="schools-grid" style={{ marginTop: 20 }}>
-          {schools.length ? (
-            schools.map((s) => (
-              <Link key={s.slug} href={`/directory/${s.slug}`} className="school-card glass">
-                <h2 className="school-name">{s.name}</h2>
-                <p className="school-loc">
-                  {s.district}, {s.state} · {s.region} RO
-                </p>
-              </Link>
-            ))
-          ) : (
-            <div className="empty-state">No schools loaded yet. Configure Firestore env keys to populate directory.</div>
-          )}
+        <DirectoryExplorer totalCount={totalCount} regionSummaries={regionSummaries} />
+        <div style={{ marginTop: 28 }}>
+          <AdUnit slot="directory-bottom-banner" variant="banner" />
         </div>
       </div>
     </main>

@@ -1,0 +1,349 @@
+'use client';
+
+import { useMemo, useState } from 'react';
+import Link from 'next/link';
+import { ChevronLeft, ChevronRight, ExternalLink, MapPin, RotateCcw, Search } from 'lucide-react';
+import { useLanguage } from '../app/components/LanguageProvider';
+import type { JnvDirectoryEntry, RegionSummary } from '../lib/jnvDirectory';
+import { filterDirectorySchools, getDirectoryDistricts, getDirectoryStates } from '../lib/jnvDirectory';
+
+const PAGE_SIZE = 24;
+
+interface DirectoryExplorerProps {
+  totalCount: number;
+  regionSummaries: RegionSummary[];
+}
+
+export function DirectoryExplorer({ totalCount, regionSummaries }: DirectoryExplorerProps) {
+  const { lang } = useLanguage();
+  const isHi = lang === 'hi';
+
+  const [query, setQuery] = useState('');
+  const [region, setRegion] = useState('All');
+  const [state, setState] = useState('All');
+  const [district, setDistrict] = useState('All');
+  const [page, setPage] = useState(1);
+
+  const states = useMemo(() => getDirectoryStates(region), [region]);
+  const districts = useMemo(() => getDirectoryDistricts(region, state), [region, state]);
+
+  const filtered = useMemo(
+    () => filterDirectorySchools({ query, region, state, district }),
+    [query, region, state, district]
+  );
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const startIdx = (safePage - 1) * PAGE_SIZE;
+  const pageItems: JnvDirectoryEntry[] = filtered.slice(startIdx, startIdx + PAGE_SIZE);
+
+  const hasFilters = query.trim() !== '' || region !== 'All' || state !== 'All' || district !== 'All';
+
+  const handleRegionChange = (next: string) => {
+    setRegion(next);
+    setState('All');
+    setDistrict('All');
+    setPage(1);
+  };
+
+  const handleStateChange = (next: string) => {
+    setState(next);
+    setDistrict('All');
+    setPage(1);
+  };
+
+  const handleReset = () => {
+    setQuery('');
+    setRegion('All');
+    setState('All');
+    setDistrict('All');
+    setPage(1);
+  };
+
+  const goToPage = (next: number) => {
+    setPage(next);
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 180, behavior: 'smooth' });
+    }
+  };
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+      {/* Hero Header */}
+      <div className="page-hero" style={{ marginBottom: 4 }}>
+        <span className="badge badge-new" style={{ width: 'fit-content' }}>
+          {isHi ? `${totalCount} विद्यालय · 8 NVS रीजन` : `${totalCount} Vidyalayas · 8 NVS Regions`}
+        </span>
+        <h1 className="page-title">
+          {isHi ? 'नवोदय विद्यालय डायरेक्टरी' : 'Navodaya Explorer'}
+        </h1>
+        <p className="page-subtitle">
+          {isHi
+            ? 'भारत भर के सभी 650 जवाहर नवोदय विद्यालयों को रीजन, राज्य, जिला या नाम से तुरंत खोजें। तेज़ मोबाइल अनुभव के लिए प्रति पेज 24 स्कूल।'
+            : 'Browse all 650 Jawahar Navodaya Vidyalayas across India by NVS Region, State, District, or name. Paginated at 24 cards per page for fast mobile browsing.'}
+        </p>
+      </div>
+
+      {/* Region Pills */}
+      <div
+        role="group"
+        aria-label={isHi ? 'NVS रीजन चुनें' : 'Filter by NVS Region'}
+        style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}
+      >
+        <button
+          type="button"
+          onClick={() => handleRegionChange('All')}
+          className={`btn btn-sm ${region === 'All' ? 'btn-primary' : 'btn-ghost'}`}
+        >
+          {isHi ? 'सभी' : 'All'} ({totalCount})
+        </button>
+        {regionSummaries.map((r) => (
+          <button
+            key={r.region}
+            type="button"
+            onClick={() => handleRegionChange(r.region)}
+            className={`btn btn-sm ${region === r.region ? 'btn-primary' : 'btn-ghost'}`}
+          >
+            {r.region} ({r.count})
+          </button>
+        ))}
+      </div>
+
+      {/* Search & Cascading Filters */}
+      <section className="panel-card glass" style={{ padding: 18 }}>
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))',
+            gap: 12,
+            alignItems: 'end'
+          }}
+        >
+          <div className="field" style={{ gridColumn: 'span 1' }}>
+            <label htmlFor="dir-search" className="field-label">
+              {isHi ? 'खोजें (नाम / जिला / राज्य)' : 'Search (Name / District / State)'}
+            </label>
+            <div style={{ position: 'relative' }}>
+              <Search
+                size={16}
+                style={{
+                  position: 'absolute',
+                  left: 12,
+                  top: '50%',
+                  transform: 'translateY(-50%)',
+                  color: 'var(--text-subtle)',
+                  pointerEvents: 'none'
+                }}
+              />
+              <input
+                id="dir-search"
+                type="search"
+                value={query}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setPage(1);
+                }}
+                placeholder={isHi ? 'जैसे: Patna, Jaipur, रायपुर…' : 'e.g. Patna, Jaipur, Cuttack…'}
+                className="control-input"
+                style={{ paddingLeft: 36 }}
+              />
+            </div>
+          </div>
+
+          <div className="field">
+            <label htmlFor="dir-state" className="field-label">
+              {isHi ? 'राज्य / केंद्र शासित प्रदेश' : 'State / UT'}
+            </label>
+            <select
+              id="dir-state"
+              className="control-select"
+              value={state}
+              onChange={(e) => handleStateChange(e.target.value)}
+            >
+              <option value="All">{isHi ? 'सभी राज्य' : 'All States / UTs'}</option>
+              {states.map((st) => (
+                <option key={st} value={st}>
+                  {st}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="field">
+            <label htmlFor="dir-district" className="field-label">
+              {isHi ? 'जिला' : 'District'}
+            </label>
+            <select
+              id="dir-district"
+              className="control-select"
+              value={district}
+              onChange={(e) => {
+                setDistrict(e.target.value);
+                setPage(1);
+              }}
+            >
+              <option value="All">{isHi ? 'सभी जिले' : 'All Districts'}</option>
+              {districts.map((d) => (
+                <option key={d} value={d}>
+                  {d}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {hasFilters ? (
+            <button type="button" className="btn btn-ghost" onClick={handleReset}>
+              <RotateCcw size={15} />
+              {isHi ? 'रीसेट करें' : 'Reset'}
+            </button>
+          ) : null}
+        </div>
+
+        <div
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: 8,
+            fontSize: '0.84rem',
+            color: 'var(--text-muted)'
+          }}
+        >
+          <span>
+            {isHi ? (
+              <>
+                <strong>{filtered.length}</strong> परिणामों में से{' '}
+                <strong>{filtered.length ? startIdx + 1 : 0}</strong>–
+                <strong>{Math.min(startIdx + PAGE_SIZE, filtered.length)}</strong> दिखाए जा रहे हैं
+              </>
+            ) : (
+              <>
+                Showing <strong>{filtered.length ? startIdx + 1 : 0}</strong>–
+                <strong>{Math.min(startIdx + PAGE_SIZE, filtered.length)}</strong> of{' '}
+                <strong>{filtered.length}</strong> JNVs
+              </>
+            )}
+          </span>
+          <span>
+            {isHi ? `पेज ${safePage} / ${totalPages}` : `Page ${safePage} of ${totalPages}`}
+          </span>
+        </div>
+      </section>
+
+      {/* Cards Grid (max 24 per page) */}
+      <div className="schools-grid">
+        {pageItems.length ? (
+          pageItems.map((s) => (
+            <Link
+              key={s.slug}
+              href={`/directory/${s.slug}`}
+              className="school-card glass glass-interactive"
+              style={{ minHeight: 158, justifyContent: 'space-between' }}
+            >
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                  <span className="badge badge-new">{s.region} RO</span>
+                  <span className={`badge ${s.status === 'active' ? 'badge-verified' : 'badge-amber'}`}>
+                    {s.status === 'active' ? (isHi ? 'सक्रिय' : 'Active') : isHi ? 'प्रस्तावित' : 'Pending'}
+                  </span>
+                </div>
+                <h2 className="school-name" style={{ lineHeight: 1.3 }}>
+                  {isHi ? s.nameHi : s.nameEn}
+                </h2>
+                <p className="school-loc" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <MapPin size={14} style={{ flexShrink: 0, color: 'var(--cyan-text)' }} />
+                  <span>
+                    {s.district}, {s.state}
+                  </span>
+                </p>
+              </div>
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 8,
+                  paddingTop: 10,
+                  borderTop: '1px solid var(--border-subtle)',
+                  fontSize: '0.78rem',
+                  color: 'var(--text-subtle)'
+                }}
+              >
+                <span>
+                  {s.establishedYear
+                    ? `${isHi ? 'स्थापना' : 'Est.'} ${s.establishedYear}`
+                    : isHi
+                      ? 'स्थापना वर्ष उपलब्ध नहीं'
+                      : 'Est. not listed'}
+                </span>
+                {s.officialWebsite ? (
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, color: 'var(--cyan-text)' }}>
+                    NVS <ExternalLink size={12} />
+                  </span>
+                ) : (
+                  <span>{isHi ? 'प्रोफ़ाइल देखें →' : 'View Profile →'}</span>
+                )}
+              </div>
+            </Link>
+          ))
+        ) : (
+          <div className="empty-state">
+            <p style={{ marginBottom: 12 }}>
+              {isHi
+                ? 'इस फ़िल्टर से कोई विद्यालय नहीं मिला। खोज शब्द बदलकर देखें।'
+                : 'No Jawahar Navodaya Vidyalaya matched your filters.'}
+            </p>
+            <button type="button" className="btn btn-primary btn-sm" onClick={handleReset}>
+              {isHi ? 'सभी फ़िल्टर हटाएँ' : 'Clear All Filters'}
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* Pagination Bar */}
+      {totalPages > 1 ? (
+        <nav
+          aria-label={isHi ? 'डायरेक्टरी पेज नेविगेशन' : 'Directory pagination'}
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 8,
+            marginTop: 8
+          }}
+        >
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm"
+            disabled={safePage <= 1}
+            onClick={() => goToPage(safePage - 1)}
+          >
+            <ChevronLeft size={16} />
+            {isHi ? 'पिछला' : 'Prev'}
+          </button>
+          <span
+            style={{
+              padding: '0 14px',
+              fontSize: '0.86rem',
+              fontWeight: 600,
+              color: 'var(--text-secondary)'
+            }}
+          >
+            {isHi ? `पेज ${safePage} / ${totalPages}` : `Page ${safePage} of ${totalPages}`}
+          </span>
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm"
+            disabled={safePage >= totalPages}
+            onClick={() => goToPage(safePage + 1)}
+          >
+            {isHi ? 'अगला' : 'Next'}
+            <ChevronRight size={16} />
+          </button>
+        </nav>
+      ) : null}
+    </div>
+  );
+}

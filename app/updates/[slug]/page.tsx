@@ -1,8 +1,11 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { AdUnit } from '../../../components/AdUnit';
+import { NoticeDetailClient } from '../../../components/NoticeDetailClient';
 import { fetchNoticeBySlug } from '../../../lib/firestore';
 
 const SITE_URL = 'https://jnvtimes.in';
+export const revalidate = 300;
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -19,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
   }
 
-  const title = `${notice.title} | JNV Times`;
+  const title = `${notice.title}`;
   const description = notice.summary.slice(0, 160);
   const url = `${SITE_URL}/updates/${notice.slug}`;
   const ogImage = `${SITE_URL}/assets/og-image.svg`;
@@ -70,19 +73,23 @@ export default async function NoticeDetailPage({ params }: Props) {
     }
   };
 
+  const paragraphs = notice.content
+    .split(/\n\n+/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+
   return (
     <main className="page-shell">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <article className="container article-body glass">
-        <h1>{notice.title}</h1>
-        <p>{notice.summary}</p>
-        {notice.content.split(/\n\n+/).map((p, idx) => (
-          <p key={idx}>{p}</p>
-        ))}
-      </article>
+      <div className="container" style={{ maxWidth: 920 }}>
+        <NoticeDetailClient notice={notice} paragraphs={paragraphs} />
+        <div style={{ marginTop: 24 }}>
+          <AdUnit slot="notice-detail-banner" variant="banner" />
+        </div>
+      </div>
     </main>
   );
 }
