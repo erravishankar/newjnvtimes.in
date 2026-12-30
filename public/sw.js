@@ -1,11 +1,11 @@
 /* ==========================================================================
-   JNV Times Service Worker — jnvtimes-v1 (Next.js App Router + Spark Plan)
+   JNV Times Service Worker — jnvtimes-sw-v1 (Next.js App Router + Spark Plan)
    - Cache-First: /_next/static/**, /assets/**, fonts, icons, images
    - Stale-While-Revalidate: core pages & bundled JSON datasets
    - Network-Only: /api/** (incl. /api/ejnv-tutor), /admin*, Firebase Auth/Firestore
    ========================================================================== */
 
-const CACHE_VERSION = 'jnvtimes-v1';
+const CACHE_VERSION = 'jnvtimes-sw-v1';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const PAGES_CACHE = `${CACHE_VERSION}-pages`;
 
