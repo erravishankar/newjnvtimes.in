@@ -3,16 +3,23 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import {
+  ArrowRight,
   Award,
   BookOpen,
+  Building2,
+  CheckSquare,
   ChevronDown,
+  Compass,
   ExternalLink,
   Info,
-  Sparkles
+  Sparkles,
+  Table2
 } from 'lucide-react';
 import { useLanguage } from '../app/components/LanguageProvider';
 import {
+  DAKSHANA_APPLY_URL,
   DAKSHANA_BENEFITS,
+  DAKSHANA_CAMPUSES_URL,
   DAKSHANA_FAQS,
   DAKSHANA_OFFICIAL_URL,
   DAKSHANA_OVERVIEW
@@ -22,6 +29,27 @@ export function DakshanaPartnerClient() {
   const { lang } = useLanguage();
   const isHi = lang === 'hi';
   const [openFaq, setOpenFaq] = useState<string>(DAKSHANA_FAQS[0]?.id ?? '');
+  const [finderTrack, setFinderTrack] = useState<'jnv9-10' | 'jnv11-12' | 'govt'>('jnv9-10');
+  const [finderStream, setFinderStream] = useState<'JEE' | 'NEET'>('JEE');
+
+  const finderResult =
+    finderTrack === 'jnv9-10'
+      ? {
+          exam: 'JDST (2-Year / COE Track)',
+          en: `Suggested path for Class 9–10 JNV (${finderStream}): focus on Class 10 Maths/Science NCERT and coordinate with your JNV Principal for official JDST nomination rules.`,
+          hi: `कक्षा 9–10 JNV (${finderStream}) हेतु सुझाव: कक्षा 10 गणित/विज्ञान NCERT मजबूत करें और आधिकारिक JDST नामांकन नियमों के लिए विद्यालय प्राचार्य से संपर्क करें।`
+        }
+      : finderTrack === 'jnv11-12'
+        ? {
+            exam: 'NCST (1-Year Intensive Track)',
+            en: `Suggested path for Class 11–12 JNV (${finderStream}): build strong Class 11–12 NCERT accuracy, solve timed PYQs, and verify eligibility on apply.scholarship.dakshana.org.`,
+            hi: `कक्षा 11–12 JNV (${finderStream}) हेतु सुझाव: NCERT सटीकता बढ़ाएँ, टाइम्ड PYQ हल करें और apply.scholarship.dakshana.org पर पात्रता जाँचें।`
+          }
+        : {
+            exam: 'NCST (Govt School Track)',
+            en: `Suggested path for Govt School Track (${finderStream}): review current-cycle income & board criteria strictly on apply.scholarship.dakshana.org and prepare NCERT core chapters.`,
+            hi: `सरकारी विद्यालय ट्रैक (${finderStream}) हेतु सुझाव: apply.scholarship.dakshana.org पर वर्तमान आय व बोर्ड मानदंड जाँचें और कोर NCERT अध्याय तैयार करें।`
+          };
 
   const askNavoAboutDakshana = () => {
     window.dispatchEvent(
@@ -61,10 +89,10 @@ export function DakshanaPartnerClient() {
         </p>
 
         <div className="mt-2 flex flex-wrap gap-2">
-          <button type="button" onClick={askNavoAboutDakshana} className="btn btn-primary btn-sm">
+          <Link href="/e-jnv?topic=dakshana-ncst" className="btn btn-primary btn-sm">
             <Sparkles size={14} />
             {isHi ? 'नवो (Navo) से पूछें' : 'Ask Navo'}
-          </button>
+          </Link>
           <a
             href={DAKSHANA_OFFICIAL_URL}
             target="_blank"
@@ -73,6 +101,22 @@ export function DakshanaPartnerClient() {
           >
             {isHi ? 'आधिकारिक dakshana.org खोलें' : 'Official dakshana.org'}
             <ExternalLink size={13} />
+          </a>
+          <a
+            href={DAKSHANA_CAMPUSES_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-ghost btn-sm"
+          >
+            {isHi ? 'कैंपस पोर्टल' : 'Campuses'} <ExternalLink size={12} />
+          </a>
+          <a
+            href={DAKSHANA_APPLY_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-ghost btn-sm"
+          >
+            {isHi ? 'आवेदन पोर्टल' : 'Apply Portal'} <ExternalLink size={12} />
           </a>
           <Link href="/jnvst-prep" className="btn btn-ghost btn-sm">
             <BookOpen size={14} />
@@ -93,6 +137,78 @@ export function DakshanaPartnerClient() {
             : 'This page is an independent informational/ecosystem reference published by jnvtimes.in—not an official or commercial partnership with Dakshana Foundation. Official Dakshana and NVS notifications solely govern exact dates, eligibility rules, and cutoffs.'}
         </span>
       </div>
+
+      {/* Sub-Route Hub Navigation */}
+      <div className="grid gap-3 md:grid-cols-3">
+        <Link href="/partners/dakshana/ncst-vs-jdst" className="panel-card glass flex flex-col gap-1.5 hover:opacity-95">
+          <span className="badge badge-new w-fit"><Table2 size={12} /> Matrix</span>
+          <strong className="flex items-center gap-1.5">{isHi ? 'NCST बनाम JDST मैट्रिक्स' : 'NCST vs JDST Matrix'} <ArrowRight size={14} /></strong>
+          <span className="text-xs" style={{ color: 'var(--text-muted)' }}>
+            {isHi ? 'पात्रता व चयन मार्ग की स्पष्ट तुलना' : 'Compare target classes, duration & portals'}
+          </span>
+        </Link>
+        <Link href="/partners/dakshana/campuses" className="panel-card glass flex flex-col gap-1.5 hover:opacity-95">
+          <span className="badge badge-amber w-fit"><Building2 size={12} /> Campuses</span>
+          <strong className="flex items-center gap-1.5">{isHi ? 'कैंपस, COE व रोडमैप' : 'Campuses & Roadmap'} <ArrowRight size={14} /></strong>
+          <span className="text-xs" style={{ color: 'var(--text-muted)' }}>
+            {isHi ? 'पुणे वैली, बेंगलुरु/पुणे COE व 6/12 माह प्लान' : 'Dakshana Valley, COEs & NCERT study plan'}
+          </span>
+        </Link>
+        <Link href="/partners/dakshana/checklist" className="panel-card glass flex flex-col gap-1.5 hover:opacity-95">
+          <span className="badge badge-verified w-fit"><CheckSquare size={12} /> A4 Print</span>
+          <strong className="flex items-center gap-1.5">{isHi ? 'दस्तावेज़ चेकलिस्ट' : 'Document Checklist'} <ArrowRight size={14} /></strong>
+          <span className="text-xs" style={{ color: 'var(--text-muted)' }}>
+            {isHi ? 'चेक करें और A4 पर प्रिंट करें' : 'Interactive localStorage checklist + print'}
+          </span>
+        </Link>
+      </div>
+
+      {/* Interactive Track Finder & Eligibility Estimator */}
+      <section className="panel-card glass">
+        <h2 className="panel-title">
+          <Compass size={18} style={{ display: 'inline', marginRight: 6, color: 'var(--cyan-text)' }} />
+          {isHi ? 'इंटरैक्टिव ट्रैक फ़ाइंडर व पात्रता अनुमानक' : 'Interactive Track Finder & Eligibility Estimator'}
+        </h2>
+        <div className="flex flex-wrap gap-2">
+          {([
+            ['jnv9-10', 'Class 9–10 JNV', 'कक्षा 9–10 JNV'],
+            ['jnv11-12', 'Class 11–12 JNV', 'कक्षा 11–12 JNV'],
+            ['govt', 'Govt School Track', 'सरकारी विद्यालय ट्रैक']
+          ] as const).map(([id, en, hi]) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setFinderTrack(id)}
+              className={`btn btn-sm ${finderTrack === id ? 'btn-primary' : 'btn-ghost'}`}
+            >
+              {isHi ? hi : en}
+            </button>
+          ))}
+          <span className="mx-1 self-center text-xs" style={{ color: 'var(--text-subtle)' }}>|</span>
+          {(['JEE', 'NEET'] as const).map((st) => (
+            <button
+              key={st}
+              type="button"
+              onClick={() => setFinderStream(st)}
+              className={`btn btn-sm ${finderStream === st ? 'btn-amber' : 'btn-ghost'}`}
+            >
+              {st}
+            </button>
+          ))}
+        </div>
+        <div className="eligibility-result eligible text-xs leading-relaxed">
+          <strong>{finderResult.exam}</strong>
+          <span>{isHi ? finderResult.hi : finderResult.en}</span>
+          <div className="mt-1 flex flex-wrap gap-2">
+            <button type="button" onClick={askNavoAboutDakshana} className="btn btn-primary btn-sm">
+              <Sparkles size={12} /> {isHi ? 'ड्रॉअर में नवो से पूछें' : 'Open Navo Hint'}
+            </button>
+            <Link href="/notes?category=engineering-arch" className="btn btn-ghost btn-sm">
+              {isHi ? 'हस्तलिखित नोट्स →' : 'Handwritten Notes →'}
+            </Link>
+          </div>
+        </div>
+      </section>
 
       {/* What / Why / Who / Where / When / How Grid */}
       <section>

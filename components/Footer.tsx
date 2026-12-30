@@ -98,9 +98,12 @@ export function Footer() {
       noteHi: 'केवल स्वतंत्र सूचना संदर्भ (कोई आधिकारिक समझौता नहीं)।',
       links: [
         { href: '/partners/dakshana', labelEn: 'Dakshana Foundation Guide', labelHi: 'दक्षिणा फाउंडेशन गाइड' },
-        { href: '/e-jnv', labelEn: 'Ask Navo', labelHi: 'नवो से पूछें' },
-        { href: '/jnvst-prep', labelEn: 'JNVST Prep Hub', labelHi: 'JNVST तैयारी हब' },
-        { href: 'https://www.dakshana.org/', labelEn: 'dakshana.org ↗', labelHi: 'dakshana.org ↗', external: true }
+        { href: '/partners/dakshana/ncst-vs-jdst', labelEn: 'NCST vs JDST Matrix', labelHi: 'NCST बनाम JDST मैट्रिक्स' },
+        { href: '/partners/dakshana/campuses', labelEn: 'Campuses & COEs', labelHi: 'कैंपस व COE' },
+        { href: '/partners/dakshana/checklist', labelEn: 'Printable Checklist', labelHi: 'दस्तावेज़ चेकलिस्ट' },
+        { href: 'https://www.dakshana.org/', labelEn: 'dakshana.org ↗', labelHi: 'dakshana.org ↗', external: true },
+        { href: 'https://www.dakshana.org/campuses/', labelEn: 'dakshana.org/campuses ↗', labelHi: 'कैंपस पोर्टल ↗', external: true },
+        { href: 'https://apply.scholarship.dakshana.org/', labelEn: 'apply.scholarship.dakshana.org ↗', labelHi: 'आवेदन पोर्टल ↗', external: true }
       ]
     },
     {

@@ -107,9 +107,13 @@ export function EjnvWorkspaceClient() {
       const saved = JSON.parse(localStorage.getItem(NOTES_KEY) || '[]');
       if (Array.isArray(saved)) setPinned(saved.slice(0, MAX_NOTES));
       setFlashcards(readFlashcards());
-      const prefill = new URLSearchParams(window.location.search).get('q');
+      const sp = new URLSearchParams(window.location.search);
+      const prefill = sp.get('q');
+      const topic = sp.get('topic');
       if (prefill && prefill.trim()) {
         setInput(prefill.trim().slice(0, 300));
+      } else if (topic === 'dakshana-ncst') {
+        setInput('Compare Dakshana NCST vs JDST eligibility and selection rules');
       }
     } catch {
       // ignore
