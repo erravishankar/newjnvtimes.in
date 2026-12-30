@@ -1,2 +1,1 @@
-# TODO: Replace pub-XXXXXXXXXXXXXXXX with your exact Google AdSense Publisher ID before pushing live
-google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0
+google.com, pub-8560573045448892, DIRECT, f08c47fec0942fa0
