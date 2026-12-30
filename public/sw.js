@@ -1,25 +1,39 @@
 /* ==========================================================================
-   JNV Times Service Worker (Lightweight Cache-First App Shell + Offline UI)
+   JNV Times Service Worker — jnvtimes-v1 (Next.js App Router + Spark Plan)
+   - Cache-First: /_next/static/**, /assets/**, fonts, icons, images
+   - Stale-While-Revalidate: core pages & bundled JSON datasets
+   - Network-Only: /api/** (incl. /api/ejnv-tutor), /admin*, Firebase Auth/Firestore
    ========================================================================== */
 
-const CACHE_NAME = 'jnvtimes-shell-v1';
-const CORE_ASSETS = [
-  '/',
-  '/offline.html',
-  '/manifest.json',
-  '/assets/favicon.svg',
-  '/styles/tokens.css',
-  '/styles/base.css',
-  '/styles/components.css',
-  '/styles/pages.css'
+const CACHE_VERSION = 'jnvtimes-v1';
+const STATIC_CACHE = `${CACHE_VERSION}-static`;
+const PAGES_CACHE = `${CACHE_VERSION}-pages`;
+
+const PRECACHE_STATIC = ['/assets/favicon.svg', '/assets/og-image.svg', '/offline.html'];
+const PRECACHE_PAGES = ['/', '/e-jnv', '/jnvst-prep', '/directory', '/resources', '/faq', '/offline'];
+
+const BYPASS_HOST_PATTERNS = [
+  /firebaseio\.com$/i,
+  /firestore\.googleapis\.com$/i,
+  /identitytoolkit\.googleapis\.com$/i,
+  /securetoken\.googleapis\.com$/i,
+  /firebasestorage\.googleapis\.com$/i,
+  /googletagmanager\.com$/i,
+  /google-analytics\.com$/i,
+  /googlesyndication\.com$/i,
+  /doubleclick\.net$/i
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches
-      .open(CACHE_NAME)
-      .then((cache) => cache.addAll(CORE_ASSETS))
-      .then(() => self.skipWaiting())
+    Promise.all([
+      caches.open(STATIC_CACHE).then((cache) =>
+        Promise.allSettled(PRECACHE_STATIC.map((url) => cache.add(url)))
+      ),
+      caches.open(PAGES_CACHE).then((cache) =>
+        Promise.allSettled(PRECACHE_PAGES.map((url) => cache.add(url)))
+      )
+    ]).then(() => self.skipWaiting())
   );
 });
 
@@ -28,46 +42,148 @@ self.addEventListener('activate', (event) => {
     caches
       .keys()
       .then((keys) =>
-        Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+        Promise.all(
+          keys
+            .filter((k) => k !== STATIC_CACHE && k !== PAGES_CACHE)
+            .map((k) => caches.delete(k))
+        )
       )
       .then(() => self.clients.claim())
   );
 });
 
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'CLEAR_CACHE') {
+    event.waitUntil(
+      caches.keys().then((keys) =>
+        Promise.all(keys.filter((k) => k.startsWith('jnvtimes-')).map((k) => caches.delete(k)))
+      )
+    );
+  }
+});
+
+function isStaticAsset(pathname) {
+  return (
+    pathname.startsWith('/_next/static/') ||
+    pathname.startsWith('/assets/') ||
+    /\.(?:woff2?|ttf|otf|png|jpe?g|webp|svg|ico|gif)$/i.test(pathname)
+  );
+}
+
+function isNetworkOnlyPath(pathname) {
+  return (
+    pathname.startsWith('/api/') ||
+    pathname.startsWith('/admin') ||
+    pathname === '/sw.js' ||
+    pathname === '/ads.txt' ||
+    pathname === '/robots.txt' ||
+    pathname === '/sitemap.xml' ||
+    pathname === '/feed.xml'
+  );
+}
+
+function isCoreSvrPath(pathname) {
+  return (
+    pathname === '/' ||
+    pathname === '/e-jnv' ||
+    pathname === '/jnvst-prep' ||
+    pathname === '/directory' ||
+    pathname.startsWith('/directory/') ||
+    pathname === '/resources' ||
+    pathname === '/faq' ||
+    pathname === '/campus-life' ||
+    pathname === '/tracker' ||
+    pathname === '/quiz' ||
+    pathname === '/alumni' ||
+    pathname === '/updates' ||
+    pathname.startsWith('/updates/') ||
+    pathname.endsWith('.json')
+  );
+}
+
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
 
-  const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return;
+  let url;
+  try {
+    url = new URL(request.url);
+  } catch {
+    return;
+  }
 
-  // Navigation requests: network first, fallback to cached shell or /offline.html
-  if (request.mode === 'navigate') {
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
+
+  // Never cache Firebase Auth/Firestore, Analytics, or AdSense requests
+  if (BYPASS_HOST_PATTERNS.some((re) => re.test(url.hostname))) return;
+
+  // Google Fonts: Stale-While-Revalidate for fast EN | HI typography on repeat visits
+  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
     event.respondWith(
-      fetch(request)
-        .then((res) => {
-          const clone = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put('/', clone));
-          return res;
+      caches.open(STATIC_CACHE).then((cache) =>
+        cache.match(request).then((cached) => {
+          const network = fetch(request)
+            .then((res) => {
+              if (res && res.ok) cache.put(request, res.clone());
+              return res;
+            })
+            .catch(() => cached);
+          return cached || network;
         })
-        .catch(() => caches.match('/offline.html').then((r) => r || caches.match('/')))
+      )
     );
     return;
   }
 
-  // Static assets: cache first, update in background
-  event.respondWith(
-    caches.match(request).then((cached) => {
-      const networkFetch = fetch(request)
-        .then((res) => {
-          if (res && res.ok) {
-            const clone = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
-          }
-          return res;
+  if (url.origin !== self.location.origin) return;
+
+  // Network-only for APIs (including /api/ejnv-tutor), /admin*, and meta files
+  if (isNetworkOnlyPath(url.pathname) || request.headers.has('authorization')) return;
+
+  // Cache-First for immutable Next.js static chunks, icons, fonts, and images
+  if (isStaticAsset(url.pathname)) {
+    event.respondWith(
+      caches.open(STATIC_CACHE).then((cache) =>
+        cache.match(request).then((cached) => {
+          if (cached) return cached;
+          return fetch(request).then((res) => {
+            if (res && res.ok && res.type !== 'opaque') {
+              cache.put(request, res.clone());
+            }
+            return res;
+          });
         })
-        .catch(() => cached);
-      return cached || networkFetch;
-    })
-  );
+      )
+    );
+    return;
+  }
+
+  // Stale-While-Revalidate for core pages and bundled JSON datasets
+  if (request.mode === 'navigate' || isCoreSvrPath(url.pathname)) {
+    event.respondWith(
+      caches.open(PAGES_CACHE).then((cache) =>
+        cache.match(request).then((cached) => {
+          const network = fetch(request)
+            .then((res) => {
+              if (res && res.ok) {
+                cache.put(request, res.clone());
+              }
+              return res;
+            })
+            .catch(async () => {
+              if (cached) return cached;
+              if (request.mode === 'navigate') {
+                return (
+                  (await cache.match('/offline')) ||
+                  (await caches.match('/offline.html')) ||
+                  (await cache.match('/'))
+                );
+              }
+              return Response.error();
+            });
+          return cached || network;
+        })
+      )
+    );
+  }
 });

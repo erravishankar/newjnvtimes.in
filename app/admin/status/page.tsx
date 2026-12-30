@@ -3,7 +3,8 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { onAuthStateChanged } from 'firebase/auth';
-import { ShieldCheck, Sparkles } from 'lucide-react';
+import { RefreshCw, ShieldCheck, Sparkles } from 'lucide-react';
+import { clearJnvTimesCaches } from '../../../components/ServiceWorkerRegister';
 import { auth, isFirebaseReady } from '../../../lib/firebase';
 import { fetchNotices, fetchResources, fetchSchools, fetchSubmissions } from '../../../lib/firestore';
 import { readEjnvStats, resetLocalEjnvStats, type EjnvAnalyticsState } from '../../../lib/ejnvAnalytics';
@@ -16,6 +17,7 @@ export default function AdminStatusPage() {
   const [email, setEmail] = useState('');
   const [counts, setCounts] = useState({ notices: 0, schools: 0, resources: 0, pending: 0 });
   const [tutorOk, setTutorOk] = useState<boolean | null>(null);
+  const [cacheMsg, setCacheMsg] = useState('');
   const [stats, setStats] = useState<EjnvAnalyticsState>({
     queries: 0,
     topicCounts: {},
@@ -150,7 +152,7 @@ export default function AdminStatusPage() {
             </span>
           </div>
 
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               className="btn btn-ghost btn-sm"
@@ -158,6 +160,27 @@ export default function AdminStatusPage() {
             >
               {isHi ? 'लोकल आँकड़े रीसेट करें' : 'Reset Local Stats'}
             </button>
+            <button
+              type="button"
+              className="btn btn-primary btn-sm"
+              onClick={async () => {
+                const count = await clearJnvTimesCaches();
+                setCacheMsg(
+                  isHi
+                    ? `ब्राउज़र कैश साफ़ हुआ (${count} बकेट) — नवीनतम डेटा लोड होगा।`
+                    : `Cleared ${count} browser cache bucket(s) and refreshed Service Worker.`
+                );
+                setTimeout(() => setCacheMsg(''), 3500);
+              }}
+            >
+              <RefreshCw size={13} />
+              {isHi ? 'कैश रीफ़्रेश / साफ़ करें' : 'Refresh / Clear Cache'}
+            </button>
+            {cacheMsg ? (
+              <span className="text-xs" style={{ color: 'var(--verified)' }}>
+                {cacheMsg}
+              </span>
+            ) : null}
           </div>
         </section>
       </div>

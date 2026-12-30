@@ -12,6 +12,7 @@ import {
   Layers,
   Pin,
   Printer,
+  RefreshCw,
   Send,
   Sparkles,
   Trash2,
@@ -22,6 +23,7 @@ import { NvsRegionsStrip } from './NvsRegionsStrip';
 import { ExamSeasonBanner } from './ExamSeasonBanner';
 import { EjnvErrorBoundary } from './EjnvErrorBoundary';
 import { QaDigestCard } from './QaDigestCard';
+import { clearJnvTimesCaches } from './ServiceWorkerRegister';
 import { answerWithNavo, type TutorLink } from '../lib/ejnvTutor';
 import {
   downloadNotesAsTxt,
@@ -97,6 +99,7 @@ export function EjnvWorkspaceClient() {
   const [planHours, setPlanHours] = useState(2.5);
   const [weakSection, setWeakSection] = useState('MAT');
   const [planCopied, setPlanCopied] = useState(false);
+  const [cacheNotice, setCacheNotice] = useState('');
 
   useEffect(() => {
     try {
@@ -332,6 +335,22 @@ export function EjnvWorkspaceClient() {
               <Link href="/contribute" className="btn btn-ghost btn-sm">
                 {isHi ? 'विषय सुझाएँ / रिपोर्ट' : 'Report / Suggest Topic'}
               </Link>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onClick={async () => {
+                  const n = await clearJnvTimesCaches();
+                  setCacheNotice(
+                    isHi
+                      ? `कैश रीफ़्रेश हुआ (${n})`
+                      : `Cache cleared (${n})`
+                  );
+                  setTimeout(() => setCacheNotice(''), 2500);
+                }}
+              >
+                <RefreshCw size={13} />
+                {cacheNotice || (isHi ? 'कैश साफ़ करें' : 'Refresh Cache')}
+              </button>
             </div>
           </div>
 

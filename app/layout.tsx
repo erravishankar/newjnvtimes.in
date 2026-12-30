@@ -5,6 +5,7 @@ import { AuthProvider } from '../components/AuthProvider';
 import { AuthCornerModal } from '../components/AuthCornerModal';
 import { EjnvTutorDrawer } from '../components/EjnvTutorDrawer';
 import { EjnvErrorBoundary } from '../components/EjnvErrorBoundary';
+import { ServiceWorkerRegister } from '../components/ServiceWorkerRegister';
 import { SiteShell } from '../components/SiteShell';
 import { LazyAnalytics, LazyCommandPalette } from '../components/DynamicOverlays';
 
@@ -72,6 +73,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </EjnvErrorBoundary>
             <LazyCommandPalette />
             <LazyAnalytics />
+            <ServiceWorkerRegister />
           </AuthProvider>
         </LanguageProvider>
       </body>
