@@ -1,105 +1,223 @@
 'use client';
 
+import { useState } from 'react';
 import Link from 'next/link';
-import { MessageCircle, Sparkles } from 'lucide-react';
+import { ChevronDown, MessageCircle, Sparkles } from 'lucide-react';
 import { useLanguage } from '../app/components/LanguageProvider';
 import { WHATSAPP_CHANNEL_URL } from '../lib/constants';
+
+interface FooterGroup {
+  id: string;
+  headingEn: string;
+  headingHi: string;
+  headingHref?: string;
+  ariaEn: string;
+  ariaHi: string;
+  noteEn?: string;
+  noteHi?: string;
+  links: { href: string; labelEn: string; labelHi: string; external?: boolean }[];
+}
 
 export function Footer() {
   const { lang, t } = useLanguage();
   const isHi = lang === 'hi';
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
+
+  const toggle = (id: string) => {
+    setOpenGroups((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+
+  const groups: FooterGroup[] = [
+    {
+      id: 'products',
+      headingEn: 'Products',
+      headingHi: 'उत्पाद (Products)',
+      headingHref: '/products',
+      ariaEn: 'JNV Times Products navigation',
+      ariaHi: 'JNV Times उत्पाद नेविगेशन',
+      links: [
+        { href: '/e-jnv', labelEn: 'Navo (AI Tutor)', labelHi: 'नवो (AI ट्यूटर)' },
+        { href: '/jnvst-prep', labelEn: 'JNVST Prep & PYQs', labelHi: 'JNVST तैयारी व PYQ' },
+        { href: '/jnvst-prep/omr', labelEn: 'OMR & Mistake Notebook', labelHi: 'OMR व गलती नोटबुक' },
+        { href: '/directory', labelEn: 'All-India JNV Directory', labelHi: '652 JNV डायरेक्टरी' }
+      ]
+    },
+    {
+      id: 'services',
+      headingEn: 'Services',
+      headingHi: 'सेवाएँ (Services)',
+      headingHref: '/services',
+      ariaEn: 'JNV Times Services navigation',
+      ariaHi: 'JNV Times सेवाएँ नेविगेशन',
+      links: [
+        { href: '/resources', labelEn: 'Printable Study Sheets', labelHi: 'प्रिंटेबल अध्ययन शीट' },
+        { href: '/partners/dakshana', labelEn: 'Dakshana Ecosystem Guide', labelHi: 'दक्षिणा इकोसिस्टम गाइड' },
+        { href: '/faq', labelEn: 'Bilingual FAQ', labelHi: 'द्विभाषी FAQ' },
+        { href: '/admin/status', labelEn: 'Cache & Quota Status', labelHi: 'कैश व कोटा स्थिति' }
+      ]
+    },
+    {
+      id: 'careers',
+      headingEn: 'Careers',
+      headingHi: 'करियर (Careers)',
+      headingHref: '/careers',
+      ariaEn: 'JNV Times Careers and Contribution navigation',
+      ariaHi: 'JNV Times करियर व योगदान नेविगेशन',
+      links: [
+        { href: '/careers', labelEn: 'Open Volunteer Roles', labelHi: 'स्वैच्छिक भूमिकाएँ' },
+        { href: '/careers#contribute', labelEn: 'Submit Alumni / PYQ Note', labelHi: 'पूर्व छात्र / PYQ योगदान' },
+        { href: '/alumni', labelEn: 'Alumni Spotlight', labelHi: 'पूर्व छात्र स्पॉटलाइट' },
+        { href: '/contribute', labelEn: 'Campus News Form', labelHi: 'कैंपस समाचार फ़ॉर्म' }
+      ]
+    },
+    {
+      id: 'partner',
+      headingEn: 'Partner',
+      headingHi: 'पार्टनर / इकोसिस्टम',
+      headingHref: '/partners/dakshana',
+      ariaEn: 'Ecosystem reference navigation',
+      ariaHi: 'इकोसिस्टम संदर्भ नेविगेशन',
+      noteEn: 'Informational ecosystem reference only (no official tie-up claimed).',
+      noteHi: 'केवल स्वतंत्र सूचना संदर्भ (कोई आधिकारिक समझौता नहीं)।',
+      links: [
+        { href: '/partners/dakshana', labelEn: 'Dakshana Foundation Guide', labelHi: 'दक्षिणा फाउंडेशन गाइड' },
+        { href: '/e-jnv', labelEn: 'Ask Navo', labelHi: 'नवो से पूछें' },
+        { href: '/jnvst-prep', labelEn: 'JNVST Prep Hub', labelHi: 'JNVST तैयारी हब' },
+        { href: 'https://www.dakshana.org/', labelEn: 'dakshana.org ↗', labelHi: 'dakshana.org ↗', external: true }
+      ]
+    },
+    {
+      id: 'trust',
+      headingEn: 'Community & Legal',
+      headingHi: 'समुदाय व नीति',
+      ariaEn: 'Community and legal policies navigation',
+      ariaHi: 'समुदाय व नीति नेविगेशन',
+      links: [
+        { href: '/updates', labelEn: 'Notice Hub', labelHi: 'नोटिस हब' },
+        { href: '/tracker', labelEn: 'Exam Tracker', labelHi: 'एग्ज़ाम ट्रैकर' },
+        { href: '/campus-life', labelEn: 'Campus Life', labelHi: 'कैंपस जीवन' },
+        { href: '/about', labelEn: 'About Us', labelHi: 'हमारे बारे में' },
+        { href: '/contact', labelEn: 'Contact', labelHi: 'संपर्क करें' },
+        { href: '/privacy-policy', labelEn: 'Privacy Policy', labelHi: 'गोपनीयता नीति' },
+        { href: '/disclaimer', labelEn: 'Disclaimer', labelHi: 'अस्वीकरण' },
+        { href: '/terms', labelEn: 'Terms', labelHi: 'नियम व शर्तें' },
+        { href: '/feed.xml', labelEn: 'RSS Feed', labelHi: 'RSS फ़ीड', external: true }
+      ]
+    }
+  ];
 
   return (
     <footer
+      role="contentinfo"
       className="no-print border-t py-10 text-sm"
       style={{ borderColor: 'var(--border-subtle)', background: 'var(--bg-canvas-alt)' }}
     >
-      <div className="container grid gap-6 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="container grid gap-6 lg:grid-cols-[1.25fr_repeat(5,minmax(0,1fr))]">
+        {/* Brand & CTAs */}
         <div className="flex flex-col gap-3">
           <div className="text-base font-extrabold">JNV Times</div>
           <p className="text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
             {t('footer.tagline')}
           </p>
-          <Link
-            href="/jnvst-prep"
-            className="btn btn-primary btn-sm w-fit"
-            style={{
-              boxShadow: '0 0 24px rgba(0, 240, 255, 0.28)'
-            }}
-          >
-            <Sparkles size={14} />
-            {isHi ? 'नवोदय तैयारी हब' : 'JNVST Prep Hub'}
-          </Link>
-          <a
-            href={WHATSAPP_CHANNEL_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn btn-whatsapp btn-sm w-fit"
-          >
-            <MessageCircle size={14} />
-            {isHi ? 'WhatsApp चैनल से जुड़ें' : 'Join WhatsApp Channel'}
-          </a>
+          <div className="flex flex-wrap gap-2 lg:flex-col lg:items-start">
+            <Link
+              href="/jnvst-prep"
+              className="btn btn-primary btn-sm w-fit"
+              style={{
+                boxShadow: '0 0 24px rgba(0, 240, 255, 0.28)'
+              }}
+            >
+              <Sparkles size={14} />
+              {isHi ? 'नवोदय तैयारी हब' : 'JNVST Prep Hub'}
+            </Link>
+            <a
+              href={WHATSAPP_CHANNEL_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-whatsapp btn-sm w-fit"
+            >
+              <MessageCircle size={14} />
+              {isHi ? 'WhatsApp चैनल से जुड़ें' : 'Join WhatsApp Channel'}
+            </a>
+          </div>
         </div>
 
-        <div className="flex flex-col gap-1.5" style={{ color: 'var(--text-muted)' }}>
-          <strong style={{ color: 'var(--text-primary)' }}>{t('footer.explore')}</strong>
-          <Link href="/updates">{t('nav.updates')}</Link>
-          <Link href="/resources">{t('nav.resources')}</Link>
-          <Link href="/directory">{t('nav.directory')}</Link>
-          <Link href="/tracker">{t('nav.tracker')}</Link>
-          <Link href="/jnvst-prep">{isHi ? 'नवोदय तैयारी (JNVST Prep)' : 'JNVST Prep Hub'}</Link>
-          <Link href="/jnvst-prep/omr">{isHi ? 'OMR व गलती नोटबुक' : 'OMR & Mistake Notebook'}</Link>
-          <Link href="/e-jnv">{isHi ? 'नवो (Navo)' : 'Navo'}</Link>
-        </div>
+        {/* Structured Accordion Columns (Mobile collapsible, Desktop expanded) */}
+        {groups.map((group) => {
+          const isOpen = !!openGroups[group.id];
+          const panelId = `footer-panel-${group.id}`;
+          return (
+            <nav
+              key={group.id}
+              aria-label={isHi ? group.ariaHi : group.ariaEn}
+              className="border-b pb-3 lg:border-none lg:pb-0"
+              style={{ borderColor: 'var(--border-subtle)' }}
+            >
+              {/* Mobile Accordion Trigger */}
+              <button
+                type="button"
+                aria-expanded={isOpen}
+                aria-controls={panelId}
+                onClick={() => toggle(group.id)}
+                className="flex w-full items-center justify-between gap-2 py-1 text-left font-bold lg:hidden"
+                style={{ color: 'var(--text-primary)' }}
+              >
+                <span>{isHi ? group.headingHi : group.headingEn}</span>
+                <ChevronDown
+                  size={15}
+                  style={{
+                    transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+                    transition: 'transform 0.2s ease'
+                  }}
+                />
+              </button>
 
-        <div className="flex flex-col gap-1.5" style={{ color: 'var(--text-muted)' }}>
-          <strong style={{ color: 'var(--text-primary)' }}>{t('footer.community')}</strong>
-          <Link href="/quiz">{t('nav.quiz')}</Link>
-          <Link href="/alumni">{t('nav.alumni')}</Link>
-          <Link href="/campus-life">{t('nav.campus')}</Link>
-          <Link href="/faq">{t('nav.faq')}</Link>
-          <Link href="/contribute">{t('nav.contribute')}</Link>
-          <a
-            href={WHATSAPP_CHANNEL_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {isHi ? 'WhatsApp चैनल' : 'WhatsApp Channel'}
-          </a>
-        </div>
+              {/* Desktop Heading */}
+              <div className="mb-2 hidden font-bold lg:block" style={{ color: 'var(--text-primary)' }}>
+                {group.headingHref ? (
+                  <Link href={group.headingHref} className="hover:underline">
+                    {isHi ? group.headingHi : group.headingEn}
+                  </Link>
+                ) : (
+                  <span>{isHi ? group.headingHi : group.headingEn}</span>
+                )}
+              </div>
 
-        <div className="flex flex-col gap-1.5" style={{ color: 'var(--text-muted)' }}>
-          <strong style={{ color: 'var(--text-primary)' }}>{t('footer.trust')}</strong>
-          <Link href="/about">{t('footer.about')}</Link>
-          <Link href="/contact">{t('footer.contact')}</Link>
-          <Link href="/privacy-policy">{t('footer.privacy')}</Link>
-          <Link href="/disclaimer">{t('footer.disclaimer')}</Link>
-          <Link href="/terms">{t('footer.terms')}</Link>
-          <a href="/feed.xml">RSS Feed (/feed.xml)</a>
-        </div>
-
-        <div className="flex flex-col gap-1.5" style={{ color: 'var(--text-muted)' }}>
-          <strong style={{ color: 'var(--text-primary)' }}>
-            {isHi ? 'पार्टनर / इकोसिस्टम' : 'Partner'}
-          </strong>
-          <Link href="/partners/dakshana">
-            {isHi ? 'दक्षिणा फाउंडेशन गाइड' : 'Dakshana Foundation Guide'}
-          </Link>
-          <Link href="/e-jnv">{isHi ? 'नवो (Navo) ट्यूटर' : 'Ask Navo'}</Link>
-          <Link href="/jnvst-prep">{isHi ? 'JNVST तैयारी हब' : 'JNVST Prep Hub'}</Link>
-          <a
-            href="https://www.dakshana.org/"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            dakshana.org ↗
-          </a>
-          <span className="mt-1 text-[11px] leading-snug" style={{ color: 'var(--text-subtle)' }}>
-            {isHi
-              ? 'स्वतंत्र सूचना संदर्भ (आधिकारिक समझौता नहीं)।'
-              : 'Informational ecosystem reference only.'}
-          </span>
-        </div>
+              <div
+                id={panelId}
+                className={`${isOpen ? 'flex' : 'hidden'} mt-2 flex-col gap-1.5 text-xs lg:mt-0 lg:flex lg:text-[0.82rem]`}
+                style={{ color: 'var(--text-muted)' }}
+              >
+                {group.links.map((ln) =>
+                  ln.external ? (
+                    <a
+                      key={`${group.id}-${ln.href}`}
+                      href={ln.href}
+                      target={ln.href.startsWith('http') ? '_blank' : undefined}
+                      rel={ln.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                      className="hover:underline"
+                    >
+                      {isHi ? ln.labelHi : ln.labelEn}
+                    </a>
+                  ) : (
+                    <Link
+                      key={`${group.id}-${ln.href}`}
+                      href={ln.href}
+                      className="hover:underline"
+                    >
+                      {isHi ? ln.labelHi : ln.labelEn}
+                    </Link>
+                  )
+                )}
+                {group.noteEn ? (
+                  <span className="mt-1 text-[11px] leading-snug" style={{ color: 'var(--text-subtle)' }}>
+                    {isHi ? group.noteHi : group.noteEn}
+                  </span>
+                ) : null}
+              </div>
+            </nav>
+          );
+        })}
       </div>
 
       <div
