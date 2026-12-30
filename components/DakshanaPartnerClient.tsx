@@ -21,8 +21,10 @@ import {
   DAKSHANA_BENEFITS,
   DAKSHANA_CAMPUSES_URL,
   DAKSHANA_FAQS,
+  DAKSHANA_KEY_FACTS,
   DAKSHANA_OFFICIAL_URL,
-  DAKSHANA_OVERVIEW
+  DAKSHANA_OVERVIEW,
+  DAKSHANA_PROGRAMS
 } from '../data/partners-dakshana';
 
 export function DakshanaPartnerClient() {
@@ -137,6 +139,59 @@ export function DakshanaPartnerClient() {
             : 'This page is an independent informational/ecosystem reference published by jnvtimes.in—not an official or commercial partnership with Dakshana Foundation. Official Dakshana and NVS notifications solely govern exact dates, eligibility rules, and cutoffs.'}
         </span>
       </div>
+
+      {/* Key Profile Facts & Giving Back Philosophy */}
+      <section className="panel-card glass">
+        <h2 className="panel-title">
+          {isHi ? 'प्रमुख तथ्य व परिचय (एक नज़र में)' : 'Key Profile Facts at a Glance'}
+        </h2>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {DAKSHANA_KEY_FACTS.map((f) => (
+            <div key={f.id} className="modal-info-box flex flex-col gap-1">
+              <span>{isHi ? f.labelHi : f.labelEn}</span>
+              <strong style={{ fontSize: '0.88rem', lineHeight: 1.4 }}>
+                {isHi ? f.valueHi : f.valueEn}
+              </strong>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Main Programs: 2-Year vs 1-Year Comparison */}
+      <section>
+        <h2 className="mb-3 text-xl font-bold">
+          {isHi ? 'मुख्य छात्रवृत्ति कार्यक्रम' : 'Main Scholar Programs'}
+        </h2>
+        <div className="grid gap-4 md:grid-cols-2">
+          {DAKSHANA_PROGRAMS.map((p) => (
+            <article key={p.id} className="panel-card glass flex flex-col gap-2">
+              <span className="badge badge-new w-fit">{isHi ? p.durationHi : p.durationEn}</span>
+              <h3 className="text-lg font-bold">{isHi ? p.titleHi : p.titleEn}</h3>
+              <p className="text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                <strong>{isHi ? 'पात्रता:' : 'Eligibility:'}</strong> {isHi ? p.forWhomHi : p.forWhomEn}
+              </p>
+              <p className="text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                <strong>{isHi ? 'केंद्र:' : 'Centres:'}</strong> {isHi ? p.locationsHi : p.locationsEn}
+              </p>
+              <p className="text-xs font-semibold" style={{ color: 'var(--cyan-text)' }}>
+                {isHi ? p.examsHi : p.examsEn}
+              </p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      {/* Selection Process Highlight (JDST / NDST) */}
+      <section className="panel-card glass">
+        <h2 className="panel-title">
+          {isHi ? 'चयन प्रक्रिया (JDST / NDST — OMR आधारित)' : 'Selection Process (JDST / NDST)'}
+        </h2>
+        <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+          {isHi
+            ? 'JDST / NDST मुख्यतः JNV केंद्रों पर ऑफ़लाइन OMR माध्यम से आयोजित होती है। विषय: भौतिकी, रसायन विज्ञान, गणित (JEE) / जीव विज्ञान (NEET) तथा तार्किक अभिरुचि (Logical Reasoning)। अंतिम चयन परीक्षा स्कोर, बोर्ड अंक और आय सत्यापन के आधार पर होता है।'
+            : 'JDST / NDST is typically conducted offline (OMR-based via JNVs) testing Physics, Chemistry, Maths (JEE) / Biology (NEET), and Logical Reasoning/Aptitude. Final selection combines test score, board marks, and official income verification.'}
+        </p>
+      </section>
 
       {/* Sub-Route Hub Navigation */}
       <div className="grid gap-3 md:grid-cols-3">

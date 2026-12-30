@@ -70,9 +70,69 @@ export interface ChecklistItem {
   categoryHi: string;
 }
 
+export interface DakshanaFact {
+  id: string;
+  labelEn: string;
+  labelHi: string;
+  valueEn: string;
+  valueHi: string;
+}
+
+export interface DakshanaProgramCard {
+  id: string;
+  titleEn: string;
+  titleHi: string;
+  durationEn: string;
+  durationHi: string;
+  forWhomEn: string;
+  forWhomHi: string;
+  locationsEn: string;
+  locationsHi: string;
+  examsEn: string;
+  examsHi: string;
+}
+
 export const DAKSHANA_OFFICIAL_URL = 'https://www.dakshana.org/';
 export const DAKSHANA_CAMPUSES_URL = 'https://www.dakshana.org/campuses/';
 export const DAKSHANA_APPLY_URL = 'https://apply.scholarship.dakshana.org/';
+
+export const DAKSHANA_KEY_FACTS: DakshanaFact[] = [
+  { id: 'name', labelEn: 'Organization', labelHi: 'संस्थान', valueEn: 'Dakshana Foundation', valueHi: 'दक्षिणा फाउंडेशन' },
+  { id: 'founder', labelEn: 'Founder & Timeline', labelHi: 'संस्थापक व वर्ष', valueEn: 'Mohnish Pabrai (Founded 2005; active in India since 2007)', valueHi: 'मोहनीश पाबराई (स्थापना 2005; भारत में 2007 से सक्रिय)' },
+  { id: 'type', labelEn: 'Type', labelHi: 'प्रकार', valueEn: 'Non-profit / Charitable educational foundation', valueHi: 'गैर-लाभकारी / परोपकारी शैक्षणिक संस्थान' },
+  { id: 'philosophy', labelEn: 'Philosophy', labelHi: 'दर्शन', valueEn: '“Giving Back” — encouraged, not legally mandatory', valueHi: '“Giving Back” — प्रेरित किया जाता है, कानूनी रूप से अनिवार्य नहीं' },
+  { id: 'campus', labelEn: 'Flagship Campus', labelHi: 'प्रमुख परिसर', valueEn: 'Dakshana Valley (Kadus, Pune · ~109 acres)', valueHi: 'दक्षिणा वैली (कडूस, पुणे · ~109 एकड़)' },
+  { id: 'window', labelEn: 'Tentative Annual Window', labelHi: 'संभावित वार्षिक समय', valueEn: 'Forms: Sept–Dec · Exam: Dec–Jan (verify officially)', valueHi: 'फ़ॉर्म: सितंबर–दिसंबर · परीक्षा: दिसंबर–जनवरी (आधिकारिक पुष्टि करें)' }
+];
+
+export const DAKSHANA_PROGRAMS: DakshanaProgramCard[] = [
+  {
+    id: 'two-year',
+    titleEn: 'Two-Year Scholar Program',
+    titleHi: 'दो-वर्षीय स्कॉलर कार्यक्रम (Two-Year)',
+    durationEn: 'Classes 11 & 12 (2 Years)',
+    durationHi: 'कक्षा 11 व 12 (2 वर्ष)',
+    forWhomEn: 'Meritorious Class 10 scholars (primarily JNVs; selected state/EMRS tracks per yearly circular)',
+    forWhomHi: 'मेधावी कक्षा 10 के छात्र (मुख्यतः JNV; वार्षिक नियम अनुसार चयनित राज्य/EMRS ट्रैक)',
+    locationsEn: 'Designated JNV campuses & Centres of Excellence (CoEs)',
+    locationsHi: 'निर्धारित JNV परिसर व सेंटर ऑफ एक्सीलेंस (CoE)',
+    examsEn: 'JEE / NEET + CBSE Boards',
+    examsHi: 'JEE / NEET + CBSE बोर्ड'
+  },
+  {
+    id: 'one-year',
+    titleEn: 'One-Year Scholar Program',
+    titleHi: 'एक-वर्षीय स्कॉलर कार्यक्रम (One-Year)',
+    durationEn: 'Post-Class 12 Drop Year (1 Year)',
+    durationHi: 'कक्षा 12 के बाद (1 वर्ष)',
+    forWhomEn: 'Meritorious Class 12 passed / appearing scholars meeting merit & income criteria',
+    forWhomHi: 'योग्यता व आय मानदंड पूरा करने वाले मेधावी कक्षा 12 उत्तीर्ण / अध्ययनरत छात्र',
+    locationsEn: 'Dakshana Valley (Kadus, Pune) & partnered residential centres',
+    locationsHi: 'दक्षिणा वैली (कडूस, पुणे) व साझेदार आवासीय केंद्र',
+    examsEn: 'Intensive JEE Main/Adv & NEET UG',
+    examsHi: 'सघन JEE Main/Adv व NEET UG'
+  }
+];
 
 export const DAKSHANA_OVERVIEW: PartnerOverviewCard[] = [
   {
@@ -155,12 +215,12 @@ export const DAKSHANA_BENEFITS: PartnerBenefit[] = [
   },
   {
     id: 'mentorship',
-    titleEn: 'Structured JEE / NEET Mentorship',
-    titleHi: 'व्यवस्थित JEE / NEET मार्गदर्शन',
+    titleEn: 'Books, Modules, Test Series & Doubt-Solving',
+    titleHi: 'पुस्तकें, मॉड्यूल, टेस्ट सीरीज़ व डाउट-सॉल्विंग',
     descEn:
-      'Dedicated faculty, doubt-solving sessions, and regular full-syllabus mock exams build exam temperament and conceptual clarity.',
+      'Curated study modules, regular mock test series, career mentorship, doubt-solving sessions, and student wellness support.',
     descHi:
-      'अनुभवी शिक्षक, डाउट-सॉल्विंग सत्र और नियमित मॉक टेस्ट अवधारणा स्पष्टता व परीक्षा आत्मविश्वास बढ़ाते हैं।'
+      'अध्ययन मॉड्यूल, नियमित टेस्ट सीरीज़, करियर मेंटरशिप, डाउट-सॉल्विंग सत्र और छात्र कल्याण (Wellness) सहायता।'
   },
   {
     id: 'peer-community',
@@ -233,10 +293,10 @@ export const DAKSHANA_NCST_JDST_MATRIX: ExamComparisonRow[] = [
 export const DAKSHANA_CAMPUSES: DakshanaCampus[] = [
   {
     id: 'dakshana-valley-pune',
-    nameEn: 'Dakshana Valley (Pune)',
-    nameHi: 'दक्षिणा वैली (पुणे)',
-    locationEn: 'Pune Region, Maharashtra',
-    locationHi: 'पुणे क्षेत्र, महाराष्ट्र',
+    nameEn: 'Dakshana Valley (Kadus, Pune)',
+    nameHi: 'दक्षिणा वैली (कडूस, पुणे)',
+    locationEn: 'Kadus, Pune, Maharashtra (~109 acres)',
+    locationHi: 'कडूस, पुणे, महाराष्ट्र (~109 एकड़)',
     typeEn: 'Flagship Residential Campus',
     typeHi: 'प्रमुख आवासीय परिसर',
     highlightsEn: [
