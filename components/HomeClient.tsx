@@ -15,7 +15,7 @@ import {
   Users
 } from 'lucide-react';
 import { useLanguage } from '../app/components/LanguageProvider';
-import { WHATSAPP_CHANNEL_URL } from '../lib/constants';
+import { TELEGRAM_CHANNEL_URL, WHATSAPP_CHANNEL_URL } from '../lib/constants';
 import { JNV_FAQS } from '../data/jnv-faq';
 import { getNvsRegionMeta } from '../data/nvs-regions';
 import { pickField } from '../lib/i18n';
@@ -375,6 +375,14 @@ export function HomeClient({
             className="btn btn-whatsapp"
           >
             {isHi ? 'WhatsApp चैनल से जुड़ें' : 'Join WhatsApp Channel'}
+          </a>
+          <a
+            href={TELEGRAM_CHANNEL_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-ghost"
+          >
+            {isHi ? 'Telegram चैनल से जुड़ें' : 'Join Telegram Channel'}
           </a>
           <Link href="/contribute" className="btn btn-primary">
             {isHi ? 'कैंपस समाचार भेजें' : 'Submit Campus News'}

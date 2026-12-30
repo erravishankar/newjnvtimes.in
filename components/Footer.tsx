@@ -2,9 +2,9 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { ChevronDown, MessageCircle, Sparkles } from 'lucide-react';
+import { ChevronDown, MessageCircle, Send, Sparkles } from 'lucide-react';
 import { useLanguage } from '../app/components/LanguageProvider';
-import { WHATSAPP_CHANNEL_URL } from '../lib/constants';
+import { TELEGRAM_CHANNEL_URL, WHATSAPP_CHANNEL_URL } from '../lib/constants';
 
 interface FooterGroup {
   id: string;
@@ -118,7 +118,8 @@ export function Footer() {
         { href: '/privacy-policy', labelEn: 'Privacy Policy', labelHi: 'गोपनीयता नीति' },
         { href: '/disclaimer', labelEn: 'Disclaimer', labelHi: 'अस्वीकरण' },
         { href: '/terms', labelEn: 'Terms', labelHi: 'नियम व शर्तें' },
-        { href: '/feed.xml', labelEn: 'RSS Feed', labelHi: 'RSS फ़ीड', external: true }
+        { href: '/feed.xml', labelEn: 'RSS Feed', labelHi: 'RSS फ़ीड', external: true },
+        { href: TELEGRAM_CHANNEL_URL, labelEn: 'Telegram Channel ↗', labelHi: 'Telegram चैनल ↗', external: true }
       ]
     }
   ];
@@ -157,6 +158,15 @@ export function Footer() {
             >
               <MessageCircle size={14} />
               {isHi ? 'WhatsApp चैनल से जुड़ें' : 'Join WhatsApp Channel'}
+            </a>
+            <a
+              href={TELEGRAM_CHANNEL_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-ghost btn-sm w-fit"
+            >
+              <Send size={14} />
+              {isHi ? 'Telegram चैनल' : 'Join Telegram'}
             </a>
           </div>
         </div>

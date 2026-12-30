@@ -2,8 +2,9 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { BookOpenCheck, Check, Copy, Users } from 'lucide-react';
+import { BookOpenCheck, Check, Copy, Send, Users } from 'lucide-react';
 import { useLanguage } from '../app/components/LanguageProvider';
+import { TELEGRAM_CHANNEL_URL } from '../lib/constants';
 import { JNVST_PYQ_QA } from '../data/jnvst-pyq-qa';
 import { JNV_FAQS } from '../data/jnv-faq';
 import { NVS_REGIONS_META } from '../data/nvs-regions';
@@ -68,6 +69,15 @@ export function QaDigestCard() {
             <Users size={14} />
             {isHi ? 'पूर्व छात्र टिप्स' : 'Alumni Tips'}
           </Link>
+          <a
+            href={TELEGRAM_CHANNEL_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-ghost btn-sm"
+          >
+            <Send size={14} />
+            {isHi ? 'Telegram चैनल' : 'Telegram'}
+          </a>
         </div>
       </div>
 

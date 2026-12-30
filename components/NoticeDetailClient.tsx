@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Check, Copy, ExternalLink, Printer, Share2 } from 'lucide-react';
 import { useLanguage } from '../app/components/LanguageProvider';
+import { TELEGRAM_CHANNEL_URL } from '../lib/constants';
 import { formatLocalizedDate, pickField } from '../lib/i18n';
 import type { NoticeDoc } from '../lib/firestore';
 import { extractGoogleDriveId, toPreviewUrl } from '../lib/fileUtils';
@@ -159,6 +160,15 @@ export function NoticeDetailClient({ notice, paragraphs }: NoticeDetailClientPro
             >
               <ExternalLink size={14} />
               Telegram
+            </a>
+            <a
+              href={TELEGRAM_CHANNEL_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-ghost btn-sm"
+            >
+              <ExternalLink size={14} />
+              {isHi ? 'TG चैनल से जुड़ें' : 'Join TG Channel'}
             </a>
             <button type="button" onClick={handleCopyPost} className="btn btn-amber btn-sm">
               {copiedPost ? <Check size={14} /> : <Copy size={14} />}
