@@ -83,6 +83,7 @@ const requiredRoutes = [
   '/services',
   '/careers',
   '/courses',
+  '/notes',
   '/directory',
   '/resources',
   '/faq',
@@ -107,7 +108,7 @@ for (const route of requiredRoutes) {
 
 // 5. Sitemap includes key routes
 const sitemap = readText('app/sitemap.ts') || '';
-for (const route of ['/e-jnv', '/jnvst-prep', '/jnvst-prep/omr', '/partners/dakshana', '/products', '/services', '/careers', '/courses', '/directory', '/resources', '/faq', '/campus-life']) {
+for (const route of ['/e-jnv', '/jnvst-prep', '/jnvst-prep/omr', '/partners/dakshana', '/products', '/services', '/careers', '/courses', '/notes', '/directory', '/resources', '/faq', '/campus-life']) {
   if (!sitemap.includes(route)) {
     errors.push(`Route ${route} is missing from app/sitemap.ts`);
   }
@@ -127,7 +128,9 @@ const tsDatasets = [
   { file: 'data/starter-notices.ts', pairs: [['titleEn', 'titleHi'], ['summaryEn', 'summaryHi']] },
   { file: 'data/partners-dakshana.ts', pairs: [['titleEn', 'titleHi'], ['questionEn', 'questionHi'], ['answerEn', 'answerHi']] },
   { file: 'data/footer-modules.ts', pairs: [['titleEn', 'titleHi'], ['summaryEn', 'summaryHi'], ['askPromptEn', 'askPromptHi']] },
-  { file: 'data/courses-catalog.ts', pairs: [['titleEn', 'titleHi'], ['subtitleEn', 'subtitleHi'], ['durationEn', 'durationHi']] }
+  { file: 'data/courses-catalog.ts', pairs: [['titleEn', 'titleHi'], ['subtitleEn', 'subtitleHi'], ['durationEn', 'durationHi']] },
+  { file: 'data/indian-exams-index.ts', pairs: [['titleEn', 'titleHi'], ['descEn', 'descHi']] },
+  { file: 'data/handwritten-notes-catalog.ts', pairs: [['titleEn', 'titleHi'], ['subjectEn', 'subjectHi'], ['editionEn', 'editionHi']] }
 ];
 
 for (const ds of tsDatasets) {

@@ -22,6 +22,7 @@ import {
   type CourseItem,
   type CourseTrack
 } from '../data/courses-catalog';
+import { IndianExamsIndex } from './IndianExamsIndex';
 
 const WISHLIST_KEY = 'jnvtimes-courses-wishlist-v1';
 const INQUIRIES_KEY = 'jnvtimes-courses-inquiries-v1';
@@ -32,7 +33,7 @@ export function CoursesClient() {
   const { lang } = useLanguage();
   const isHi = lang === 'hi';
 
-  const [track, setTrack] = useState<'all' | CourseTrack>('all');
+  const [track, setTrack] = useState<'all' | 'exams' | CourseTrack>('all');
   const [category, setCategory] = useState<'all' | CourseCategory>('all');
   const [query, setQuery] = useState('');
   const [wishlist, setWishlist] = useState<string[]>([]);
@@ -45,7 +46,9 @@ export function CoursesClient() {
   useEffect(() => {
     try {
       const param = new URLSearchParams(window.location.search).get('track');
-      if (param && COURSE_TRACKS.some((t) => t.id === param)) {
+      if (param === 'exams') {
+        setTrack('exams');
+      } else if (param && COURSE_TRACKS.some((t) => t.id === param)) {
         setTrack(param as CourseTrack);
       }
       const w = JSON.parse(localStorage.getItem(WISHLIST_KEY) || '[]');
@@ -60,7 +63,7 @@ export function CoursesClient() {
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return COURSES_CATALOG.filter((c) => {
-      if (track !== 'all' && c.track !== track) return false;
+      if (track !== 'all' && track !== 'exams' && c.track !== track) return false;
       if (category !== 'all' && c.category !== category) return false;
       if (!q) return true;
       return `${c.titleEn} ${c.titleHi} ${c.subtitleEn} ${c.subtitleHi} ${c.category} ${c.syllabusEn.join(' ')}`
@@ -157,7 +160,16 @@ export function CoursesClient() {
             {isHi ? t.labelHi : t.labelEn}
           </button>
         ))}
+        <button
+          type="button"
+          onClick={() => setTrack('exams')}
+          className={`btn btn-sm ${track === 'exams' ? 'btn-amber' : 'btn-ghost'}`}
+        >
+          {isHi ? 'सभी प्रतियोगी परीक्षाएँ (11)' : 'All Indian Exams (11)'}
+        </button>
       </div>
+
+      {track === 'exams' ? <IndianExamsIndex compact /> : null}
 
       {/* Category + Search Toolbar */}
       <div className="no-print glass flex flex-wrap items-center justify-between gap-3 p-3">
@@ -291,6 +303,8 @@ export function CoursesClient() {
           })
         )}
       </div>
+
+      {track !== 'exams' ? <IndianExamsIndex compact /> : null}
 
       {/* Transparent Checkout / Inquiry Drawer */}
       {selected ? (

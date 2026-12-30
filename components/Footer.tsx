@@ -40,7 +40,8 @@ export function Footer() {
         { href: '/courses?track=jnvst-olympiad', labelEn: 'JNVST, Sainik & Olympiads', labelHi: 'JNVST, सैनिक व ओलंपियाड' },
         { href: '/courses?track=ug-pg', labelEn: 'B.Tech, B.Sc, B.Com, MBA & PG', labelHi: 'UG, PG, MBA व उच्च शिक्षा' },
         { href: '/courses?track=tech-career', labelEn: 'Coding, Full-Stack, AI & Cloud', labelHi: 'कोडिंग, AI, डेटा व क्लाउड' },
-        { href: '/courses?track=skills-govt', labelEn: 'English, Hindi & Govt Exams', labelHi: 'अंग्रेज़ी, हिंदी व सरकारी परीक्षा' }
+        { href: '/courses?track=skills-govt', labelEn: 'English, Hindi & Govt Exams', labelHi: 'अंग्रेज़ी, हिंदी व सरकारी परीक्षा' },
+        { href: '/courses?track=exams', labelEn: 'All Indian Exams Index', labelHi: 'सभी 11 परीक्षा श्रेणियाँ' }
       ]
     },
     {
@@ -54,6 +55,7 @@ export function Footer() {
         { href: '/e-jnv', labelEn: 'Navo (AI Tutor)', labelHi: 'नवो (AI ट्यूटर)' },
         { href: '/jnvst-prep', labelEn: 'JNVST Prep & PYQs', labelHi: 'JNVST तैयारी व PYQ' },
         { href: '/jnvst-prep/omr', labelEn: 'OMR & Mistake Notebook', labelHi: 'OMR व गलती नोटबुक' },
+        { href: '/notes', labelEn: 'Handwritten & Short Notes', labelHi: 'हस्तलिखित व शॉर्ट नोट्स' },
         { href: '/directory', labelEn: 'All-India JNV Directory', labelHi: '652 JNV डायरेक्टरी' }
       ]
     },
