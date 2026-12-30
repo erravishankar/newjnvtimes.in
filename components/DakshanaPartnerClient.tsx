@@ -140,8 +140,21 @@ export function DakshanaPartnerClient() {
         </span>
       </div>
 
+      {/* Anchor Tab Navigation */}
+      <nav
+        aria-label={isHi ? 'दक्षिणा अनुभाग नेविगेशन' : 'Dakshana section tabs'}
+        className="no-print glass flex flex-wrap gap-2 p-2"
+      >
+        <a href="#hq-centers" className="btn btn-ghost btn-sm">{isHi ? 'मुख्यालय व केंद्र' : 'HQ & Centers'}</a>
+        <a href="#parent-jnv" className="btn btn-ghost btn-sm">{isHi ? 'पैरेंट JNV मॉडल' : 'Parent JNV'}</a>
+        <a href="#coaching-tracks" className="btn btn-ghost btn-sm">{isHi ? 'JEE/NEET ट्रैक' : 'JEE/NEET Tracks'}</a>
+        <a href="#fee-admission" className="btn btn-ghost btn-sm">{isHi ? 'शुल्क व प्रवेश' : 'Fee & Admission'}</a>
+        <a href="#facilities-benefits" className="btn btn-ghost btn-sm">{isHi ? 'सुविधाएँ व लाभ' : 'Facilities & Benefits'}</a>
+        <a href="#faq" className="btn btn-ghost btn-sm">FAQ</a>
+      </nav>
+
       {/* Key Profile Facts & Giving Back Philosophy */}
-      <section className="panel-card glass">
+      <section id="hq-centers" className="panel-card glass">
         <h2 className="panel-title">
           {isHi ? 'प्रमुख तथ्य व परिचय (एक नज़र में)' : 'Key Profile Facts at a Glance'}
         </h2>
@@ -157,8 +170,41 @@ export function DakshanaPartnerClient() {
         </div>
       </section>
 
+      {/* Parent JNV Model */}
+      <section id="parent-jnv" className="panel-card glass">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="panel-title">
+              {isHi ? 'पैरेंट JNV मॉडल व मुख्य पात्रता' : 'Parent JNV Model & Feeder Eligibility'}
+            </h2>
+            <p className="panel-desc">
+              {isHi
+                ? 'मुख्य फीडर जवाहर नवोदय विद्यालय (JNV) हैं; वार्षिक अधिसूचना अनुसार चयनित राज्य/EMRS सरकारी विद्यालय ट्रैक भी पात्र होते हैं।'
+                : 'Primary feeder institutions are Jawahar Navodaya Vidyalayas (JNVs); selected state/EMRS government school tracks may apply per annual notifications.'}
+            </p>
+          </div>
+          <Link href="/directory" className="btn btn-ghost btn-sm no-print">
+            {isHi ? '652 JNV डायरेक्टरी →' : '652 JNV Directory →'}
+          </Link>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-3 text-xs">
+          <div className="modal-info-box">
+            <span>{isHi ? 'प्रमुख परिसर' : 'Flagship Campus'}</span>
+            <strong>{isHi ? 'दक्षिणा वैली, कडूस (पुणे · ~109 एकड़)' : 'Dakshana Valley, Kadus, Pune (~109 acres)'}</strong>
+          </div>
+          <div className="modal-info-box">
+            <span>{isHi ? 'JEE COE' : 'Engineering / JEE COE'}</span>
+            <strong>{isHi ? 'JNV बेंगलुरु अर्बन (COE)' : 'JNV Bengaluru Urban (COE)'}</strong>
+          </div>
+          <div className="modal-info-box">
+            <span>{isHi ? 'NEET COE' : 'Medical / NEET COE'}</span>
+            <strong>{isHi ? 'JNV पुणे (COE)' : 'JNV Pune (COE)'}</strong>
+          </div>
+        </div>
+      </section>
+
       {/* Main Programs: 2-Year vs 1-Year Comparison */}
-      <section>
+      <section id="coaching-tracks">
         <h2 className="mb-3 text-xl font-bold">
           {isHi ? 'मुख्य छात्रवृत्ति कार्यक्रम' : 'Main Scholar Programs'}
         </h2>
@@ -181,15 +227,20 @@ export function DakshanaPartnerClient() {
         </div>
       </section>
 
-      {/* Selection Process Highlight (JDST / NDST) */}
-      <section className="panel-card glass">
-        <h2 className="panel-title">
-          {isHi ? 'चयन प्रक्रिया (JDST / NDST — OMR आधारित)' : 'Selection Process (JDST / NDST)'}
-        </h2>
+      {/* Selection Process & Fee (100% Free) */}
+      <section id="fee-admission" className="panel-card glass">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="panel-title">
+            {isHi ? 'शुल्क (100% निःशुल्क) व चयन प्रक्रिया (JDST / NDST / NCST)' : 'Fee (100% Free) & Admission Process'}
+          </h2>
+          <span className="badge badge-verified">
+            {isHi ? '₹0 कार्यक्रम शुल्क' : '₹0 Program Fee'}
+          </span>
+        </div>
         <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
           {isHi
-            ? 'JDST / NDST मुख्यतः JNV केंद्रों पर ऑफ़लाइन OMR माध्यम से आयोजित होती है। विषय: भौतिकी, रसायन विज्ञान, गणित (JEE) / जीव विज्ञान (NEET) तथा तार्किक अभिरुचि (Logical Reasoning)। अंतिम चयन परीक्षा स्कोर, बोर्ड अंक और आय सत्यापन के आधार पर होता है।'
-            : 'JDST / NDST is typically conducted offline (OMR-based via JNVs) testing Physics, Chemistry, Maths (JEE) / Biology (NEET), and Logical Reasoning/Aptitude. Final selection combines test score, board marks, and official income verification.'}
+            ? 'चयनित स्कॉलर्स के लिए कोचिंग, छात्रावास, मेस, पुस्तकें/मॉड्यूल और टेस्ट सीरीज़ 100% निःशुल्क हैं। चयन परीक्षा (JDST / NDST / NCST ट्रैक) मुख्यतः ऑफ़लाइन OMR माध्यम से होती है। विषय: भौतिकी, रसायन विज्ञान, गणित (JEE) / जीव विज्ञान (NEET) और तार्किक अभिरुचि। संभावित फ़ॉर्म: सितंबर–दिसंबर; परीक्षा: दिसंबर–जनवरी (आधिकारिक पुष्टि अनिवार्य)।'
+            : 'For selected scholars, coaching, hostel, mess, books/modules, and test series are 100% free (₹0 program fee). Offline OMR-based selection tests (JDST / NDST / NCST tracks as applicable) cover Physics, Chemistry, Maths (JEE) or Biology (NEET), and Logical Reasoning/Aptitude. Final selection combines test score, board marks, and official income/document verification. Tentative forms Sept–Dec; exams around Dec–Jan (confirm exact dates officially).'}
         </p>
       </section>
 
@@ -284,7 +335,7 @@ export function DakshanaPartnerClient() {
       </section>
 
       {/* Key Benefits */}
-      <section className="panel-card glass">
+      <section id="facilities-benefits" className="panel-card glass">
         <h2 className="panel-title">
           {isHi ? 'छात्रों के लिए प्रमुख लाभ' : 'Key Benefits for Scholars'}
         </h2>
@@ -303,7 +354,7 @@ export function DakshanaPartnerClient() {
       </section>
 
       {/* Bilingual FAQ Accordion */}
-      <section className="panel-card glass">
+      <section id="faq" className="panel-card glass">
         <h2 className="panel-title">
           {isHi ? 'अक्सर पूछे जाने वाले प्रश्न (FAQ)' : 'Frequently Asked Questions'}
         </h2>

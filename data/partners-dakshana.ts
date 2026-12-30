@@ -316,10 +316,10 @@ export const DAKSHANA_CAMPUSES: DakshanaCampus[] = [
     nameHi: 'JNV बेंगलुरु अर्बन (COE)',
     locationEn: 'Bengaluru Region, Karnataka',
     locationHi: 'बेंगलुरु क्षेत्र, कर्नाटक',
-    typeEn: 'Centre of Excellence (CoE)',
-    typeHi: 'सेंटर ऑफ एक्सीलेंस (CoE)',
+    typeEn: 'Engineering / JEE Centre of Excellence (CoE)',
+    typeHi: 'इंजीनियरिंग / JEE सेंटर ऑफ एक्सीलेंस (CoE)',
     highlightsEn: [
-      'Well-known JNV Centre of Excellence serving South/All-India cohorts',
+      'Well-known JNV Engineering / JEE Centre of Excellence serving cohorts across India',
       'Integrates CBSE senior secondary schooling with structured competitive prep',
       'Verify latest active COE list directly on dakshana.org/campuses/'
     ],
@@ -335,8 +335,8 @@ export const DAKSHANA_CAMPUSES: DakshanaCampus[] = [
     nameHi: 'JNV पुणे (COE)',
     locationEn: 'Pune Region, Maharashtra',
     locationHi: 'पुणे क्षेत्र, महाराष्ट्र',
-    typeEn: 'Centre of Excellence (CoE)',
-    typeHi: 'सेंटर ऑफ एक्सीलेंस (CoE)',
+    typeEn: 'Medical / NEET Centre of Excellence (CoE)',
+    typeHi: 'मेडिकल / NEET सेंटर ऑफ एक्सीलेंस (CoE)',
     highlightsEn: [
       'Collaborative residential senior-secondary hub in Western India',
       'Peer-driven study culture aligned with NCERT & competitive exam mock tests',
