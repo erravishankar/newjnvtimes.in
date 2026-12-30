@@ -2,12 +2,21 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ChevronLeft, ChevronRight, ExternalLink, MapPin, RotateCcw, Search } from 'lucide-react';
+import { Bookmark, ChevronLeft, ChevronRight, ExternalLink, MapPin, Navigation, RotateCcw, Search } from 'lucide-react';
 import { useLanguage } from '../app/components/LanguageProvider';
 import type { JnvDirectoryEntry, RegionSummary } from '../lib/jnvDirectory';
 import { filterDirectorySchools, getDirectoryDistricts, getDirectoryStates } from '../lib/jnvDirectory';
 import { NVS_REGIONS_META, getNvsRegionMeta } from '../data/nvs-regions';
+import {
+  FAME_CATEGORY_META,
+  getAllJnvGeoEntries,
+  haversineDistanceKm,
+  type FameCategory
+} from '../data/jnv-geo-directory';
 import type { NvsRegion } from '../lib/jnvDirectory';
+
+const SAVED_SCHOOLS_KEY = 'jnvtimes-saved-schools-v1';
+const MAX_SAVED_SCHOOLS = 20;
 
 const PAGE_SIZE = 24;
 
@@ -24,7 +33,19 @@ export function DirectoryExplorer({ totalCount, regionSummaries }: DirectoryExpl
   const [region, setRegion] = useState('All');
   const [state, setState] = useState('All');
   const [district, setDistrict] = useState('All');
+  const [fameFilter, setFameFilter] = useState<'all' | FameCategory>('all');
+  const [pincodeFilter, setPincodeFilter] = useState('');
+  const [classTrack, setClassTrack] = useState<'all' | '6-12'>('all');
+  const [geoStatus, setGeoStatus] = useState('');
+  const [userCoords, setUserCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [savedSlugs, setSavedSlugs] = useState<string[]>([]);
   const [page, setPage] = useState(1);
+
+  const geoBySlug = useMemo(() => {
+    const map = new Map<string, ReturnType<typeof getAllJnvGeoEntries>[number]>();
+    for (const g of getAllJnvGeoEntries()) map.set(g.slug, g);
+    return map;
+  }, []);
 
   useEffect(() => {
     try {
@@ -33,25 +54,97 @@ export function DirectoryExplorer({ totalCount, regionSummaries }: DirectoryExpl
         const matched = NVS_REGIONS_META.find((r) => r.id.toLowerCase() === param.toLowerCase());
         if (matched) setRegion(matched.id);
       }
+      const saved = JSON.parse(localStorage.getItem(SAVED_SCHOOLS_KEY) || '[]');
+      if (Array.isArray(saved)) setSavedSlugs(saved.slice(0, MAX_SAVED_SCHOOLS));
     } catch {
       // ignore
     }
   }, []);
 
+  const toggleSaveSchool = (slug: string, e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setSavedSlugs((prev) => {
+      const next = prev.includes(slug)
+        ? prev.filter((x) => x !== slug)
+        : [slug, ...prev].slice(0, MAX_SAVED_SCHOOLS);
+      try {
+        localStorage.setItem(SAVED_SCHOOLS_KEY, JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
+
+  const handleNearby = () => {
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
+      setGeoStatus(isHi ? 'इस ब्राउज़र में लोकेशन सुविधा उपलब्ध नहीं है।' : 'Geolocation is not supported in this browser.');
+      return;
+    }
+    setGeoStatus(isHi ? 'लोकेशन प्राप्त की जा रही है…' : 'Checking location…');
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setUserCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+        setGeoStatus(
+          isHi
+            ? 'लोकेशन प्राप्त हुई। सत्यापित कोऑर्डिनेट वाले स्कूल नज़दीक से क्रमबद्ध हैं; अन्य कोऑर्डिनेट CSV से जुड़ रहे हैं।'
+            : 'Location enabled. Schools with verified coordinates sort closest-first; remaining coordinates are pending official CSV enrichment.'
+        );
+      },
+      () => {
+        setGeoStatus(
+          isHi
+            ? 'लोकेशन अनुमति अस्वीकृत — आप रीजन, राज्य या जिले से खोज सकते हैं।'
+            : 'Location permission denied — filter freely by Region, State, or District.'
+        );
+      },
+      { timeout: 6000 }
+    );
+  };
+
   const states = useMemo(() => getDirectoryStates(region), [region]);
   const districts = useMemo(() => getDirectoryDistricts(region, state), [region, state]);
 
-  const filtered = useMemo(
-    () => filterDirectorySchools({ query, region, state, district }),
-    [query, region, state, district]
-  );
+  const filtered = useMemo(() => {
+    const base = filterDirectorySchools({ query, region, state, district });
+    const pin = pincodeFilter.trim();
+    const enriched = base.filter((s) => {
+      const g = geoBySlug.get(s.slug);
+      if (fameFilter !== 'all' && g?.fameCategory !== fameFilter) return false;
+      if (classTrack !== 'all' && g?.classesOffered !== classTrack) return false;
+      if (pin && (!g?.pincode || !g.pincode.includes(pin))) return false;
+      return true;
+    });
+    if (userCoords) {
+      return [...enriched].sort((a, b) => {
+        const ga = geoBySlug.get(a.slug)?.coordinates;
+        const gb = geoBySlug.get(b.slug)?.coordinates;
+        if (!ga && !gb) return 0;
+        if (!ga) return 1;
+        if (!gb) return -1;
+        return (
+          haversineDistanceKm(userCoords.lat, userCoords.lng, ga.lat, ga.lng) -
+          haversineDistanceKm(userCoords.lat, userCoords.lng, gb.lat, gb.lng)
+        );
+      });
+    }
+    return enriched;
+  }, [query, region, state, district, fameFilter, pincodeFilter, classTrack, userCoords, geoBySlug]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
   const startIdx = (safePage - 1) * PAGE_SIZE;
   const pageItems: JnvDirectoryEntry[] = filtered.slice(startIdx, startIdx + PAGE_SIZE);
 
-  const hasFilters = query.trim() !== '' || region !== 'All' || state !== 'All' || district !== 'All';
+  const hasFilters =
+    query.trim() !== '' ||
+    region !== 'All' ||
+    state !== 'All' ||
+    district !== 'All' ||
+    fameFilter !== 'all' ||
+    pincodeFilter.trim() !== '' ||
+    classTrack !== 'all';
 
   const handleRegionChange = (next: string) => {
     setRegion(next);
@@ -71,6 +164,9 @@ export function DirectoryExplorer({ totalCount, regionSummaries }: DirectoryExpl
     setRegion('All');
     setState('All');
     setDistrict('All');
+    setFameFilter('all');
+    setPincodeFilter('');
+    setClassTrack('all');
     setPage(1);
   };
 
@@ -242,6 +338,64 @@ export function DirectoryExplorer({ totalCount, regionSummaries }: DirectoryExpl
           ) : null}
         </div>
 
+        {/* Famous For / PIN / Class Track / Nearby Bar */}
+        <div className="flex flex-wrap items-center gap-2 border-t pt-3" style={{ borderColor: 'var(--border-subtle)' }}>
+          <input
+            type="text"
+            inputMode="numeric"
+            maxLength={6}
+            className="control-input"
+            style={{ width: 140 }}
+            value={pincodeFilter}
+            onChange={(e) => { setPincodeFilter(e.target.value.replace(/\D/g, '')); setPage(1); }}
+            placeholder={isHi ? 'पिन कोड' : 'PIN code'}
+            aria-label={isHi ? 'पिन कोड फ़िल्टर' : 'Filter by PIN code'}
+          />
+          <select
+            className="control-select"
+            style={{ width: 150 }}
+            value={classTrack}
+            onChange={(e) => { setClassTrack(e.target.value as 'all' | '6-12'); setPage(1); }}
+            aria-label={isHi ? 'कक्षा ट्रैक' : 'Class track'}
+          >
+            <option value="all">{isHi ? 'सभी कक्षाएँ' : 'All Classes'}</option>
+            <option value="6-12">{isHi ? 'कक्षा 6–12' : 'Classes 6–12'}</option>
+          </select>
+          <button type="button" onClick={handleNearby} className="btn btn-ghost btn-sm">
+            <Navigation size={13} />
+            {isHi ? 'नज़दीकी JNV' : 'Nearby JNV'}
+          </button>
+          <span className="badge badge-neutral">
+            <Bookmark size={11} /> {savedSlugs.length} {isHi ? 'सेव' : 'Saved'}
+          </span>
+        </div>
+
+        <div className="flex flex-wrap gap-1.5">
+          <button
+            type="button"
+            onClick={() => { setFameFilter('all'); setPage(1); }}
+            className={`btn btn-sm ${fameFilter === 'all' ? 'btn-primary' : 'btn-ghost'}`}
+          >
+            {isHi ? 'सभी विशेषताएँ' : 'All Highlights'}
+          </button>
+          {(Object.entries(FAME_CATEGORY_META) as [FameCategory, { labelEn: string; labelHi: string }][]).map(
+            ([key, meta]) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => { setFameFilter(key); setPage(1); }}
+                className={`btn btn-sm ${fameFilter === key ? 'btn-amber' : 'btn-ghost'}`}
+              >
+                {isHi ? meta.labelHi : meta.labelEn}
+              </button>
+            )
+          )}
+        </div>
+
+        {geoStatus ? (
+          <p className="text-xs" style={{ color: 'var(--cyan-text)' }}>{geoStatus}</p>
+        ) : null}
+
         <div
           style={{
             display: 'flex',
@@ -277,19 +431,32 @@ export function DirectoryExplorer({ totalCount, regionSummaries }: DirectoryExpl
       {/* Cards Grid (max 24 per page) */}
       <div className="schools-grid">
         {pageItems.length ? (
-          pageItems.map((s) => (
+          pageItems.map((s) => {
+            const geo = geoBySlug.get(s.slug);
+            const isSaved = savedSlugs.includes(s.slug);
+            return (
             <Link
               key={s.slug}
               href={`/directory/${s.slug}`}
               className="school-card glass glass-interactive"
-              style={{ minHeight: 158, justifyContent: 'space-between' }}
+              style={{ minHeight: 178, justifyContent: 'space-between' }}
             >
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
                   <span className="badge badge-new">{s.region} RO</span>
-                  <span className={`badge ${s.status === 'active' ? 'badge-verified' : 'badge-amber'}`}>
-                    {s.status === 'active' ? (isHi ? 'सक्रिय' : 'Active') : isHi ? 'प्रस्तावित' : 'Pending'}
-                  </span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <span className={`badge ${geo?.sourceType === 'official-verified' ? 'badge-verified' : 'badge-amber'}`}>
+                      {geo ? (isHi ? FAME_CATEGORY_META[geo.fameCategory].labelHi : FAME_CATEGORY_META[geo.fameCategory].labelEn) : s.status}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={(e) => toggleSaveSchool(s.slug, e)}
+                      aria-label={isHi ? 'स्कूल सेव करें' : 'Save school'}
+                      style={{ color: isSaved ? 'var(--cyan-text)' : 'var(--text-subtle)' }}
+                    >
+                      <Bookmark size={14} fill={isSaved ? 'currentColor' : 'none'} />
+                    </button>
+                  </div>
                 </div>
                 <h2 className="school-name" style={{ lineHeight: 1.3 }}>
                   {isHi ? s.nameHi : s.nameEn}
@@ -300,6 +467,11 @@ export function DirectoryExplorer({ totalCount, regionSummaries }: DirectoryExpl
                     {s.district}, {s.state}
                   </span>
                 </p>
+                {geo ? (
+                  <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', lineHeight: 1.4 }}>
+                    {isHi ? geo.famousForHi : geo.famousForEn}
+                  </p>
+                ) : null}
               </div>
               <div
                 style={{
@@ -329,7 +501,8 @@ export function DirectoryExplorer({ totalCount, regionSummaries }: DirectoryExpl
                 )}
               </div>
             </Link>
-          ))
+            );
+          })
         ) : (
           <div className="empty-state">
             <p style={{ marginBottom: 12 }}>

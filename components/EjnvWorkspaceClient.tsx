@@ -20,6 +20,8 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '../app/components/LanguageProvider';
 import { NvsRegionsStrip } from './NvsRegionsStrip';
+import { getJnvGeoBySlug } from '../data/jnv-geo-directory';
+import { POST_JNV_CAREER_GOALS } from '../data/jnv-careers-scope';
 import { ExamSeasonBanner } from './ExamSeasonBanner';
 import { EjnvErrorBoundary } from './EjnvErrorBoundary';
 import { QaDigestCard } from './QaDigestCard';
@@ -110,10 +112,21 @@ export function EjnvWorkspaceClient() {
       const sp = new URLSearchParams(window.location.search);
       const prefill = sp.get('q');
       const topic = sp.get('topic');
+      const schoolSlug = sp.get('school');
       if (prefill && prefill.trim()) {
         setInput(prefill.trim().slice(0, 300));
+      } else if (schoolSlug) {
+        const g = getJnvGeoBySlug(schoolSlug);
+        if (g) {
+          setInput(`Tell me about ${g.nameEn} (${g.region} RO, ${g.districtEn}, ${g.stateEn}). ${g.famousForEn}`.slice(0, 300));
+        }
       } else if (topic === 'dakshana-ncst') {
         setInput('Compare Dakshana NCST vs JDST eligibility and selection rules');
+      } else if (topic && topic.startsWith('career-')) {
+        const goal = POST_JNV_CAREER_GOALS.find((x) => `career-${x.slug}` === topic);
+        if (goal) {
+          setInput(`Guide me on the post-JNV pathway for ${goal.domainEn}: ${goal.titleEn} (exams: ${goal.exams.join(', ')})`.slice(0, 300));
+        }
       }
     } catch {
       // ignore

@@ -11,6 +11,7 @@ import {
   ExternalLink,
   MapPin,
   MessageSquarePlus,
+  Printer,
   Share2,
   Sparkles
 } from 'lucide-react';
@@ -18,6 +19,7 @@ import { useLanguage } from '../app/components/LanguageProvider';
 import type { JnvDirectoryEntry } from '../lib/jnvDirectory';
 import type { SubmissionDoc } from '../lib/firestore';
 import { getNvsRegionMeta } from '../data/nvs-regions';
+import { FAME_CATEGORY_META, getJnvGeoBySlug } from '../data/jnv-geo-directory';
 
 interface SchoolProfileViewProps {
   school: JnvDirectoryEntry;
@@ -33,6 +35,7 @@ export function SchoolProfileView({
   tips
 }: SchoolProfileViewProps) {
   const { lang } = useLanguage();
+  const geo = getJnvGeoBySlug(school.slug);
   const isHi = lang === 'hi';
   const [copied, setCopied] = useState(false);
 
@@ -172,6 +175,14 @@ export function SchoolProfileView({
             {copied ? <Check size={14} /> : <Copy size={14} />}
             {copied ? (isHi ? 'लिंक कॉपी हुआ' : 'Link Copied') : isHi ? 'लिंक कॉपी करें' : 'Copy Link'}
           </button>
+          <Link href={`/e-jnv?school=${encodeURIComponent(school.slug)}`} className="btn btn-amber btn-sm no-print">
+            <Sparkles size={14} />
+            {isHi ? 'नवो से पूछें' : 'Ask Navo'}
+          </Link>
+          <button type="button" onClick={() => window.print()} className="btn btn-ghost btn-sm no-print">
+            <Printer size={14} />
+            {isHi ? 'प्रिंट' : 'Print'}
+          </button>
         </div>
 
         <p style={{ fontSize: '0.78rem', color: 'var(--text-subtle)', marginTop: 4 }}>
@@ -180,6 +191,52 @@ export function SchoolProfileView({
             : 'Data transparency: Addresses, phone numbers, or coordinates not listed in public NVS sources are omitted rather than estimated. Always verify final admission details at navodaya.gov.in.'}
         </p>
       </article>
+
+      {/* Why It's Known / Famous For & Geo Verification */}
+      {geo ? (
+        <section className="panel-card glass">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="panel-title">
+                {isHi ? 'प्रसिद्ध क्यों है (Highlights & Geography)' : "Why It's Known & Geographical Summary"}
+              </h2>
+              <p className="panel-desc">
+                {isHi ? geo.famousForHi : geo.famousForEn}
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              <span className="badge badge-new">
+                {isHi ? FAME_CATEGORY_META[geo.fameCategory].labelHi : FAME_CATEGORY_META[geo.fameCategory].labelEn}
+              </span>
+              <span className={`badge ${geo.sourceType === 'official-verified' ? 'badge-verified' : 'badge-amber'}`}>
+                {geo.sourceType === 'official-verified'
+                  ? isHi ? 'आधिकारिक सत्यापित' : 'Official Verified'
+                  : geo.sourceType === 'alumni-reported'
+                    ? isHi ? 'पूर्व छात्र रिपोर्टेड' : 'Alumni Reported'
+                    : isHi ? 'सत्यापन लंबित' : 'Pending Verification'}
+              </span>
+            </div>
+          </div>
+
+          <div className="grid gap-2.5 text-xs sm:grid-cols-2 lg:grid-cols-4">
+            <div className="modal-info-box"><span>{isHi ? 'प्रकार' : 'Hostel Type'}</span><strong>{geo.parentOrHostelType}</strong></div>
+            <div className="modal-info-box"><span>{isHi ? 'कक्षाएँ' : 'Classes Offered'}</span><strong>{geo.classesOffered}</strong></div>
+            <div className="modal-info-box"><span>{isHi ? 'पिन कोड' : 'PIN Code'}</span><strong>{geo.pincode ?? (isHi ? 'सार्वजनिक सूची में नहीं' : 'Not listed')}</strong></div>
+            <div className="modal-info-box"><span>{isHi ? 'निर्देशांक' : 'Coordinates'}</span><strong>{geo.coordinates ? `${geo.coordinates.lat}, ${geo.coordinates.lng}` : (isHi ? 'सत्यापन लंबित' : 'Pending verification')}</strong></div>
+          </div>
+
+          <div className="no-print flex flex-wrap gap-2">
+            <Link href="/careers#contribute" className="btn btn-ghost btn-sm">
+              <MessageSquarePlus size={14} />
+              {isHi ? 'विशेषता / पूर्व छात्र नोट भेजें' : 'Submit Fame / Alumni Note'}
+            </Link>
+            <Link href={`/e-jnv?school=${encodeURIComponent(school.slug)}`} className="btn btn-primary btn-sm">
+              <Sparkles size={14} />
+              {isHi ? 'इस JNV के बारे में नवो से पूछें' : 'Ask Navo About This JNV'}
+            </Link>
+          </div>
+        </section>
+      ) : null}
 
       {/* Admission / JNVST Quick Links */}
       <section className="panel-card glass">

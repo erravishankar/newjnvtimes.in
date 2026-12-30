@@ -1,18 +1,57 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Briefcase, HeartHandshake, Printer, Search, Sparkles } from 'lucide-react';
+import { ArrowRight, Bookmark, Briefcase, Compass, ExternalLink, HeartHandshake, Printer, Search, Sparkles } from 'lucide-react';
 import { useLanguage } from '../app/components/LanguageProvider';
 import { CAREERS_ROLES } from '../data/footer-modules';
+import { POST_JNV_CAREER_GOALS, type CareerStage } from '../data/jnv-careers-scope';
 
 const DEPTS = ['All', 'Editorial', 'Content', 'Moderation', 'Mentorship', 'Engineering'] as const;
+const STAGES: ('All' | CareerStage)[] = ['All', 'After Class 10', 'After Class 12', 'After UG/PG'];
+const SAVED_GOALS_KEY = 'jnvtimes-saved-careers-v1';
+const MAX_SAVED_GOALS = 20;
 
 export function CareersClient() {
   const { lang } = useLanguage();
   const isHi = lang === 'hi';
   const [query, setQuery] = useState('');
   const [dept, setDept] = useState<(typeof DEPTS)[number]>('All');
+  const [stage, setStage] = useState<'All' | CareerStage>('All');
+  const [goalQuery, setGoalQuery] = useState('');
+  const [savedGoals, setSavedGoals] = useState<string[]>([]);
+
+  useEffect(() => {
+    try {
+      const s = JSON.parse(localStorage.getItem(SAVED_GOALS_KEY) || '[]');
+      if (Array.isArray(s)) setSavedGoals(s.slice(0, MAX_SAVED_GOALS));
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const toggleGoal = (slug: string) => {
+    setSavedGoals((prev) => {
+      const next = prev.includes(slug)
+        ? prev.filter((x) => x !== slug)
+        : [slug, ...prev].slice(0, MAX_SAVED_GOALS);
+      try {
+        localStorage.setItem(SAVED_GOALS_KEY, JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
+
+  const filteredGoals = useMemo(() => {
+    const q = goalQuery.trim().toLowerCase();
+    return POST_JNV_CAREER_GOALS.filter((g) => {
+      if (stage !== 'All' && g.stage !== stage) return false;
+      if (!q) return true;
+      return `${g.domainEn} ${g.domainHi} ${g.titleEn} ${g.titleHi} ${g.exams.join(' ')}`.toLowerCase().includes(q);
+    });
+  }, [stage, goalQuery]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -141,6 +180,100 @@ export function CareersClient() {
           ))
         )}
       </div>
+
+      {/* Anchor target: /careers#tracks — Post-JNV Scope Hub */}
+      <section id="tracks" className="panel-card glass">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="panel-title">
+              <Compass size={18} style={{ display: 'inline', marginRight: 6, color: 'var(--cyan-text)' }} />
+              {isHi ? 'JNV के बाद करियर व लक्ष्य मार्ग (9 प्रमुख क्षेत्र)' : 'Post-JNV Career & Scope Hub (9 Domains)'}
+            </h2>
+            <p className="panel-desc">
+              {isHi
+                ? 'कक्षा 10, कक्षा 12 या स्नातक के बाद इंजीनियरिंग, मेडिकल, UPSC, रक्षा, बैंकिंग, शिक्षण, डिज़ाइन, स्टार्टअप व छात्रवृत्ति सेतु।'
+                : 'Realistic pathways after JNV spanning Tech, Medical, UPSC/Defence, Govt/PSU, MBA/Law, Teaching, Design, Startups & Scholarships.'}
+            </p>
+          </div>
+          <span className="badge badge-neutral">
+            <Bookmark size={11} /> {savedGoals.length} {isHi ? 'सेव किए गए' : 'Saved'}
+          </span>
+        </div>
+
+        <div className="no-print flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap gap-1.5">
+            {STAGES.map((st) => (
+              <button
+                key={st}
+                type="button"
+                onClick={() => setStage(st)}
+                className={`btn btn-sm ${stage === st ? 'btn-primary' : 'btn-ghost'}`}
+              >
+                {st}
+              </button>
+            ))}
+          </div>
+          <input
+            type="search"
+            className="control-input"
+            style={{ minWidth: 210 }}
+            value={goalQuery}
+            onChange={(e) => setGoalQuery(e.target.value)}
+            placeholder={isHi ? 'करियर या परीक्षा खोजें…' : 'Search career or exam…'}
+          />
+        </div>
+
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {filteredGoals.map((g) => {
+            const bookmarked = savedGoals.includes(g.slug);
+            return (
+              <article key={g.slug} className="modal-info-box flex flex-col justify-between gap-2.5">
+                <div className="flex flex-col gap-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="badge badge-new">{g.stage}</span>
+                    <button
+                      type="button"
+                      onClick={() => toggleGoal(g.slug)}
+                      aria-label={isHi ? 'लक्ष्य सेव करें' : 'Bookmark goal'}
+                      style={{ color: bookmarked ? 'var(--cyan-text)' : 'var(--text-subtle)' }}
+                    >
+                      <Bookmark size={14} fill={bookmarked ? 'currentColor' : 'none'} />
+                    </button>
+                  </div>
+                  <span className="text-[11px] font-bold" style={{ color: 'var(--amber-text)' }}>
+                    {isHi ? g.domainHi : g.domainEn}
+                  </span>
+                  <h3 className="text-sm font-bold leading-snug">{isHi ? g.titleHi : g.titleEn}</h3>
+                  <p className="text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                    {isHi ? g.summaryHi : g.summaryEn}
+                  </p>
+                  <div className="flex flex-wrap gap-1">
+                    {g.exams.map((ex) => (
+                      <span key={ex} className="badge badge-neutral" style={{ textTransform: 'none' }}>
+                        {ex}
+                      </span>
+                    ))}
+                  </div>
+                  <p className="text-[10px]" style={{ color: 'var(--text-subtle)' }}>
+                    {isHi ? g.caveatHi : g.caveatEn}
+                  </p>
+                </div>
+
+                <div className="no-print flex flex-wrap gap-2 pt-1">
+                  <Link href={`/e-jnv?topic=${encodeURIComponent(`career-${g.slug}`)}`} className="btn btn-primary btn-sm">
+                    <Sparkles size={12} /> {isHi ? 'नवो से पूछें' : 'Ask Navo'}
+                  </Link>
+                  {g.externalUrl ? (
+                    <a href={g.externalUrl} target="_blank" rel="noopener noreferrer" className="btn btn-ghost btn-sm">
+                      dakshana.org <ExternalLink size={11} />
+                    </a>
+                  ) : null}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </section>
 
       {/* Anchor target: /careers#contribute */}
       <section

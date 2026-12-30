@@ -82,6 +82,7 @@ export function Footer() {
       ariaHi: 'JNV Times करियर व योगदान नेविगेशन',
       links: [
         { href: '/careers', labelEn: 'Open Volunteer Roles', labelHi: 'स्वैच्छिक भूमिकाएँ' },
+        { href: '/careers#tracks', labelEn: 'Post-JNV Career Tracks', labelHi: 'JNV के बाद करियर मार्ग' },
         { href: '/careers#contribute', labelEn: 'Submit Alumni / PYQ Note', labelHi: 'पूर्व छात्र / PYQ योगदान' },
         { href: '/alumni', labelEn: 'Alumni Spotlight', labelHi: 'पूर्व छात्र स्पॉटलाइट' },
         { href: '/contribute', labelEn: 'Campus News Form', labelHi: 'कैंपस समाचार फ़ॉर्म' }

@@ -9,7 +9,8 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
-    "verify:ejnv": "node scripts/verify-ejnv.mjs"
+    "verify:ejnv": "node scripts/verify-ejnv.mjs",
+    "validate:geo": "node scripts/validate-jnv-geo.mjs"
   },
   "dependencies": {
     "firebase": "^11.0.0",
