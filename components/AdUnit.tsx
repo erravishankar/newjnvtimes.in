@@ -33,7 +33,8 @@ export function AdUnit({
   className = '',
   label = 'Sponsored'
 }: AdUnitProps) {
-  const client = process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID;
+  const rawClient = process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID || '';
+  const client = rawClient.startsWith('ca-pub-') && !rawClient.includes('XXXXXXXX') ? rawClient : '';
   const pushedRef = useRef(false);
 
   useEffect(() => {
