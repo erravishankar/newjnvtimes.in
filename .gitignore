@@ -1,0 +1,23 @@
+# Environment & Secrets (NEVER commit real keys)
+.env
+.env.local
+.env.*.local
+*serviceAccount*.json
+*firebase-adminsdk*.json
+
+# Dependencies & Build Artifacts
+node_modules/
+.next/
+out/
+dist/
+build/
+.vercel/
+.firebase/
+
+# Logs & OS Files
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.DS_Store
+Thumbs.db

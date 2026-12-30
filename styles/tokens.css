@@ -1,0 +1,136 @@
+/* ==========================================================================
+   JNV Times Design Tokens — Neo-EdTech Dark (Default) & Accessible Light
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+
+  /* Core Surfaces */
+  --bg-canvas: #090D16;
+  --bg-canvas-alt: #0C1220;
+  --bg-elevated: rgba(15, 23, 40, 0.72);
+  --bg-elevated-strong: rgba(14, 21, 37, 0.9);
+  --bg-card-hover: rgba(20, 31, 54, 0.84);
+  --bg-input: rgba(11, 17, 30, 0.82);
+  --bg-chip: rgba(255, 255, 255, 0.04);
+  --bg-chip-hover: rgba(0, 240, 255, 0.1);
+  --bg-nav: rgba(9, 13, 22, 0.78);
+  --bg-modal: rgba(11, 17, 31, 0.96);
+  --bg-backdrop: rgba(3, 6, 12, 0.72);
+
+  /* Borders */
+  --border-subtle: rgba(148, 163, 184, 0.14);
+  --border-glass: rgba(0, 240, 255, 0.14);
+  --border-glow: rgba(0, 240, 255, 0.42);
+  --border-amber: rgba(255, 176, 32, 0.36);
+
+  /* Typography Colors */
+  --text-primary: #F1F5F9;
+  --text-secondary: #CBD5E1;
+  --text-muted: #94A3B8;
+  --text-subtle: #8294AC;
+  --text-inverse: #061018;
+
+  /* Brand Accents */
+  --cyan: #00F0FF;
+  --cyan-soft: rgba(0, 240, 255, 0.12);
+  --cyan-text: #00F0FF;
+  --amber: #FFB020;
+  --amber-soft: rgba(255, 176, 32, 0.13);
+  --amber-text: #FFC24D;
+
+  /* Semantic Status Colors */
+  --urgent: #FF4D6D;
+  --urgent-soft: rgba(255, 77, 109, 0.14);
+  --urgent-border: rgba(255, 77, 109, 0.38);
+  --verified: #22C55E;
+  --verified-soft: rgba(34, 197, 94, 0.14);
+  --verified-border: rgba(34, 197, 94, 0.36);
+  --new-badge: #00F0FF;
+  --new-soft: rgba(0, 240, 255, 0.12);
+  --new-border: rgba(0, 240, 255, 0.35);
+
+  /* Effects */
+  --shadow-card: 0 12px 36px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --shadow-hover: 0 18px 48px rgba(0, 0, 0, 0.48), 0 0 28px rgba(0, 240, 255, 0.12);
+  --shadow-btn: 0 0 22px rgba(0, 240, 255, 0.25);
+  --blur-glass: blur(18px);
+  --grid-line: rgba(0, 240, 255, 0.045);
+  --aura-cyan: rgba(0, 240, 255, 0.14);
+  --aura-amber: rgba(255, 176, 32, 0.12);
+  --skeleton-base: rgba(148, 163, 184, 0.09);
+  --skeleton-shine: rgba(0, 240, 255, 0.1);
+
+  /* Font Families */
+  --font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Radii & Spacing */
+  --radius-xs: 8px;
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-xl: 28px;
+  --radius-pill: 999px;
+
+  --container-max: 1240px;
+  --nav-height: 70px;
+  --transition-fast: 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-base: 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-theme: 320ms ease;
+}
+
+/* Accessible Light Mode Override */
+[data-theme="light"] {
+  color-scheme: light;
+
+  --bg-canvas: #F3F6FB;
+  --bg-canvas-alt: #EAF0F8;
+  --bg-elevated: rgba(255, 255, 255, 0.84);
+  --bg-elevated-strong: rgba(255, 255, 255, 0.96);
+  --bg-card-hover: rgba(255, 255, 255, 0.98);
+  --bg-input: rgba(255, 255, 255, 0.95);
+  --bg-chip: rgba(15, 23, 42, 0.045);
+  --bg-chip-hover: rgba(0, 124, 140, 0.1);
+  --bg-nav: rgba(243, 246, 251, 0.84);
+  --bg-modal: rgba(255, 255, 255, 0.98);
+  --bg-backdrop: rgba(15, 23, 42, 0.42);
+
+  --border-subtle: rgba(15, 23, 42, 0.1);
+  --border-glass: rgba(0, 124, 140, 0.2);
+  --border-glow: rgba(0, 124, 140, 0.45);
+  --border-amber: rgba(180, 83, 9, 0.34);
+
+  --text-primary: #0B1220;
+  --text-secondary: #1E293B;
+  --text-muted: #475569;
+  --text-subtle: #4D5C70;
+  --text-inverse: #FFFFFF;
+
+  --cyan: #008294;
+  --cyan-soft: rgba(0, 130, 148, 0.1);
+  --cyan-text: #006E7D;
+  --amber: #C26A00;
+  --amber-soft: rgba(194, 106, 0, 0.1);
+  --amber-text: #9A5200;
+
+  --urgent: #BE123C;
+  --urgent-soft: rgba(190, 18, 60, 0.09);
+  --urgent-border: rgba(190, 18, 60, 0.28);
+  --verified: #15803D;
+  --verified-soft: rgba(21, 128, 61, 0.1);
+  --verified-border: rgba(21, 128, 61, 0.28);
+  --new-badge: #006E7D;
+  --new-soft: rgba(0, 110, 125, 0.09);
+  --new-border: rgba(0, 110, 125, 0.28);
+
+  --shadow-card: 0 8px 26px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  --shadow-hover: 0 16px 36px rgba(15, 23, 42, 0.1), 0 0 0 1px rgba(0, 130, 148, 0.2);
+  --shadow-btn: 0 8px 20px rgba(0, 130, 148, 0.22);
+  --grid-line: rgba(0, 110, 125, 0.055);
+  --aura-cyan: rgba(0, 180, 200, 0.13);
+  --aura-amber: rgba(245, 158, 11, 0.11);
+  --skeleton-base: rgba(15, 23, 42, 0.065);
+  --skeleton-shine: rgba(0, 130, 148, 0.085);
+}

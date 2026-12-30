@@ -1,0 +1,41 @@
+// ==========================================================================
+// OPTIONAL — NOT REQUIRED ON THE FREE FIREBASE SPARK PLAN
+// jnvtimes.in uses direct HTTPS URLs (Google Drive, Cloudinary, GitHub)
+// so you do NOT need Firebase Storage or a Blaze billing account.
+// Deploy this file only if you later upgrade to Blaze and enable Storage.
+// ==========================================================================
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isAdmin() {
+      return request.auth != null;
+    }
+
+    // Public read for PDFs & images under /resources/ and /notices/
+    // Write/upload/delete strictly limited to authenticated admin users
+    match /resources/{allPaths=**} {
+      allow read: if true;
+      allow write, delete: if isAdmin()
+        && (request.resource == null || request.resource.size < 20 * 1024 * 1024);
+    }
+
+    match /notices/{allPaths=**} {
+      allow read: if true;
+      allow write, delete: if isAdmin()
+        && (request.resource == null || request.resource.size < 20 * 1024 * 1024);
+    }
+
+    match /schools/{allPaths=**} {
+      allow read: if true;
+      allow write, delete: if isAdmin()
+        && (request.resource == null || request.resource.size < 10 * 1024 * 1024);
+    }
+
+    // Default deny
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

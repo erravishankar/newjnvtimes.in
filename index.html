@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JNV Times (jnvtimes.in) — The Pulse of Every Navodayan | JNVST Updates &amp; Info</title>
+  <meta name="description" content="JNV Times is an independent digital hub for Jawahar Navodaya Vidyalaya students, alumni, teachers, and aspirants. Get JNVST updates, Class 6/9/11 lateral entry guides, CBSE board results, 650+ JNVs directory, PYQs, and exam countdowns." />
+  <meta name="keywords" content="JNV Times, jnvtimes.in, JNVST updates, Navodaya Vidyalaya info, JNV Class 6 admit card, JNV Class 9 11 lateral entry, CBSE board results JNV, NVS regions, Jawahar Navodaya Vidyalaya directory, JNVST PYQ papers" />
+  <meta name="author" content="JNV Times" />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#090D16" id="meta-theme-color" />
+  <link rel="canonical" href="https://jnvtimes.in/" />
+
+  <!-- Open Graph / Social SEO -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="JNV Times" />
+  <meta property="og:title" content="JNV Times — The Pulse of Every Navodayan" />
+  <meta property="og:description" content="Independent digital hub for JNVST updates, lateral entry guides, CBSE board trackers, 650+ Navodaya Vidyalayas explorer, alumni spotlights, and PYQ study kits." />
+  <meta property="og:url" content="https://jnvtimes.in/" />
+  <meta property="og:image" content="https://jnvtimes.in/assets/og-image.svg" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="JNV Times — The Pulse of Every Navodayan" />
+  <meta name="twitter:description" content="Live JNVST updates, 650+ JNV explorer, CBSE result trackers, PYQs, and Navodayan campus stories." />
+  <meta name="twitter:image" content="https://jnvtimes.in/assets/og-image.svg" />
+
+  <!-- Icons, RSS & PWA Manifest -->
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="alternate" type="application/rss+xml" title="JNV Times RSS Feed" href="/feed.xml" />
+
+  <!-- Typography: Plus Jakarta Sans & Inter with fast swap & system fallbacks -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+
+  <!-- Design System & Stylesheets -->
+  <link rel="stylesheet" href="/styles/tokens.css" />
+  <link rel="stylesheet" href="/styles/base.css" />
+  <link rel="stylesheet" href="/styles/components.css" />
+  <link rel="stylesheet" href="/styles/pages.css" />
+
+  <!-- Pre-paint theme & language init to eliminate flash -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('jnvtimes-theme');
+        if (saved === 'light' || saved === 'dark') {
+          document.documentElement.setAttribute('data-theme', saved);
+          var meta = document.getElementById('meta-theme-color');
+          if (meta) meta.setAttribute('content', saved === 'light' ? '#F3F6FB' : '#090D16');
+        }
+        var lang = localStorage.getItem('jnvtimes-lang');
+        if (lang === 'hi' || lang === 'en') {
+          document.documentElement.setAttribute('lang', lang);
+          document.documentElement.setAttribute('data-lang', lang);
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Structured Data (JSON-LD) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "name": "JNV Times",
+        "alternateName": "jnvtimes.in",
+        "url": "https://jnvtimes.in/",
+        "description": "Independent digital hub for Jawahar Navodaya Vidyalaya students, alumni, teachers, and aspirants across India.",
+        "potentialAction": {
+          "@type": "SearchAction",
+          "target": "https://jnvtimes.in/?q={search_term_string}",
+          "query-input": "required name=search_term_string"
+        }
+      },
+      {
+        "@type": "NewsMediaOrganization",
+        "name": "JNV Times",
+        "url": "https://jnvtimes.in/",
+        "logo": "https://jnvtimes.in/assets/favicon.svg",
+        "description": "Independent student, alumni, and aspirant news and resource hub for Jawahar Navodaya Vidyalaya info and JNVST updates."
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <div id="offline-banner" class="offline-banner" role="status" aria-live="polite" hidden data-i18n="offline.banner">
+    You are currently offline — showing cached content &amp; saved checklists.
+  </div>
+
+  <!-- Ambient Futuristic Background -->
+  <div class="bg-scene" aria-hidden="true">
+    <div class="bg-orb bg-orb--cyan"></div>
+    <div class="bg-orb bg-orb--amber"></div>
+    <div class="bg-orb bg-orb--bottom"></div>
+  </div>
+
+  <!-- Sticky Glass Header -->
+  <header class="site-header" role="banner">
+    <div class="container nav-inner">
+      <a href="/" data-link class="brand" aria-label="JNV Times Home">
+        <img src="/assets/favicon.svg" alt="" width="36" height="36" class="brand-mark" />
+        <span class="brand-text">
+          <span class="brand-name">JNV Times</span>
+          <span class="brand-domain">jnvtimes.in</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="/" data-link class="nav-link" data-nav="home" data-i18n="nav.home">Home</a>
+        <a href="/tracker" data-link class="nav-link" data-nav="tracker" data-i18n="nav.tracker">Tracker</a>
+        <a href="/resources" data-link class="nav-link" data-nav="resources" data-i18n="nav.resources">Resources</a>
+        <a href="/directory" data-link class="nav-link" data-nav="directory" data-i18n="nav.directory">Directory</a>
+        <a href="/updates" data-link class="nav-link" data-nav="updates" data-i18n="nav.updates">Updates</a>
+        <a href="/contribute" data-link class="nav-link" data-nav="contribute" data-i18n="nav.contribute">Contribute</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="lang-toggle" id="lang-toggle" aria-label="Switch language to Hindi">
+          <span class="lang-opt active" data-lang-opt="en">EN</span>
+          <span class="lang-sep" aria-hidden="true">|</span>
+          <span class="lang-opt" data-lang-opt="hi">हिं</span>
+        </button>
+
+        <button type="button" class="db-pill" id="open-db-modal-btn" aria-label="Database status and Firestore seed options">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span id="db-pill-label">Mock DB</span>
+        </button>
+
+        <button type="button" class="nav-search-pill" id="nav-search-trigger" aria-label="Focus quick search (Shortcut Command or Control K)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span>Search…</span>
+          <kbd>⌘K</kbd>
+        </button>
+
+        <button type="button" class="icon-btn bookmark-btn" id="open-bookmarks-btn" aria-label="View saved bookmarks">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+          <span class="bookmark-count" id="bookmark-count" hidden>0</span>
+        </button>
+
+        <button type="button" class="icon-btn theme-toggle" id="theme-toggle" aria-label="Toggle light and dark theme" title="Toggle theme">
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+
+        <button type="button" class="icon-btn mobile-menu-btn" id="mobile-menu-btn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-drawer">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Navigation Drawer -->
+  <nav id="mobile-drawer" class="mobile-drawer" aria-label="Mobile navigation">
+    <a href="/" data-link class="nav-link" data-nav="home">Home</a>
+    <a href="/tracker" data-link class="nav-link" data-nav="tracker">JNVST Exam Tracker</a>
+    <a href="/resources" data-link class="nav-link" data-nav="resources">Smart PYQ &amp; Study Vault</a>
+    <a href="/directory" data-link class="nav-link" data-nav="directory">Navodaya Explorer (648+)</a>
+    <a href="/updates" data-link class="nav-link" data-nav="updates">Notice Alert Hub</a>
+    <a href="/contribute" data-link class="nav-link" data-nav="contribute">Submit Campus News</a>
+  </nav>
+
+  <!-- Main Content -->
+  <main id="main-content">
+    <div id="route-view" hidden></div>
+    <div id="home-view">
+    <!-- 1. HERO SECTION -->
+    <section id="top" class="hero" aria-labelledby="hero-heading">
+      <div class="container hero-inner">
+        <div class="hero-pill">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span data-i18n="hero.pill">Independent Navodaya Hub · 8 NVS Regions · 648+ JNVs</span>
+        </div>
+
+        <h1 id="hero-heading" class="hero-title">
+          <span data-i18n="hero.title.prefix">The Pulse of Every</span> <span class="text-gradient" data-i18n="hero.title.highlight">Navodayan</span>
+        </h1>
+
+        <p class="hero-subtitle" data-i18n="hero.subtitle">
+          Built for Jawahar Navodaya Vidyalaya students, alumni, teachers, and aspirants across India.
+          Fast JNVST updates, Class 6/9/11 lateral entry briefs, CBSE result trackers, interactive school directory, and mobile-light PYQ study kits.
+        </p>
+
+        <!-- Live Status Ticker -->
+        <div class="ticker-shell" role="region" aria-label="Live JNVST and CBSE status ticker">
+          <span class="ticker-label">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span data-i18n="hero.live">Live</span>
+          </span>
+          <div class="ticker-viewport">
+            <div class="ticker-track" id="ticker-track"></div>
+          </div>
+        </div>
+
+        <!-- Quick-Action Search Bar -->
+        <div class="hero-search-wrap" role="search" aria-label="Search JNV schools, states, districts, notices, or PYQs">
+          <div class="search-box">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <label for="global-search" class="sr-only">Search by JNV school name, state, district, or exam notice</label>
+            <input
+              id="global-search"
+              type="search"
+              class="search-input"
+              placeholder="Search JNV school, state, district, or exam notice (e.g. Jaipur, LEST, Admit Card)…"
+              data-i18n-placeholder="hero.searchPlaceholder"
+              autocomplete="off"
+              aria-controls="search-dropdown"
+              aria-expanded="false"
+            />
+            <button type="button" class="search-clear" id="search-clear" aria-label="Clear search" hidden>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+            <button type="button" class="btn btn-primary btn-sm search-submit" id="search-submit" data-i18n="hero.explore">Explore</button>
+          </div>
+
+          <div class="search-dropdown" id="search-dropdown" role="listbox" aria-label="Instant search results" hidden></div>
+
+          <div class="quick-chips" aria-label="Trending searches">
+            <span class="quick-chips-label" data-i18n="hero.quickJump">Quick jump:</span>
+            <button type="button" class="chip" data-quick-query="Admit Card">Admit Card</button>
+            <button type="button" class="chip" data-quick-query="Lateral Entry">Class 9/11 LEST</button>
+            <button type="button" class="chip" data-quick-query="CBSE">CBSE Boards</button>
+            <button type="button" class="chip" data-quick-query="Jaipur">JNV Jaipur</button>
+            <button type="button" class="chip" data-quick-query="Ernakulam">JNV Ernakulam</button>
+          </div>
+        </div>
+
+        <!-- Quick KPI Row -->
+        <div class="hero-stats" aria-label="Platform and network highlights">
+          <div class="stat-tile glass">
+            <span class="stat-value stat-value--cyan tabular" id="kpi-total-jnvs">648</span>
+            <span class="stat-label">Operational JNVs Indexed</span>
+          </div>
+          <div class="stat-tile glass">
+            <span class="stat-value tabular">8</span>
+            <span class="stat-label">NVS Regional Offices</span>
+          </div>
+          <div class="stat-tile glass">
+            <span class="stat-value stat-value--amber tabular">35</span>
+            <span class="stat-label">States &amp; UTs Covered</span>
+          </div>
+          <div class="stat-tile glass">
+            <span class="stat-value tabular">&lt;85 KB</span>
+            <span class="stat-label">Mobile-First Asset Weight</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. LIVE UPDATES FEED -->
+    <section id="updates" class="section reveal" aria-labelledby="updates-heading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-eyebrow" data-i18n="updates.eyebrow">Real-Time Bulletin</span>
+            <h2 id="updates-heading" class="section-title" data-i18n="updates.title">Live Updates Feed</h2>
+            <p class="section-subtitle">
+              Structured briefs across JNVST Admissions, Class 6/9/11 Lateral Entry, CBSE Board Results, and Official Circulars with priority verification tags.
+            </p>
+          </div>
+          <div class="section-head-actions">
+            <a href="/updates" data-link class="btn btn-primary btn-sm" data-i18n="updates.openHub">Open Notice Hub →</a>
+            <button type="button" class="btn btn-ghost btn-sm" id="refresh-feed-btn" aria-label="Refresh live updates feed">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+              <span data-i18n="updates.refresh">Refresh Feed</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="controls-row">
+          <div class="tabs-scroll" role="tablist" aria-label="Filter updates by category" id="update-category-tabs"></div>
+          <div class="priority-filters" role="group" aria-label="Filter updates by priority" id="update-priority-chips">
+            <button type="button" class="chip active" data-priority="all">All</button>
+            <button type="button" class="chip" data-priority="urgent">Urgent</button>
+            <button type="button" class="chip" data-priority="new">New</button>
+            <button type="button" class="chip" data-priority="verified">Verified</button>
+          </div>
+        </div>
+
+        <div class="updates-grid" id="updates-grid" aria-live="polite" aria-busy="true"></div>
+
+        <div class="section-more-wrap">
+          <button type="button" class="btn btn-ghost" id="toggle-more-updates" hidden>Show all updates</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. INTERACTIVE INDIA JNV EXPLORER -->
+    <section id="explorer" class="section reveal" aria-labelledby="explorer-heading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-eyebrow" data-i18n="explorer.eyebrow">National Directory</span>
+            <h2 id="explorer-heading" class="section-title" data-i18n="explorer.title">Interactive India JNV Explorer</h2>
+            <p class="section-subtitle">
+              Browse 650+ Jawahar Navodaya Vidyalayas across 8 NVS Regions by State, District, and Region with dynamic regional stats and verified campus snapshots.
+            </p>
+          </div>
+          <a href="/directory" data-link class="btn btn-primary btn-sm" data-i18n="explorer.openDir">Full Directory Pages →</a>
+        </div>
+
+        <!-- Schematic Region Map + Dynamic Stats -->
+        <div class="explorer-top-grid">
+          <div class="region-map-card glass">
+            <div class="region-map-head">
+              <div>
+                <h3 class="region-map-title">NVS 8-Region Cluster Map</h3>
+                <p style="font-size: 0.78rem; color: var(--text-muted);">Tap any regional node to filter the directory</p>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" id="map-all-regions-btn">All Regions</button>
+            </div>
+            <div class="region-map-svg-wrap" id="region-map-wrap" role="group" aria-label="Interactive regional cluster map of India"></div>
+          </div>
+
+          <div class="explorer-stats-panel glass">
+            <div class="mini-stats-grid" aria-live="polite">
+              <div class="mini-stat">
+                <div class="mini-stat-value tabular" id="stat-total-matched">648</div>
+                <div class="mini-stat-label">National Total in Scope</div>
+              </div>
+              <div class="mini-stat">
+                <div class="mini-stat-value mini-stat-value--amber tabular" id="stat-regions-active">8</div>
+                <div class="mini-stat-label">Active NVS Regions</div>
+              </div>
+              <div class="mini-stat">
+                <div class="mini-stat-value tabular" id="stat-states-matched">35</div>
+                <div class="mini-stat-label">Participating States/UTs</div>
+              </div>
+              <div class="mini-stat">
+                <div class="mini-stat-value mini-stat-value--amber tabular" id="stat-featured-count">81</div>
+                <div class="mini-stat-label">Detailed Campuses Shown</div>
+              </div>
+            </div>
+
+            <div>
+              <p style="font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-subtle); margin-bottom: 8px; font-family: var(--font-mono);">
+                Operational JNVs by Regional Office
+              </p>
+              <div class="region-bars" id="region-bars"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="explorer-filters glass" role="region" aria-label="Filter JNV directory">
+          <div class="field">
+            <label for="explorer-search" class="field-label">Search School or District</label>
+            <input type="search" id="explorer-search" class="control-input" placeholder="e.g. Amravati, Leh, Ranchi…" />
+          </div>
+          <div class="field">
+            <label for="explorer-region" class="field-label">NVS Region</label>
+            <select id="explorer-region" class="control-select">
+              <option value="all">All 8 Regions</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="explorer-state" class="field-label">State / UT</label>
+            <select id="explorer-state" class="control-select">
+              <option value="all">All States &amp; UTs</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="explorer-district" class="field-label">District</label>
+            <select id="explorer-district" class="control-select">
+              <option value="all">All Districts</option>
+            </select>
+          </div>
+          <button type="button" class="btn btn-ghost" id="explorer-reset-btn" style="height: 42px;">Reset</button>
+        </div>
+
+        <div class="explorer-toolbar">
+          <span id="explorer-results-label" aria-live="polite">Showing featured verified profiles from our 648-JNV indexed directory.</span>
+          <div class="view-toggle" role="group" aria-label="Directory layout view">
+            <button type="button" class="active" data-view="grid" id="view-grid-btn" aria-pressed="true">Grid</button>
+            <button type="button" data-view="table" id="view-table-btn" aria-pressed="false">Table</button>
+          </div>
+        </div>
+
+        <div id="tn-policy-note" class="policy-note glass" hidden>
+          <strong>Tamil Nadu Context:</strong> Tamil Nadu currently has <strong>0 operational Jawahar Navodaya Vidyalayas</strong> due to long-standing state policy regarding the three-language formula under NVS guidelines. Explore neighboring <strong>Puducherry (4 JNVs)</strong>, <strong>Kerala (14)</strong>, <strong>Karnataka (31)</strong>, or <strong>Andhra Pradesh (15)</strong> via the dropdown above.
+        </div>
+
+        <div id="schools-container" aria-live="polite"></div>
+
+        <div class="section-more-wrap">
+          <button type="button" class="btn btn-ghost" id="toggle-more-schools" hidden>Load more campuses</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. ALUMNI & CAMPUS SPOTLIGHT (BENTO GRID) -->
+    <section id="spotlight" class="section reveal" aria-labelledby="spotlight-heading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-eyebrow" data-i18n="spotlight.eyebrow">Stories &amp; Heritage</span>
+            <h2 id="spotlight-heading" class="section-title" data-i18n="spotlight.title">Alumni &amp; Campus Spotlight</h2>
+            <p class="section-subtitle">
+              From hostel house pride and Class IX migration journeys to ISRO scientists, civil servants, and national sports meets.
+            </p>
+          </div>
+        </div>
+
+        <div class="bento-grid">
+          <!-- Hero 2x2 Story -->
+          <article class="bento-card bento-card--hero glass glass-interactive">
+            <div>
+              <span class="badge badge-new">Alumni Feature</span>
+              <h3 class="bento-title" style="margin-top: 14px;">From Rural Classrooms to ISRO, Civil Services &amp; Deep-Tech Startups</h3>
+              <p class="bento-desc" style="margin-top: 12px;">
+                Across four decades, Jawahar Navodaya Vidyalaya alumni have shaped India’s science labs, district administrations, defence forces, and fast-growing engineering teams. Explore how merit-based residential schooling built quiet national momentum.
+              </p>
+            </div>
+            <div class="bento-meta">
+              <span>6 min read · JNV Times Editorial</span>
+              <button type="button" class="btn btn-primary btn-sm" data-story-id="powerhouse">Read Feature</button>
+            </div>
+          </article>
+
+          <!-- Tall House System Card -->
+          <article class="bento-card bento-card--tall bento-card--amber glass glass-interactive">
+            <div>
+              <span class="badge badge-amber">Campus Life</span>
+              <h3 class="bento-title" style="margin-top: 12px;">The Four Houses Every Navodayan Remembers</h3>
+              <p class="bento-desc" style="margin-top: 8px;">
+                Morning PT, inter-house quizzes, dining-hall cheers, and lifelong hostel brotherhood anchored by four iconic mountain names.
+              </p>
+              <div class="house-pills" aria-label="Four JNV houses">
+                <div class="house-pill house-aravali"><strong>Aravali</strong>Blue House</div>
+                <div class="house-pill house-nilgiri"><strong>Nilgiri</strong>Green House</div>
+                <div class="house-pill house-shivalik"><strong>Shivalik</strong>Red House</div>
+                <div class="house-pill house-udaigiri"><strong>Udaigiri</strong>Yellow House</div>
+              </div>
+            </div>
+            <div class="bento-meta">
+              <span>Hostel Diaries</span>
+              <button type="button" class="update-action" data-story-id="houses">Explore →</button>
+            </div>
+          </article>
+
+          <!-- Voices Carousel Card -->
+          <article class="bento-card bento-card--cyan glass">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+              <span class="badge badge-verified">Voices</span>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="icon-btn" id="voice-prev" aria-label="Previous Navodayan voice" style="width:30px;height:30px;">‹</button>
+                <button type="button" class="icon-btn" id="voice-next" aria-label="Next Navodayan voice" style="width:30px;height:30px;">›</button>
+              </div>
+            </div>
+            <p class="voice-quote" id="voice-quote" aria-live="polite"></p>
+            <div class="voice-controls">
+              <div>
+                <div style="font-weight:700; font-size:0.86rem;" id="voice-name"></div>
+                <div style="font-size:0.74rem; color:var(--text-subtle);" id="voice-role"></div>
+              </div>
+              <div class="voice-dots" id="voice-dots" aria-hidden="true"></div>
+            </div>
+          </article>
+
+          <!-- Wide Migration Card -->
+          <article class="bento-card bento-card--wide glass glass-interactive">
+            <div>
+              <span class="badge badge-verified">National Integration</span>
+              <h3 class="bento-title" style="margin-top: 10px;">One Year, Two Cultures: Class IX Migration Exchange</h3>
+              <p class="bento-desc" style="margin-top: 8px;">
+                Trading snowy Himalayan mornings for Kerala monsoons—or UP towns for coastal Odisha—creates India’s most memorable youth exchange program for ~30% of every Class IX batch.
+              </p>
+            </div>
+            <div class="bento-meta">
+              <span>5 min read · Migration Chronicles</span>
+              <button type="button" class="update-action" data-story-id="migration">Read Story →</button>
+            </div>
+          </article>
+
+          <!-- Compact Sports Card -->
+          <article class="bento-card glass glass-interactive">
+            <div>
+              <span class="badge badge-new">Achievements</span>
+              <h3 class="bento-title" style="margin-top: 10px;">National Sports &amp; 5 PM Ground Spirit</h3>
+              <p class="bento-desc" style="margin-top: 6px;">From Cluster meets to SGFI tracks—kabaddi, volleyball, athletics, and yoga excellence.</p>
+            </div>
+            <div class="bento-meta">
+              <span>Sports Desk</span>
+              <button type="button" class="update-action" data-story-id="sports">Read →</button>
+            </div>
+          </article>
+
+          <!-- Compact Culture Card -->
+          <article class="bento-card bento-card--amber glass glass-interactive">
+            <div>
+              <span class="badge badge-amber">Nostalgia</span>
+              <h3 class="bento-title" style="margin-top: 10px;">Mess Tales, Sunday Specials &amp; Prep Hour</h3>
+              <p class="bento-desc" style="margin-top: 6px;">The unforgettable warmth of dining bells, silent evening study, and corridor friendships.</p>
+            </div>
+            <div class="bento-meta">
+              <span>Navodayan Stories</span>
+              <button type="button" class="update-action" data-story-id="culture">Read →</button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. RESOURCE HUB -->
+    <section id="resources" class="section reveal" aria-labelledby="resources-heading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-eyebrow" data-i18n="resources.eyebrow">Study Vault</span>
+            <h2 id="resources-heading" class="section-title" data-i18n="resources.title">Resource Hub &amp; Exam Countdowns</h2>
+            <p class="section-subtitle">
+              Live ticking countdowns for JNVST &amp; CBSE exams plus mobile-friendly Previous Year Question Papers (PYQs), Study Notes, and Syllabus PDF blueprints.
+            </p>
+          </div>
+          <div class="section-head-actions">
+            <a href="/quiz" data-link class="btn btn-amber btn-sm">Daily Quiz</a>
+            <a href="/tracker" data-link class="btn btn-ghost btn-sm" data-i18n="resources.trackerBtn">Eligibility &amp; Tracker</a>
+            <a href="/resources" data-link class="btn btn-primary btn-sm" data-i18n="resources.vaultBtn">Open Study Vault →</a>
+          </div>
+        </div>
+
+        <!-- Live Exam Countdown Timers -->
+        <div class="countdown-grid" id="countdown-grid" aria-label="Upcoming exam countdown timers"></div>
+
+        <!-- Filter Tabs -->
+        <div class="controls-row">
+          <div class="tabs-scroll" role="tablist" aria-label="Filter study resources" id="resource-tabs"></div>
+          <span style="font-size: 0.82rem; color: var(--text-subtle);">Tip: Preview blueprints inline or save a lightweight offline study checklist.</span>
+        </div>
+
+        <div class="resources-grid" id="resources-grid" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- 6. COMMUNITY CTA -->
+    <section id="community" class="section reveal" aria-labelledby="community-heading">
+      <div class="container">
+        <div class="cta-card">
+          <div class="cta-copy">
+            <span class="section-eyebrow" data-i18n="community.eyebrow">Stay Connected</span>
+            <h2 id="community-heading" class="cta-title" data-i18n="community.title">Never Miss a JNVST Notice, Result, or Reunion</h2>
+            <p class="cta-desc">
+              Join thousands of students, alumni, parents, and educators receiving crisp weekly digests and zero-spam exam alerts tailored to your Navodaya journey.
+            </p>
+            <div class="cta-actions">
+              <button type="button" class="btn btn-amber" id="whatsapp-join-btn">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                <span data-i18n="community.wa">Join WhatsApp Channel</span>
+              </button>
+              <a href="/contribute" data-link class="btn btn-primary" data-i18n="community.submit">Submit Campus News</a>
+              <button type="button" class="btn btn-ghost" id="share-hub-btn" data-i18n="community.share">Share jnvtimes.in</button>
+            </div>
+          </div>
+
+          <div class="cta-form-box">
+            <form id="newsletter-form" class="newsletter-form" novalidate aria-label="Subscribe to JNV Times weekly newsletter">
+              <div style="font-weight: 700; font-size: 1rem;" data-i18n="community.digest">Weekly Navodayan Digest</div>
+              <div class="role-pills" role="group" aria-label="Select your role">
+                <button type="button" class="chip active" data-role="Aspirant">Aspirant</button>
+                <button type="button" class="chip" data-role="Student">Student</button>
+                <button type="button" class="chip" data-role="Alumni">Alumni</button>
+                <button type="button" class="chip" data-role="Teacher">Teacher</button>
+              </div>
+              <div class="field">
+                <label for="newsletter-email" class="sr-only">Email address</label>
+                <input type="email" id="newsletter-email" class="control-input" placeholder="you@example.com" required autocomplete="email" />
+              </div>
+              <button type="submit" class="btn btn-primary" style="width:100%;" data-i18n="community.subscribe">Subscribe Free</button>
+              <div class="form-status" id="newsletter-status" role="status" aria-live="polite"></div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+    </div><!-- /#home-view -->
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer" role="contentinfo">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <a href="/" data-link class="brand" style="margin-bottom: 12px;">
+            <img src="/assets/favicon.svg" alt="" width="34" height="34" class="brand-mark" />
+            <span class="brand-text">
+              <span class="brand-name">JNV Times</span>
+              <span class="brand-domain">jnvtimes.in</span>
+            </span>
+          </a>
+          <p style="font-size: 0.86rem; color: var(--text-muted); max-width: 310px; line-height: 1.6;">
+            An independent digital hub celebrating and empowering the Jawahar Navodaya Vidyalaya community—built for ultra-fast access across Indian mobile networks.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h3 data-i18n="footer.pages">Pages &amp; Modules</h3>
+          <ul class="footer-links">
+            <li><a href="/tracker" data-link>JNVST Exam Tracker</a></li>
+            <li><a href="/quiz" data-link>Daily JNVST Quiz</a></li>
+            <li><a href="/alumni" data-link>Alumni Directory</a></li>
+            <li><a href="/resources" data-link>Smart PYQ &amp; Study Vault</a></li>
+            <li><a href="/directory" data-link>Navodaya Explorer (648+)</a></li>
+            <li><a href="/updates" data-link>Notice Alert Hub</a></li>
+            <li><a href="/contribute" data-link>Submit Campus News</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3 data-i18n="footer.regions">NVS Regions</h3>
+          <ul class="footer-links" id="footer-region-links"></ul>
+        </div>
+
+        <div class="footer-col">
+          <h3 data-i18n="footer.official">Official References</h3>
+          <ul class="footer-links">
+            <li><a href="https://navodaya.gov.in" target="_blank" rel="noopener noreferrer">Navodaya Vidyalaya Samiti ↗</a></li>
+            <li><a href="https://www.cbse.gov.in" target="_blank" rel="noopener noreferrer">CBSE Official Portal ↗</a></li>
+            <li><a href="https://results.cbse.nic.in" target="_blank" rel="noopener noreferrer">CBSE Results ↗</a></li>
+            <li><a href="/about" data-link>About Us</a></li>
+            <li><a href="/contact" data-link>Contact Desk</a></li>
+            <li><a href="/privacy-policy" data-link>Privacy Policy</a></li>
+            <li><a href="/disclaimer" data-link>Disclaimer</a></li>
+            <li><a href="/admin" data-link>Admin Console</a></li>
+            <li><button type="button" id="footer-db-btn">Firestore Data &amp; Seed</button></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 JNV Times (jnvtimes.in) · Independent Community Platform. Not officially affiliated with NVS or MoE.</span>
+        <span>Crafted for students, alumni, teachers &amp; aspirants across India.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Detail Modal / Sheet -->
+  <div class="modal-backdrop" id="detail-modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <div>
+          <div id="modal-badges" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;"></div>
+          <h2 id="modal-title" class="modal-title"></h2>
+        </div>
+        <button type="button" class="icon-btn" id="modal-close" aria-label="Close dialog">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-actions" id="modal-actions"></div>
+    </div>
+  </div>
+
+  <!-- Dismissible Floating WhatsApp Channel Invite -->
+  <aside id="wa-float-card" class="wa-float-card glass" role="complementary" aria-label="Join JNV Times WhatsApp Channel" hidden>
+    <div class="resource-icon-wrap" style="width:40px;height:40px;background:var(--verified-soft);border-color:var(--verified-border);color:var(--verified);" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+    </div>
+    <div class="wa-float-body">
+      <strong>Instant Exam Alerts</strong>
+      <span>Join JNV Times WhatsApp Channel</span>
+    </div>
+    <button type="button" class="btn btn-whatsapp btn-sm" id="wa-float-join">Join</button>
+    <button type="button" class="wa-float-close" id="wa-float-close" aria-label="Dismiss WhatsApp invite">×</button>
+  </aside>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Back to Top -->
+  <button type="button" class="icon-btn back-top" id="back-top-btn" aria-label="Scroll back to top">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
+  </button>
+
+  <!-- Sticky Mobile Bottom Navigation Bar -->
+  <nav class="mobile-bottom-nav" aria-label="Quick mobile navigation">
+    <a href="/" data-link class="bottom-nav-item" data-nav="home">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span data-i18n="nav.home">Home</span>
+    </a>
+    <a href="/updates" data-link class="bottom-nav-item" data-nav="updates">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+      <span data-i18n="nav.updates">Updates</span>
+    </a>
+    <a href="/resources" data-link class="bottom-nav-item" data-nav="resources">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+      <span data-i18n="nav.resources">Resources</span>
+    </a>
+    <a href="/directory" data-link class="bottom-nav-item" data-nav="directory">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+      <span data-i18n="nav.directory">Directory</span>
+    </a>
+  </nav>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://jnvtimes.in/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>
+  <url><loc>https://jnvtimes.in/tracker</loc><changefreq>daily</changefreq><priority>0.95</priority></url>
+  <url><loc>https://jnvtimes.in/quiz</loc><changefreq>daily</changefreq><priority>0.9</priority></url>
+  <url><loc>https://jnvtimes.in/alumni</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://jnvtimes.in/resources</loc><changefreq>weekly</changefreq><priority>0.95</priority></url>
+  <url><loc>https://jnvtimes.in/directory</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://jnvtimes.in/updates</loc><changefreq>daily</changefreq><priority>0.95</priority></url>
+  <url><loc>https://jnvtimes.in/contribute</loc><changefreq>monthly</changefreq><priority>0.75</priority></url>
+</urlset>
