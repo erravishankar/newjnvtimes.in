@@ -1,11 +1,12 @@
 /* ==========================================================================
-   JNV Times Service Worker — jnvtimes-sw-v1 (Next.js App Router + Spark Plan)
+   JNV Times Service Worker — jnvtimes-sw-v2 (Next.js App Router + Spark Plan)
    - Cache-First: /_next/static/**, /assets/**, fonts, icons, images
-   - Stale-While-Revalidate: core pages & bundled JSON datasets
+   - Network-First (with cache fallback): HTML page navigations (deploys appear immediately)
+   - Stale-While-Revalidate: bundled JSON datasets
    - Network-Only: /api/** (incl. /api/ejnv-tutor), /admin*, Firebase Auth/Firestore
    ========================================================================== */
 
-const CACHE_VERSION = 'jnvtimes-sw-v1';
+const CACHE_VERSION = 'jnvtimes-sw-v2';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const PAGES_CACHE = `${CACHE_VERSION}-pages`;
 
@@ -158,8 +159,32 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Stale-While-Revalidate for core pages and bundled JSON datasets
-  if (request.mode === 'navigate' || isCoreSvrPath(url.pathname)) {
+  // HTML navigations: Network-First so new deploys appear immediately, falling back to cache offline
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      caches.open(PAGES_CACHE).then((cache) =>
+        fetch(request)
+          .then((res) => {
+            if (res && res.ok) {
+              cache.put(request, res.clone());
+            }
+            return res;
+          })
+          .catch(async () => {
+            return (
+              (await cache.match(request)) ||
+              (await cache.match('/offline')) ||
+              (await caches.match('/offline.html')) ||
+              (await cache.match('/'))
+            );
+          })
+      )
+    );
+    return;
+  }
+
+  // Stale-While-Revalidate for bundled JSON datasets and RSC payloads
+  if (isCoreSvrPath(url.pathname)) {
     event.respondWith(
       caches.open(PAGES_CACHE).then((cache) =>
         cache.match(request).then((cached) => {
@@ -170,17 +195,7 @@ self.addEventListener('fetch', (event) => {
               }
               return res;
             })
-            .catch(async () => {
-              if (cached) return cached;
-              if (request.mode === 'navigate') {
-                return (
-                  (await cache.match('/offline')) ||
-                  (await caches.match('/offline.html')) ||
-                  (await cache.match('/'))
-                );
-              }
-              return Response.error();
-            });
+            .catch(() => cached || Response.error());
           return cached || network;
         })
       )
