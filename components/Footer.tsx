@@ -29,6 +29,21 @@ export function Footer() {
 
   const groups: FooterGroup[] = [
     {
+      id: 'courses',
+      headingEn: 'Courses',
+      headingHi: 'कोर्स (Courses)',
+      headingHref: '/courses',
+      ariaEn: 'JNV Times Courses navigation',
+      ariaHi: 'JNV Times कोर्स नेविगेशन',
+      links: [
+        { href: '/courses?track=kg-12', labelEn: 'KG to Class 12 — School & Boards', labelHi: 'KG से 12 — स्कूल व बोर्ड' },
+        { href: '/courses?track=jnvst-olympiad', labelEn: 'JNVST, Sainik & Olympiads', labelHi: 'JNVST, सैनिक व ओलंपियाड' },
+        { href: '/courses?track=ug-pg', labelEn: 'B.Tech, B.Sc, B.Com, MBA & PG', labelHi: 'UG, PG, MBA व उच्च शिक्षा' },
+        { href: '/courses?track=tech-career', labelEn: 'Coding, Full-Stack, AI & Cloud', labelHi: 'कोडिंग, AI, डेटा व क्लाउड' },
+        { href: '/courses?track=skills-govt', labelEn: 'English, Hindi & Govt Exams', labelHi: 'अंग्रेज़ी, हिंदी व सरकारी परीक्षा' }
+      ]
+    },
+    {
       id: 'products',
       headingEn: 'Products',
       headingHi: 'उत्पाद (Products)',
@@ -112,14 +127,16 @@ export function Footer() {
       className="no-print border-t py-10 text-sm"
       style={{ borderColor: 'var(--border-subtle)', background: 'var(--bg-canvas-alt)' }}
     >
-      <div className="container grid gap-6 lg:grid-cols-[1.25fr_repeat(5,minmax(0,1fr))]">
-        {/* Brand & CTAs */}
-        <div className="flex flex-col gap-3">
-          <div className="text-base font-extrabold">JNV Times</div>
-          <p className="text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-            {t('footer.tagline')}
-          </p>
-          <div className="flex flex-wrap gap-2 lg:flex-col lg:items-start">
+      <div className="container flex flex-col gap-8">
+        {/* Top Brand & Primary CTA Bar */}
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b pb-6" style={{ borderColor: 'var(--border-subtle)' }}>
+          <div className="max-w-lg">
+            <div className="text-lg font-extrabold">JNV Times</div>
+            <p className="mt-1 text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+              {t('footer.tagline')}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
             <Link
               href="/jnvst-prep"
               className="btn btn-primary btn-sm w-fit"
@@ -141,6 +158,9 @@ export function Footer() {
             </a>
           </div>
         </div>
+
+        {/* 6 Structured Accordion Columns */}
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
 
         {/* Structured Accordion Columns (Mobile collapsible, Desktop expanded) */}
         {groups.map((group) => {
@@ -218,6 +238,7 @@ export function Footer() {
             </nav>
           );
         })}
+        </div>
       </div>
 
       <div

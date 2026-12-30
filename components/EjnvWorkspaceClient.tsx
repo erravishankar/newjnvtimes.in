@@ -107,6 +107,10 @@ export function EjnvWorkspaceClient() {
       const saved = JSON.parse(localStorage.getItem(NOTES_KEY) || '[]');
       if (Array.isArray(saved)) setPinned(saved.slice(0, MAX_NOTES));
       setFlashcards(readFlashcards());
+      const prefill = new URLSearchParams(window.location.search).get('q');
+      if (prefill && prefill.trim()) {
+        setInput(prefill.trim().slice(0, 300));
+      }
     } catch {
       // ignore
     }

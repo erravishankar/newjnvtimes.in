@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { fetchNotices } from '../lib/firestore';
 import { getAllDirectorySchools } from '../lib/jnvDirectory';
+import { COURSES_CATALOG } from '../data/courses-catalog';
 
 const SITE_URL = 'https://jnvtimes.in';
 
@@ -16,6 +17,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/products`, lastModified: now, changeFrequency: 'monthly', priority: 0.85 },
     { url: `${SITE_URL}/services`, lastModified: now, changeFrequency: 'monthly', priority: 0.85 },
     { url: `${SITE_URL}/careers`, lastModified: now, changeFrequency: 'monthly', priority: 0.8 },
+    { url: `${SITE_URL}/courses`, lastModified: now, changeFrequency: 'weekly', priority: 0.9 },
     { url: `${SITE_URL}/quiz`, lastModified: now, changeFrequency: 'daily', priority: 0.9 },
     { url: `${SITE_URL}/alumni`, lastModified: now, changeFrequency: 'weekly', priority: 0.85 },
     { url: `${SITE_URL}/resources`, lastModified: now, changeFrequency: 'weekly', priority: 0.95 },
@@ -49,5 +51,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.85
   }));
 
-  return [...staticRoutes, ...schoolRoutes, ...noticeRoutes];
+  const courseRoutes: MetadataRoute.Sitemap = COURSES_CATALOG.map((c) => ({
+    url: `${SITE_URL}/courses/${c.slug}`,
+    lastModified: now,
+    changeFrequency: 'monthly',
+    priority: 0.8
+  }));
+
+  return [...staticRoutes, ...courseRoutes, ...schoolRoutes, ...noticeRoutes];
 }
