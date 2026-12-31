@@ -129,6 +129,10 @@ export function JnvstPrepClient() {
             <ClipboardCheck size={14} />
             {isHi ? 'OMR + गलती नोटबुक' : 'OMR + Mistake Notebook'}
           </Link>
+          <Link href="/jnvst-prep/alerts" className="btn btn-ghost btn-sm">{isHi ? 'फ़ॉर्म अलर्ट' : 'Alerts'}</Link>
+          <Link href="/jnvst-prep/mocks" className="btn btn-ghost btn-sm">{isHi ? 'मॉक टेस्ट' : 'Mocks'}</Link>
+          <Link href="/jnvst-prep/cutoff-checker" className="btn btn-ghost btn-sm">{isHi ? 'कटऑफ चेकर' : 'Cutoff Checker'}</Link>
+          <Link href="/jnvst-prep/eligibility" className="btn btn-ghost btn-sm">{isHi ? 'पात्रता जाँच' : 'Eligibility'}</Link>
           <Link href="/partners/dakshana" className="btn btn-ghost btn-sm">
             <Award size={14} />
             {isHi ? 'दक्षिणा फाउंडेशन गाइड' : 'Dakshana Guide'}

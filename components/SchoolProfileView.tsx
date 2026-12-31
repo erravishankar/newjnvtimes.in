@@ -234,6 +234,16 @@ export function SchoolProfileView({
               <Sparkles size={14} />
               {isHi ? 'इस JNV के बारे में नवो से पूछें' : 'Ask Navo About This JNV'}
             </Link>
+            {geo.coordinates ? (
+              <a
+                href={`https://www.google.com/maps?q=${geo.coordinates.lat},${geo.coordinates.lng}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-ghost btn-sm"
+              >
+                Google Maps <ExternalLink size={12} />
+              </a>
+            ) : null}
           </div>
         </section>
       ) : null}

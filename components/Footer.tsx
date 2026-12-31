@@ -55,6 +55,9 @@ export function Footer() {
         { href: '/e-jnv', labelEn: 'Navo (AI Tutor)', labelHi: 'नवो (AI ट्यूटर)' },
         { href: '/jnvst-prep', labelEn: 'JNVST Prep & PYQs', labelHi: 'JNVST तैयारी व PYQ' },
         { href: '/jnvst-prep/omr', labelEn: 'OMR & Mistake Notebook', labelHi: 'OMR व गलती नोटबुक' },
+        { href: '/jnvst-prep/alerts', labelEn: 'Form & Admit Alerts', labelHi: 'फ़ॉर्म व एडमिट अलर्ट' },
+        { href: '/jnvst-prep/cutoff-checker', labelEn: 'Cutoff Checker', labelHi: 'कटऑफ चेकर' },
+        { href: '/jnvst-prep/eligibility', labelEn: 'Eligibility Calculator', labelHi: 'पात्रता कैलकुलेटर' },
         { href: '/notes', labelEn: 'Handwritten & Short Notes', labelHi: 'हस्तलिखित व शॉर्ट नोट्स' },
         { href: '/directory', labelEn: 'All-India JNV Directory', labelHi: '652 JNV डायरेक्टरी' }
       ]
@@ -68,6 +71,9 @@ export function Footer() {
       ariaHi: 'JNV Times सेवाएँ नेविगेशन',
       links: [
         { href: '/resources', labelEn: 'Printable Study Sheets', labelHi: 'प्रिंटेबल अध्ययन शीट' },
+        { href: '/resources/admission-documents', labelEn: 'Document Checklist', labelHi: 'दस्तावेज़ चेकलिस्ट' },
+        { href: '/notices', labelEn: 'Academic Calendar & Notices', labelHi: 'कैलेंडर व नोटिस बोर्ड' },
+        { href: '/alerts', labelEn: 'Alert Preferences', labelHi: 'अलर्ट प्राथमिकताएँ' },
         { href: '/campus-life', labelEn: 'JNV Campus Life A–Z', labelHi: 'JNV कैंपस जीवन A–Z' },
         { href: '/partners/dakshana', labelEn: 'Dakshana Ecosystem Guide', labelHi: 'दक्षिणा इकोसिस्टम गाइड' },
         { href: '/faq', labelEn: 'Bilingual FAQ', labelHi: 'द्विभाषी FAQ' },
@@ -83,6 +89,7 @@ export function Footer() {
       ariaHi: 'JNV Times करियर व योगदान नेविगेशन',
       links: [
         { href: '/careers', labelEn: 'Open Volunteer Roles', labelHi: 'स्वैच्छिक भूमिकाएँ' },
+        { href: '/careers/nvs-jobs', labelEn: 'NVS Teacher & Staff Jobs', labelHi: 'NVS शिक्षक व स्टाफ भर्ती' },
         { href: '/careers#tracks', labelEn: 'Post-JNV Career Tracks', labelHi: 'JNV के बाद करियर मार्ग' },
         { href: '/careers#contribute', labelEn: 'Submit Alumni / PYQ Note', labelHi: 'पूर्व छात्र / PYQ योगदान' },
         { href: '/alumni', labelEn: 'Alumni Spotlight', labelHi: 'पूर्व छात्र स्पॉटलाइट' },
@@ -116,6 +123,8 @@ export function Footer() {
       ariaHi: 'समुदाय व नीति नेविगेशन',
       links: [
         { href: '/updates', labelEn: 'Notice Hub', labelHi: 'नोटिस हब' },
+        { href: '/community', labelEn: 'Community Q&A', labelHi: 'समुदाय Q&A' },
+        { href: '/alumni/stories', labelEn: 'Success Stories', labelHi: 'सफलता की कहानियाँ' },
         { href: '/tracker', labelEn: 'Exam Tracker', labelHi: 'एग्ज़ाम ट्रैकर' },
         { href: '/campus-life', labelEn: 'Campus Life', labelHi: 'कैंपस जीवन' },
         { href: '/about', labelEn: 'About Us', labelHi: 'हमारे बारे में' },

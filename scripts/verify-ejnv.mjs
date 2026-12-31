@@ -78,6 +78,16 @@ const requiredRoutes = [
   '/e-jnv',
   '/jnvst-prep',
   '/jnvst-prep/omr',
+  '/jnvst-prep/alerts',
+  '/jnvst-prep/mocks',
+  '/jnvst-prep/cutoff-checker',
+  '/jnvst-prep/eligibility',
+  '/resources/admission-documents',
+  '/notices',
+  '/community',
+  '/alumni/stories',
+  '/careers/nvs-jobs',
+  '/alerts',
   '/partners/dakshana',
   '/partners/dakshana/ncst-vs-jdst',
   '/partners/dakshana/campuses',
@@ -134,7 +144,8 @@ const tsDatasets = [
   { file: 'data/courses-catalog.ts', pairs: [['titleEn', 'titleHi'], ['subtitleEn', 'subtitleHi'], ['durationEn', 'durationHi']] },
   { file: 'data/indian-exams-index.ts', pairs: [['titleEn', 'titleHi'], ['descEn', 'descHi']] },
   { file: 'data/handwritten-notes-catalog.ts', pairs: [['titleEn', 'titleHi'], ['subjectEn', 'subjectHi'], ['editionEn', 'editionHi']] },
-  { file: 'data/jnv-campus-life.ts', pairs: [['activityEn', 'activityHi'], ['titleEn', 'titleHi'], ['itemEn', 'itemHi']] }
+  { file: 'data/jnv-campus-life.ts', pairs: [['activityEn', 'activityHi'], ['titleEn', 'titleHi'], ['itemEn', 'itemHi']] },
+  { file: 'data/jnv-high-traffic.ts', pairs: [['titleEn', 'titleHi'], ['questionEn', 'questionHi'], ['answerEn', 'answerHi']] }
 ];
 
 for (const ds of tsDatasets) {

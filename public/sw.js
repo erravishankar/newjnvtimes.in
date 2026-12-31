@@ -6,12 +6,12 @@
    - Network-Only: /api/** (incl. /api/ejnv-tutor), /admin*, Firebase Auth/Firestore
    ========================================================================== */
 
-const CACHE_VERSION = 'jnvtimes-sw-v9';
+const CACHE_VERSION = 'jnvtimes-sw-v10';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const PAGES_CACHE = `${CACHE_VERSION}-pages`;
 
 const PRECACHE_STATIC = ['/assets/favicon.svg', '/assets/og-image.svg', '/offline.html'];
-const PRECACHE_PAGES = ['/', '/e-jnv', '/jnvst-prep', '/jnvst-prep/omr', '/partners/dakshana', '/partners/dakshana/ncst-vs-jdst', '/partners/dakshana/campuses', '/partners/dakshana/checklist', '/products', '/services', '/careers', '/courses', '/notes', '/directory', '/resources', '/faq', '/campus-life', '/offline'];
+const PRECACHE_PAGES = ['/', '/e-jnv', '/jnvst-prep', '/jnvst-prep/omr', '/jnvst-prep/alerts', '/jnvst-prep/mocks', '/jnvst-prep/cutoff-checker', '/jnvst-prep/eligibility', '/partners/dakshana', '/products', '/services', '/careers', '/careers/nvs-jobs', '/courses', '/notes', '/directory', '/resources', '/resources/admission-documents', '/notices', '/community', '/alumni', '/alumni/stories', '/alerts', '/faq', '/campus-life', '/offline'];
 
 const BYPASS_HOST_PATTERNS = [
   /firebaseio\.com$/i,
@@ -90,7 +90,13 @@ function isCoreSvrPath(pathname) {
     pathname === '/' ||
     pathname === '/e-jnv' ||
     pathname === '/jnvst-prep' ||
-    pathname === '/jnvst-prep/omr' ||
+    pathname.startsWith('/jnvst-prep/') ||
+    pathname === '/notices' ||
+    pathname === '/community' ||
+    pathname === '/alerts' ||
+    pathname.startsWith('/alumni') ||
+    pathname.startsWith('/careers') ||
+    pathname.startsWith('/resources/') ||
     pathname === '/partners/dakshana' ||
     pathname.startsWith('/partners/dakshana/') ||
     pathname === '/products' ||
