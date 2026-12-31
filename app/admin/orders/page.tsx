@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { AdminNav } from '../../../components/AdminNav';
 import { getAdminAuth, getAdminDb } from '../../../lib/firebase-admin';
 
 export const dynamic = 'force-dynamic';
@@ -185,7 +184,6 @@ export default async function AdminOrdersPage({
   return (
     <main className="page-shell">
       <div className="container" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-        <AdminNav />
         <header className="page-hero" style={{ marginBottom: 0 }}>
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>

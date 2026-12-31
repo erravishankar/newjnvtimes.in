@@ -13,15 +13,18 @@ async function sha256Hex(input: string): Promise<string> {
 }
 
 export async function middleware(request: NextRequest) {
+  const reqHeaders = new Headers(request.headers);
+  reqHeaders.set('x-pathname', request.nextUrl.pathname);
+
   const rawRef = request.nextUrl.searchParams.get('ref');
-  if (!rawRef) return NextResponse.next();
+  if (!rawRef) return NextResponse.next({ request: { headers: reqHeaders } });
 
   const normalized = rawRef.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
   if (!VALID_REF_RE.test(normalized)) {
-    return NextResponse.next();
+    return NextResponse.next({ request: { headers: reqHeaders } });
   }
 
-  const response = NextResponse.next();
+  const response = NextResponse.next({ request: { headers: reqHeaders } });
   const isHttps = request.nextUrl.protocol === 'https:' || process.env.NODE_ENV === 'production';
 
   response.cookies.set(REF_COOKIE, normalized, {

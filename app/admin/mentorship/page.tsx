@@ -6,7 +6,6 @@ import {
   AdminMentorshipQueue,
   type MentorshipAdminRow
 } from '../../../components/AdminMentorshipQueue';
-import { AdminNav } from '../../../components/AdminNav';
 import { getAdminAuth, getAdminDb } from '../../../lib/firebase-admin';
 
 export const dynamic = 'force-dynamic';
@@ -85,7 +84,6 @@ export default async function AdminMentorshipPage() {
   return (
     <main className="page-shell">
       <div className="container" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-        <AdminNav />
         <header className="page-hero" style={{ marginBottom: 0 }}>
           <span className="badge badge-new w-fit">Admin Only · Network-Only</span>
           <h1 className="page-title">Admin Mentorship Requests</h1>
