@@ -247,13 +247,22 @@ export function AdminCoursesClient({ courses }: AdminCoursesClientProps) {
                     </button>
                   </td>
                   <td className="py-3 pr-3 whitespace-nowrap">
-                    <Link
-                      href={`/checkout/${encodeURIComponent(row.courseId)}`}
-                      className="inline-flex items-center gap-1 underline"
-                      style={{ color: 'var(--cyan-text)' }}
-                    >
-                      Open <ExternalLink size={12} />
-                    </Link>
+                    <div className="flex items-center gap-3">
+                      <Link
+                        href={`/admin/courses/${encodeURIComponent(row.courseId)}/lessons`}
+                        className="inline-flex items-center gap-1 underline"
+                        style={{ color: 'var(--verified)' }}
+                      >
+                        Lessons
+                      </Link>
+                      <Link
+                        href={`/checkout/${encodeURIComponent(row.courseId)}`}
+                        className="inline-flex items-center gap-1 underline"
+                        style={{ color: 'var(--cyan-text)' }}
+                      >
+                        Checkout <ExternalLink size={12} />
+                      </Link>
+                    </div>
                   </td>
                   <td className="py-3 whitespace-nowrap" style={{ color: 'var(--text-muted)' }}>
                     {row.updatedAt ? row.updatedAt.slice(0, 10) : '—'}

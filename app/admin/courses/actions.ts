@@ -181,3 +181,157 @@ export async function toggleCourseActiveAction(
   revalidatePath(`/checkout/${cleanId}`);
   return { ok: true, courseId: cleanId, active: Boolean(nextActive) };
 }
+
+async function recomputeCourseLessonStats(
+  db: NonNullable<Awaited<ReturnType<typeof getAdminDb>>>,
+  courseId: string
+) {
+  const snap = await db
+    .collection(`courses/${courseId}/lessons`)
+    .orderBy('order', 'asc')
+    .limit(200)
+    .get();
+  const lessonsCount = snap.docs.length;
+  const durationMinutes = snap.docs.reduce(
+    (s, d) => s + Number(d.data()?.durationMinutes || 10),
+    0
+  );
+  await db
+    .collection('courses')
+    .doc(courseId)
+    .set(
+      {
+        lessonsCount,
+        durationMinutes,
+        updatedAt: new Date().toISOString()
+      },
+      { merge: true }
+    );
+}
+
+export async function upsertLessonAction(formData: FormData): Promise<{
+  ok: boolean;
+  error?: string;
+  lessonId?: string;
+}> {
+  const auth = await requireAdminSession();
+  if (!auth.ok) return { ok: false, error: auth.reason };
+
+  const courseId = slugifyCourseId(String(formData.get('courseId') || ''));
+  const rawLessonId = slugifyCourseId(String(formData.get('lessonId') || ''));
+  const title = String(formData.get('title') || '').trim().slice(0, 120);
+  const moduleTitle = String(formData.get('moduleTitle') || 'Module 1').trim().slice(0, 100);
+  const type = String(formData.get('type') || 'article').toLowerCase();
+  const durationMinutes = Math.max(1, Math.min(300, Math.floor(Number(formData.get('durationMinutes')) || 15)));
+  const order = Math.max(1, Math.floor(Number(formData.get('order')) || 1));
+  const isPreview = formData.get('isPreview') === 'on';
+  const videoUrl = String(formData.get('videoUrl') || '').trim();
+  const pdfUrl = String(formData.get('pdfUrl') || '').trim();
+  const contentMarkdown = String(formData.get('contentMarkdown') || '').trim();
+
+  if (!courseId || !COURSE_SLUG_RE.test(courseId)) {
+    return { ok: false, error: 'Invalid courseId.' };
+  }
+  if (title.length < 3) {
+    return { ok: false, error: 'Lesson title must be at least 3 characters.' };
+  }
+  const lessonId = rawLessonId || slugifyCourseId(title);
+  if (!lessonId || !COURSE_SLUG_RE.test(lessonId)) {
+    return { ok: false, error: 'Invalid lessonId.' };
+  }
+  if (videoUrl && !videoUrl.startsWith('https://')) {
+    return { ok: false, error: 'Video URL must start with https://' };
+  }
+  if (pdfUrl && !pdfUrl.startsWith('https://')) {
+    return { ok: false, error: 'PDF URL must start with https://' };
+  }
+
+  const nowIso = new Date().toISOString();
+  await auth.db
+    .collection(`courses/${courseId}/lessons`)
+    .doc(lessonId)
+    .set(
+      {
+        id: lessonId,
+        order,
+        title,
+        moduleTitle,
+        type: type === 'video' || type === 'pdf' ? type : 'article',
+        duration: `${durationMinutes} min`,
+        durationMinutes,
+        isPreview,
+        ...(videoUrl ? { videoUrl } : {}),
+        ...(pdfUrl ? { pdfUrl } : {}),
+        content: contentMarkdown,
+        contentMarkdown,
+        updatedAt: nowIso,
+        updatedBy: auth.uid
+      },
+      { merge: true }
+    );
+
+  await recomputeCourseLessonStats(auth.db, courseId);
+  revalidatePath('/courses');
+  revalidatePath(`/courses/${courseId}`);
+  revalidatePath(`/courses/${courseId}/learn`);
+  revalidatePath(`/admin/courses/${courseId}/lessons`);
+
+  return { ok: true, lessonId };
+}
+
+export async function toggleLessonPreviewAction(
+  courseId: string,
+  lessonId: string,
+  nextPreview: boolean
+): Promise<{ ok: boolean; error?: string }> {
+  const auth = await requireAdminSession();
+  if (!auth.ok) return { ok: false, error: auth.reason };
+
+  const cleanCourseId = slugifyCourseId(courseId);
+  const cleanLessonId = slugifyCourseId(lessonId);
+  if (!cleanCourseId || !cleanLessonId) {
+    return { ok: false, error: 'Missing courseId or lessonId.' };
+  }
+
+  await auth.db
+    .collection(`courses/${cleanCourseId}/lessons`)
+    .doc(cleanLessonId)
+    .set(
+      {
+        isPreview: Boolean(nextPreview),
+        updatedAt: new Date().toISOString(),
+        updatedBy: auth.uid
+      },
+      { merge: true }
+    );
+
+  revalidatePath(`/courses/${cleanCourseId}`);
+  revalidatePath(`/courses/${cleanCourseId}/learn`);
+  revalidatePath(`/admin/courses/${cleanCourseId}/lessons`);
+  return { ok: true };
+}
+
+export async function deleteLessonAction(
+  courseId: string,
+  lessonId: string
+): Promise<{ ok: boolean; error?: string }> {
+  const auth = await requireAdminSession();
+  if (!auth.ok) return { ok: false, error: auth.reason };
+
+  const cleanCourseId = slugifyCourseId(courseId);
+  const cleanLessonId = slugifyCourseId(lessonId);
+  if (!cleanCourseId || !cleanLessonId) {
+    return { ok: false, error: 'Missing courseId or lessonId.' };
+  }
+
+  await auth.db
+    .collection(`courses/${cleanCourseId}/lessons`)
+    .doc(cleanLessonId)
+    .set({ deleted: true, active: false, updatedAt: new Date().toISOString() }, { merge: true });
+
+  await recomputeCourseLessonStats(auth.db, cleanCourseId);
+  revalidatePath(`/courses/${cleanCourseId}`);
+  revalidatePath(`/courses/${cleanCourseId}/learn`);
+  revalidatePath(`/admin/courses/${cleanCourseId}/lessons`);
+  return { ok: true };
+}

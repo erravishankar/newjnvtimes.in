@@ -2,6 +2,7 @@
 
 import { cookies } from 'next/headers';
 import { revalidatePath } from 'next/cache';
+import { getCourseSeedBySlug } from '../../../../data/courseCatalog';
 import { getCourseBySlug } from '../../../../data/courses-catalog';
 import { getAdminAuth, getAdminDb } from '../../../../lib/firebase-admin';
 
@@ -68,8 +69,11 @@ export async function toggleLessonCompleteAction(
 
   let validLessonIds: string[] = lessonsSnap.docs.map((d) => d.id);
   if (validLessonIds.length === 0) {
+    const seedCourse = getCourseSeedBySlug(cleanSlug) || getCourseSeedBySlug(cleanCourseId);
     const staticCourse = getCourseBySlug(cleanSlug) || getCourseBySlug(cleanCourseId);
-    if (staticCourse) {
+    if (seedCourse) {
+      validLessonIds = seedCourse.lessons.map((l) => l.id);
+    } else if (staticCourse) {
       validLessonIds = staticCourse.syllabusEn.map((_, idx) => `lesson-${idx + 1}`);
     }
   }

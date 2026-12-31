@@ -5,6 +5,7 @@ import {
   CoursePlayerClient,
   type PlayerLessonItem
 } from '../../../../components/CoursePlayerClient';
+import { getCourseSeedBySlug } from '../../../../data/courseCatalog';
 import { getCourseBySlug } from '../../../../data/courses-catalog';
 import { getAdminAuth, getAdminDb } from '../../../../lib/firebase-admin';
 
@@ -44,10 +45,11 @@ export default async function CourseLearnPage({ params }: { params: Params }) {
     redirect(`/login?next=${encodeURIComponent(`/courses/${cleanSlug}/learn`)}`);
   }
 
-  // Resolve course from Firestore or static catalog fallback
+  // Resolve course from Firestore or static catalog/seed fallback
   const courseSnap = await db.collection('courses').doc(cleanSlug).get();
   const staticCourse = getCourseBySlug(cleanSlug);
-  if (!courseSnap.exists && !staticCourse) {
+  const seedCourse = getCourseSeedBySlug(cleanSlug);
+  if (!courseSnap.exists && !staticCourse && !seedCourse) {
     notFound();
   }
 
@@ -57,7 +59,9 @@ export default async function CourseLearnPage({ params }: { params: Params }) {
   }
 
   const courseId = courseSnap.exists ? courseSnap.id : cleanSlug;
-  const courseTitle = String(courseData.title || staticCourse?.titleEn || courseId);
+  const courseTitle = String(
+    courseData.title || seedCourse?.title || staticCourse?.titleEn || courseId
+  );
 
   // Strict zero-trust enrollment guard
   if (!isAdmin) {
@@ -101,7 +105,18 @@ export default async function CourseLearnPage({ params }: { params: Params }) {
     };
   });
 
-  if (lessons.length === 0 && staticCourse) {
+  if (lessons.length === 0 && seedCourse) {
+    lessons = seedCourse.lessons.map((l) => ({
+      id: l.id,
+      order: l.order,
+      title: l.title,
+      type: l.type,
+      duration: `${l.durationMinutes} min`,
+      videoUrl: l.videoUrl,
+      pdfUrl: l.pdfUrl,
+      content: l.contentMarkdown
+    }));
+  } else if (lessons.length === 0 && staticCourse) {
     lessons = staticCourse.syllabusEn.map((topic, idx) => ({
       id: `lesson-${idx + 1}`,
       order: idx + 1,
