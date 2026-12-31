@@ -134,6 +134,8 @@ export async function submitAffiliateApplicationAction(
       channelNote,
       acceptedTerms: true,
       status: 'pending_review',
+      rejectionReasonCode: null,
+      rejectionReason: null,
       createdAt: nowIso,
       updatedAt: nowIso
     },

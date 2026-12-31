@@ -1,18 +1,34 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useEffect, useState, useTransition } from 'react';
 import Link from 'next/link';
+import { doc, getDoc } from 'firebase/firestore';
 import { AlertTriangle, CheckCircle2, Lock, ShieldCheck } from 'lucide-react';
 import { useLanguage } from '../app/components/LanguageProvider';
 import { useAuth } from './AuthProvider';
+import { db, isFirebaseReady } from '../lib/firebase';
 import { submitAffiliateApplicationAction } from '../app/affiliate/apply/actions';
 
-export function AffiliateOnboardingForm() {
+export interface AffiliateApplicationStatusView {
+  status: string;
+  requestedCode?: string | null;
+  rejectionReasonCode?: string | null;
+  rejectionReason?: string | null;
+}
+
+interface AffiliateOnboardingFormProps {
+  initialStatus?: AffiliateApplicationStatusView | null;
+}
+
+export function AffiliateOnboardingForm({
+  initialStatus = null
+}: AffiliateOnboardingFormProps) {
   const { lang } = useLanguage();
   const { user, openModal } = useAuth();
   const isHi = lang === 'hi';
 
-  const [requestedCode, setRequestedCode] = useState('');
+  const [appStatus, setAppStatus] = useState<AffiliateApplicationStatusView | null>(initialStatus);
+  const [requestedCode, setRequestedCode] = useState(initialStatus?.requestedCode || '');
   const [payoutMethod, setPayoutMethod] = useState<'upi' | 'bank'>('upi');
   const [upiId, setUpiId] = useState('');
   const [accountNumber, setAccountNumber] = useState('');
@@ -21,6 +37,30 @@ export function AffiliateOnboardingForm() {
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
   const [isPending, startTransition] = useTransition();
+
+  useEffect(() => {
+    if (!user || !isFirebaseReady || !db) return;
+    let cancelled = false;
+    void (async () => {
+      try {
+        const snap = await getDoc(doc(db!, 'affiliateApplications', `app_${user.uid}`));
+        if (cancelled || !snap.exists()) return;
+        const d = snap.data() as Record<string, unknown>;
+        setAppStatus({
+          status: String(d.status || 'pending_review'),
+          requestedCode: typeof d.requestedCode === 'string' ? d.requestedCode : null,
+          rejectionReasonCode:
+            typeof d.rejectionReasonCode === 'string' ? d.rejectionReasonCode : null,
+          rejectionReason: typeof d.rejectionReason === 'string' ? d.rejectionReason : null
+        });
+      } catch {
+        // Non-fatal: server-loaded status remains active
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [user]);
 
   if (!user) {
     return (
@@ -73,6 +113,12 @@ export function AffiliateOnboardingForm() {
         });
         return;
       }
+      setAppStatus({
+        status: 'pending_review',
+        requestedCode: res.requestedCode,
+        rejectionReasonCode: null,
+        rejectionReason: null
+      });
       setFeedback({
         ok: true,
         text: isHi
@@ -84,6 +130,34 @@ export function AffiliateOnboardingForm() {
 
   return (
     <form onSubmit={handleSubmit} className="panel-card glass">
+      {appStatus?.status === 'rejected' && (
+        <div
+          role="alert"
+          className="flex flex-col gap-1 rounded-xl p-3 text-xs"
+          style={{
+            background: 'rgba(239, 68, 68, 0.12)',
+            border: '1px solid rgba(239, 68, 68, 0.35)',
+            color: '#fca5a5'
+          }}
+        >
+          <strong className="inline-flex items-center gap-1.5 text-sm">
+            <AlertTriangle size={14} />
+            {isHi ? 'पिछला आवेदन अस्वीकृत किया गया — कृपया सुधारकर पुनः भेजें' : 'Previous Application Rejected — Please Fix & Re-Submit'}
+          </strong>
+          {appStatus.rejectionReasonCode && (
+            <span>
+              {isHi ? 'कारण कोड:' : 'Reason Code:'}{' '}
+              <code>{appStatus.rejectionReasonCode}</code>
+            </span>
+          )}
+          {appStatus.rejectionReason && (
+            <span>
+              {isHi ? 'विवरण:' : 'Note:'} {appStatus.rejectionReason}
+            </span>
+          )}
+        </div>
+      )}
+
       <div className="field">
         <label className="field-label">
           {isHi ? 'पसंदीदा रेफ़रल कोड (3–16 अक्षर: A-Z, 0-9, _ -)' : 'Requested Referral Code (3–16 chars: A-Z, 0-9, _ -)'}
