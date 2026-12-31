@@ -28,12 +28,22 @@ export const metadata: Metadata = {
   }
 };
 
+interface OwnTeacherSubmission {
+  resourceId: string;
+  title: string;
+  status: string;
+  examCategory: string;
+}
+
 async function loadTeacherPortalData(): Promise<{
   resources: PublicTeacherResource[];
+  ownSubmissions: OwnTeacherSubmission[];
   isSignedIn: boolean;
 }> {
   let isSignedIn = false;
+  let uid = '';
   let resources: PublicTeacherResource[] = [];
+  let ownSubmissions: OwnTeacherSubmission[] = [];
 
   try {
     const adminAuth = await getAdminAuth();
@@ -43,8 +53,9 @@ async function loadTeacherPortalData(): Promise<{
 
     if (adminAuth && sessionCookie) {
       try {
-        await adminAuth.verifySessionCookie(sessionCookie, true);
+        const decoded = await adminAuth.verifySessionCookie(sessionCookie, true);
         isSignedIn = true;
+        uid = decoded.uid;
       } catch {
         isSignedIn = false;
       }
@@ -58,7 +69,6 @@ async function loadTeacherPortalData(): Promise<{
         .limit(50)
         .get();
 
-      // Strictly zero author email/phone PII exposed
       resources = snap.docs.map((doc) => {
         const d = doc.data() || {};
         const rawUrl = typeof d.resourceUrl === 'string' ? d.resourceUrl : '';
@@ -75,16 +85,34 @@ async function loadTeacherPortalData(): Promise<{
           createdAt: String(d.createdAt || '')
         };
       });
+
+      if (uid) {
+        const ownSnap = await db
+          .collection('teacherResources')
+          .where('authorUserId', '==', uid)
+          .limit(20)
+          .get();
+        ownSubmissions = ownSnap.docs.map((doc) => {
+          const d = doc.data() || {};
+          return {
+            resourceId: doc.id,
+            title: String(d.title || doc.id),
+            status: String(d.status || 'pending'),
+            examCategory: String(d.examCategory || 'General')
+          };
+        });
+      }
     }
   } catch {
     resources = [];
+    ownSubmissions = [];
   }
 
-  return { resources, isSignedIn };
+  return { resources, ownSubmissions, isSignedIn };
 }
 
 export default async function TeacherPortalPage() {
-  const { resources, isSignedIn } = await loadTeacherPortalData();
+  const { resources, ownSubmissions, isSignedIn } = await loadTeacherPortalData();
 
   const breadcrumbJsonLd = {
     '@context': 'https://schema.org',
@@ -103,6 +131,36 @@ export default async function TeacherPortalPage() {
       />
       <div className="container flex flex-col gap-8">
         <CommunityPortalView module={COMMUNITY_MODULES.teacher} />
+
+        {/* Contributor Dashboard Banner for signed-in teachers */}
+        {isSignedIn && ownSubmissions.length > 0 && (
+          <section className="panel-card glass" style={{ gap: 10 }}>
+            <h2 className="text-base font-bold">My Submitted Resources ({ownSubmissions.length})</h2>
+            <div className="flex flex-wrap gap-2">
+              {ownSubmissions.map((s) => (
+                <div
+                  key={s.resourceId}
+                  className="flex items-center gap-2 rounded-xl border px-3 py-2 text-xs"
+                  style={{ borderColor: 'var(--border)' }}
+                >
+                  <strong>{s.title}</strong>
+                  <span
+                    className={`badge uppercase text-[10px] ${
+                      s.status === 'approved'
+                        ? 'badge-verified'
+                        : s.status === 'rejected'
+                          ? 'badge-neutral'
+                          : 'badge-amber'
+                    }`}
+                  >
+                    {s.status}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
         <TeacherResourcesLibrary resources={resources} />
         <TeacherResourceForm isSignedIn={isSignedIn} />
       </div>

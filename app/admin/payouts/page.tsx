@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
+import { AdminNav } from '../../../components/AdminNav';
 import { AdminPayoutQueue, type AdminPayoutRow } from '../../../components/AdminPayoutQueue';
 import { getAdminAuth, getAdminDb } from '../../../lib/firebase-admin';
 
@@ -66,6 +67,7 @@ export default async function AdminPayoutsPage() {
   return (
     <main className="page-shell">
       <div className="container" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+        <AdminNav />
         <header className="page-hero" style={{ marginBottom: 0 }}>
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>

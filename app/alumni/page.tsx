@@ -1,7 +1,10 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { cookies } from 'next/headers';
-import { ExternalLink } from 'lucide-react';
+import {
+  AlumniApprovedDirectory,
+  type PublicAlumniProfile
+} from '../../components/AlumniApprovedDirectory';
 import { AlumniDirectoryClient } from '../../components/AlumniDirectoryClient';
 import {
   AlumniRegistrationForm,
@@ -27,20 +30,6 @@ export const metadata: Metadata = {
     siteName: 'JNV Times'
   }
 };
-
-interface PublicAlumniProfile {
-  profileId: string;
-  fullName: string;
-  jnvName: string;
-  passoutYear: number;
-  currentRole: string;
-  organization: string;
-  city: string;
-  mentorshipAvailable: boolean;
-  mentorshipTopics: string[];
-  linkedinUrl: string;
-  shortBio: string;
-}
 
 async function loadAlumniPortalData(): Promise<{
   approvedProfiles: PublicAlumniProfile[];
@@ -134,55 +123,8 @@ export default async function AlumniPage() {
       <div className="container flex flex-col gap-8">
         <CommunityPortalView module={COMMUNITY_MODULES.alumni} />
 
-        {/* Verified Firestore-Approved Alumni Profiles (Zero PII) */}
-        {approvedProfiles.length > 0 && (
-          <section className="flex flex-col gap-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="panel-title">Verified Alumni Mentors &amp; Members</h2>
-              <span className="badge badge-verified text-[10px]">
-                {approvedProfiles.length} Approved
-              </span>
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {approvedProfiles.map((p) => (
-                <article key={p.profileId} className="panel-card glass">
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <strong className="text-base block">{p.fullName}</strong>
-                      <span className="text-xs" style={{ color: 'var(--text-muted)' }}>
-                        {p.currentRole}
-                        {p.organization ? ` · ${p.organization}` : ''}
-                      </span>
-                    </div>
-                    <span className="badge badge-amber text-[10px]">Batch {p.passoutYear}</span>
-                  </div>
-                  <span className="text-xs" style={{ color: 'var(--text-subtle)' }}>
-                    {p.jnvName} · {p.city}
-                  </span>
-                  <p className="text-xs leading-relaxed">{p.shortBio}</p>
-                  {p.mentorshipAvailable && p.mentorshipTopics.length > 0 && (
-                    <div className="flex flex-wrap gap-1">
-                      {p.mentorshipTopics.map((t) => (
-                        <span key={t} className="badge badge-new text-[10px]">{t}</span>
-                      ))}
-                    </div>
-                  )}
-                  {p.linkedinUrl && (
-                    <a
-                      href={p.linkedinUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-xs underline w-fit"
-                      style={{ color: 'var(--cyan-text)' }}
-                    >
-                      LinkedIn Profile <ExternalLink size={12} />
-                    </a>
-                  )}
-                </article>
-              ))}
-            </div>
-          </section>
-        )}
+        {/* Verified Firestore-Approved Searchable Alumni Directory + Mentorship Request */}
+        <AlumniApprovedDirectory profiles={approvedProfiles} isSignedIn={isSignedIn} />
 
         {/* Zero-Trust Alumni Registration & Mentorship Form */}
         <AlumniRegistrationForm

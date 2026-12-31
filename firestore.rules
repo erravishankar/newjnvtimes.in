@@ -137,17 +137,10 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
-    // Moderated mentorship requests (validated create-only; read/update/delete admin-only)
+    // Mentorship requests (participant/admin read-only; Admin SDK writes only)
     match /mentorshipRequests/{reqId} {
-      allow read, update, delete: if isAdmin();
-      allow create: if request.resource.data.keys().hasAll(['schoolId', 'alumniId', 'studentName', 'targetExamOrGoal', 'question', 'status', 'createdAt'])
-        && request.resource.data.status == 'pending_review'
-        && request.resource.data.studentName is string
-        && request.resource.data.studentName.size() >= 2
-        && request.resource.data.studentName.size() <= 80
-        && request.resource.data.question is string
-        && request.resource.data.question.size() >= 10
-        && request.resource.data.question.size() <= 600;
+      allow read: if isAdmin() || (isSignedIn() && (resource.data.studentUserId == request.auth.uid || resource.data.alumniUserId == request.auth.uid));
+      allow write: if false;
     }
 
     // Zero-trust financial, coupon, order, affiliate, payout, clawback & audit rules
@@ -252,6 +245,12 @@ service cloud.firestore {
     // Teacher resources (public when approved, author/admin read-only; Admin SDK writes only)
     match /teacherResources/{resourceId} {
       allow read: if resource.data.status == 'approved' || isAdmin() || (isSignedIn() && resource.data.authorUserId == request.auth.uid);
+      allow write: if false;
+    }
+
+    // Student study roadmap progress (owner read-only; Admin SDK writes only)
+    match /studentProgress/{userId} {
+      allow read: if isSignedIn() && request.auth.uid == userId;
       allow write: if false;
     }
 

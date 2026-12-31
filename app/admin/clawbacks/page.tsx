@@ -5,6 +5,7 @@ import {
   AdminClawbackQueue,
   type AdminClawbackRow
 } from '../../../components/AdminClawbackQueue';
+import { AdminNav } from '../../../components/AdminNav';
 import { getAdminAuth, getAdminDb } from '../../../lib/firebase-admin';
 
 export const dynamic = 'force-dynamic';
@@ -54,6 +55,7 @@ export default async function AdminClawbacksPage() {
   return (
     <main className="page-shell">
       <div className="container" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+        <AdminNav />
         <header className="page-hero" style={{ marginBottom: 0 }}>
           <span className="badge badge-amber w-fit">Admin Only · Network-Only</span>
           <h1 className="page-title">Clawback & Payout Alerts Queue</h1>

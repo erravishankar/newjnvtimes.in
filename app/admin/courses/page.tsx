@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { AdminCoursesClient, type AdminCourseRow } from '../../../components/AdminCoursesClient';
+import { AdminNav } from '../../../components/AdminNav';
 import { getAdminAuth, getAdminDb } from '../../../lib/firebase-admin';
 
 export const dynamic = 'force-dynamic';
@@ -83,6 +84,7 @@ export default async function AdminCoursesPage() {
   return (
     <main className="page-shell">
       <div className="container" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+        <AdminNav />
         <header className="page-hero" style={{ marginBottom: 0 }}>
           <span className="badge badge-new w-fit">Admin Only · Network-Only</span>
           <h1 className="page-title">Admin Courses Catalog Management</h1>
