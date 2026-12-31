@@ -321,7 +321,7 @@ export function CoursesClient() {
 
                   <div className="no-print flex flex-wrap gap-2">
                     {enrolledIds.includes(c.slug) ? (
-                      <Link href="/student" className="btn btn-primary btn-sm">
+                      <Link href="/my-courses" className="btn btn-primary btn-sm">
                         <CheckCircle2 size={13} />
                         {isHi ? 'कोर्स खोलें' : 'Go to Course'}
                       </Link>

@@ -135,7 +135,7 @@ export function CourseDetailClient({ course }: { course: CourseItem }) {
             ) : null}
             <div className="no-print flex flex-col gap-2 pt-1">
               {enrolled ? (
-                <Link href="/student" className="btn btn-primary btn-sm justify-center">
+                <Link href="/my-courses" className="btn btn-primary btn-sm justify-center">
                   <CheckCircle2 size={14} />
                   {isHi ? 'कोर्स खोलें (Go to Course)' : 'Go to Course'}
                 </Link>
