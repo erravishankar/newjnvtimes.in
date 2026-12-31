@@ -3,10 +3,16 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { collection, getDocs, limit, orderBy, query, where } from 'firebase/firestore';
-import { AlertTriangle, Check, Copy, Lock, ShieldCheck, Sparkles, Wallet } from 'lucide-react';
+import { AlertTriangle, Check, Copy, Download, Lock, Printer, ShieldCheck, Sparkles, Wallet } from 'lucide-react';
 import { useLanguage } from '../app/components/LanguageProvider';
 import { useAuth } from './AuthProvider';
 import { db, isFirebaseReady } from '../lib/firebase';
+import {
+  buildMonthlyStatement,
+  downloadStatementCsv,
+  getCurrentStatementMonth,
+  printStatementView
+} from '../lib/affiliate-statement';
 import { computeNetPayoutPreview, sortClawbacksFifo } from '../lib/payout-preview';
 import type {
   AffiliateDashboardData,
@@ -19,10 +25,14 @@ const DEFAULT_MIN_THRESHOLD = 500;
 
 interface AffiliatePartnerDashboardProps {
   initialOpenClawbacks?: OpenClawbackItem[];
+  initialConversions?: ConversionRecord[];
+  initialStatementMonth?: string;
 }
 
 export function AffiliatePartnerDashboard({
-  initialOpenClawbacks = []
+  initialOpenClawbacks = [],
+  initialConversions = [],
+  initialStatementMonth
 }: AffiliatePartnerDashboardProps) {
   const { lang } = useLanguage();
   const { user, openModal } = useAuth();
@@ -31,6 +41,9 @@ export function AffiliatePartnerDashboard({
   const [data, setData] = useState<AffiliateDashboardData | null>(null);
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [statementMonth, setStatementMonth] = useState(
+    initialStatementMonth || getCurrentStatementMonth()
+  );
   const [payoutState, setPayoutState] = useState<'idle' | 'submitting' | 'ok' | 'error'>('idle');
   const [payoutMsg, setPayoutMsg] = useState('');
 
@@ -207,6 +220,17 @@ export function AffiliatePartnerDashboard({
   const minThreshold = data?.minPayoutThreshold ?? DEFAULT_MIN_THRESHOLD;
   const approvedBal = data?.approvedBalance ?? 0;
   const openClawbacks = data?.openClawbacks ?? initialOpenClawbacks;
+  const statementConversions =
+    initialConversions.length > (data?.conversions.length ?? 0)
+      ? initialConversions
+      : (data?.conversions ?? initialConversions);
+  const statementInput = {
+    code: data?.code || 'YOURCODE',
+    conversions: statementConversions,
+    openClawbacks,
+    payouts: data?.payouts ?? []
+  };
+  const statement = buildMonthlyStatement(statementInput, statementMonth);
   const preview = computeNetPayoutPreview(approvedBal, openClawbacks, minThreshold);
   const canRequestPayout = preview.meetsThreshold && payoutState !== 'submitting';
 
@@ -255,6 +279,87 @@ export function AffiliatePartnerDashboard({
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+      {/* Print-Only Monthly Statement Summary Header */}
+      <section
+        className="hidden print:block rounded-xl border p-4"
+        style={{ borderColor: '#cbd5e1' }}
+      >
+        <div className="flex items-start justify-between gap-4 border-b pb-2 mb-3">
+          <div>
+            <h1 className="text-lg font-bold">
+              JNVTimes Affiliate Statement — {statement.month}
+            </h1>
+            <p className="text-xs">
+              Partner Code: <strong>{statement.code}</strong> · Canonical:{' '}
+              https://jnvtimes.in/affiliate/dashboard
+            </p>
+          </div>
+          <span className="text-xs">Zero buyer PII included</span>
+        </div>
+        <div className="grid grid-cols-4 gap-3 text-xs">
+          <div>
+            <span className="block opacity-70">Gross</span>
+            <strong className="text-sm">₹{statement.grossCommission.toFixed(2)}</strong>
+          </div>
+          <div>
+            <span className="block opacity-70">Adjustments / Clawbacks</span>
+            <strong className="text-sm">-₹{statement.reversedOrClawbackTotal.toFixed(2)}</strong>
+          </div>
+          <div>
+            <span className="block opacity-70">Paid Out</span>
+            <strong className="text-sm">₹{statement.payoutsTotal.toFixed(2)}</strong>
+          </div>
+          <div>
+            <span className="block opacity-70">Net Activity</span>
+            <strong className="text-sm">₹{statement.netActivity.toFixed(2)}</strong>
+          </div>
+        </div>
+      </section>
+
+      {/* Monthly Statement Controls */}
+      <section className="panel-card glass print:hidden no-print">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-base font-bold">
+              {isHi ? 'मासिक कमीशन व भुगतान विवरण (Statement)' : 'Monthly Commission & Payout Statement'}
+            </h2>
+            <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+              {isHi
+                ? `माह ${statement.month}: सकल ₹${statement.grossCommission.toFixed(2)} · समायोजन -₹${statement.reversedOrClawbackTotal.toFixed(2)} · भुगतान ₹${statement.payoutsTotal.toFixed(2)} · शुद्ध ₹${statement.netActivity.toFixed(2)}`
+                : `${statement.month}: Gross ₹${statement.grossCommission.toFixed(2)} · Adjustments -₹${statement.reversedOrClawbackTotal.toFixed(2)} · Paid ₹${statement.payoutsTotal.toFixed(2)} · Net ₹${statement.netActivity.toFixed(2)}`}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 print:hidden no-print">
+            <input
+              type="month"
+              aria-label={isHi ? 'विवरण माह चुनें' : 'Select statement month'}
+              className="control-input min-h-[44px]"
+              style={{ width: 'auto' }}
+              value={statementMonth}
+              onChange={(e) => {
+                if (e.target.value) setStatementMonth(e.target.value);
+              }}
+            />
+            <button
+              type="button"
+              onClick={() => downloadStatementCsv(statementInput, statementMonth)}
+              className="btn btn-primary btn-sm min-h-[44px]"
+            >
+              <Download size={13} />
+              {isHi ? 'CSV निर्यात' : 'Export CSV'}
+            </button>
+            <button
+              type="button"
+              onClick={printStatementView}
+              className="btn btn-ghost btn-sm min-h-[44px]"
+            >
+              <Printer size={13} />
+              {isHi ? 'प्रिंट / PDF' : 'Print / PDF'}
+            </button>
+          </div>
+        </div>
+      </section>
+
       {/* KPI Grid */}
       <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <div className="panel-card glass">
