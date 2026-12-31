@@ -1,5 +1,6 @@
+import { Suspense } from 'react';
 import type { Metadata } from 'next';
-import { StoreClient } from '../../components/StoreClient';
+import { StoreCatalogClient } from '../../components/StoreCatalogClient';
 import {
   NAVODAYAN_MERCH_SEED,
   type NavodayanMerchItem
@@ -89,7 +90,9 @@ export default async function StorePage({
           <strong>no extra cost to you</strong>.
         </aside>
 
-        <StoreClient items={items} initialCategory={initialCategory} />
+        <Suspense fallback={<div className="panel-card glass text-sm">Loading store catalog...</div>}>
+          <StoreCatalogClient items={items} initialCategory={initialCategory} />
+        </Suspense>
       </div>
     </main>
   );
