@@ -15,6 +15,7 @@ const VALID_REF_RE = /^[A-Z0-9_-]{3,24}$/;
 
 export interface PayUTxOutcome {
   ok: true;
+  duplicate?: boolean;
   eventType: 'payment' | 'refund';
   effectiveStatus: 'paid' | 'failed' | 'refunded' | 'partially_refunded';
   couponIncremented?: boolean;
@@ -23,6 +24,8 @@ export interface PayUTxOutcome {
     | 'created'
     | 'skipped_self_referral'
     | 'skipped_existing'
+    | 'skipped_duplicate'
+    | 'partially_reversed'
     | 'reversed'
     | 'alert_created'
     | 'skipped_already_reversed';
@@ -39,6 +42,7 @@ export function isRefundPayload(payload: Record<string, string>): boolean {
     status === 'refund' ||
     status === 'refunded' ||
     status === 'partial_refund' ||
+    status === 'partially_refunded' ||
     status === 'refund.processed' ||
     Boolean((payload.refund_id || '').trim())
   );
@@ -74,13 +78,54 @@ export async function processPayUEventTransaction(
     const courseId = String(orderData.itemId || payload.udf2 || 'jnvst-prep');
 
     if (refundEvent) {
-      const refundId = (payload.refund_id || payload.mihpayid || `rf_${Date.now()}`).trim();
-      const rawRefundAmt = Number(payload.refund_amount || payload.amount || orderAmount);
-      const refundAmount = Number.isFinite(rawRefundAmt) && rawRefundAmt > 0 ? rawRefundAmt : orderAmount;
-      const isPartial =
-        (payload.status || '').toLowerCase() === 'partial_refund' ||
-        (orderAmount > 0 && refundAmount + 0.01 < orderAmount);
-      const effectiveStatus = isPartial ? 'partially_refunded' : 'refunded';
+      const refundId = (
+        payload.refund_id ||
+        payload.request_id ||
+        payload.bank_ref_num ||
+        payload.mihpayid ||
+        `rf_${Date.now()}`
+      ).trim();
+      const processedRefundIds = Array.isArray(orderData.processedRefundIds)
+        ? orderData.processedRefundIds.map((x: unknown) => String(x))
+        : [];
+
+      // Idempotency guard: ignore duplicate refund webhooks for the same refundId
+      if (processedRefundIds.includes(refundId)) {
+        const currentStatus =
+          String(orderData.status || '') === 'partially_refunded'
+            ? ('partially_refunded' as const)
+            : ('refunded' as const);
+        return {
+          ok: true as const,
+          duplicate: true,
+          eventType: 'refund' as const,
+          effectiveStatus: currentStatus,
+          commissionAction: 'skipped_duplicate' as const
+        };
+      }
+
+      const existingRefunded = Number(orderData.refundedAmount ?? 0);
+      const safeExistingRefunded =
+        Number.isFinite(existingRefunded) && existingRefunded > 0 ? existingRefunded : 0;
+      const remainingRefundable =
+        orderAmount > 0
+          ? Math.max(0, Number((orderAmount - safeExistingRefunded).toFixed(2)))
+          : 0;
+
+      const rawRefundAmt = Number(
+        payload.refund_amount || payload.amt || payload.amount || remainingRefundable
+      );
+      const parsedRefundAmt =
+        Number.isFinite(rawRefundAmt) && rawRefundAmt > 0 ? rawRefundAmt : remainingRefundable;
+      const refundAmount =
+        orderAmount > 0
+          ? Math.min(remainingRefundable, Number(parsedRefundAmt.toFixed(2)))
+          : Number(parsedRefundAmt.toFixed(2));
+      const newRefundedTotal = Number((safeExistingRefunded + refundAmount).toFixed(2));
+
+      const isFullRefund =
+        orderAmount > 0 ? newRefundedTotal >= orderAmount - 0.01 : true;
+      const effectiveStatus = isFullRefund ? 'refunded' : 'partially_refunded';
 
       tx.set(
         orderRef,
@@ -89,7 +134,9 @@ export async function processPayUEventTransaction(
           gateway: 'payu',
           status: effectiveStatus,
           refundId,
-          refundedAmount: Number(refundAmount.toFixed(2)),
+          processedRefundIds: [...processedRefundIds, refundId],
+          refundedAmount: newRefundedTotal,
+          lastRefundAt: nowIso,
           ...(source === 'webhook' ? { webhookReceivedAt: nowIso } : {}),
           updatedAt: nowIso
         },
@@ -117,38 +164,72 @@ export async function processPayUEventTransaction(
       }
 
       const commAmount = Number(comm.commissionAmount || 0);
+      const prevReversed = Number(comm.reversedAmount ?? 0);
+      const safePrevReversed =
+        Number.isFinite(prevReversed) && prevReversed > 0 ? prevReversed : 0;
       const ratio = orderAmount > 0 ? Math.min(1, refundAmount / orderAmount) : 1;
-      const reversedAmount = Number((commAmount * ratio).toFixed(2));
+      const reversalAmount = Number((commAmount * ratio).toFixed(2));
+      const newReversedTotal = Number((safePrevReversed + reversalAmount).toFixed(2));
 
+      // Case B: Commission is already locked or paid out -> create clawback & admin payoutAlert
       if (prevStatus === 'locked' || prevStatus === 'paid') {
-        const alertRef = db.collection('payoutAlerts').doc(`${txnid}_${refundId}`);
+        const clawbackId = `${txnid}_${refundId}`;
+        const clawbackRef = db.collection('affiliateClawbacks').doc(clawbackId);
+        const alertRef = db.collection('payoutAlerts').doc(clawbackId);
+        const affiliateId = typeof comm.affiliateId === 'string' ? comm.affiliateId : null;
+        const affiliateUserId =
+          typeof comm.affiliateUserId === 'string' ? comm.affiliateUserId : null;
+
+        tx.set(
+          clawbackRef,
+          {
+            id: clawbackId,
+            affiliateId,
+            affiliateUserId,
+            txnid,
+            refundId,
+            orderAmount,
+            refundAmount,
+            clawbackAmount: reversalAmount,
+            status: 'pending',
+            reason: isFullRefund ? 'full_refund' : 'partial_refund',
+            createdAt: nowIso
+          },
+          { merge: true }
+        );
+
         tx.set(
           alertRef,
           {
-            id: `${txnid}_${refundId}`,
+            id: clawbackId,
+            type: 'clawback_required',
             orderId: txnid,
+            txnid,
             commissionId: txnid,
             payoutId: typeof comm.payoutId === 'string' ? comm.payoutId : null,
-            affiliateId: typeof comm.affiliateId === 'string' ? comm.affiliateId : null,
-            affiliateUserId: typeof comm.affiliateUserId === 'string' ? comm.affiliateUserId : null,
+            affiliateId,
+            affiliateUserId,
             previousStatus: prevStatus,
-            reversedAmount,
+            amount: reversalAmount,
+            reversedAmount: reversalAmount,
             refundId,
             resolved: false,
             createdAt: nowIso
           },
           { merge: true }
         );
+
         tx.set(
           commRef,
           {
             clawbackRequired: true,
-            reversedAmount,
+            reversedAmount: newReversedTotal,
             refundId,
             updatedAt: nowIso
           },
           { merge: true }
         );
+
         return {
           ok: true as const,
           eventType: 'refund' as const,
@@ -157,22 +238,30 @@ export async function processPayUEventTransaction(
         };
       }
 
+      // Case A: Commission is still pending/approved (not locked or paid) -> proportional reversal
+      const remainingCommission = Math.max(0, Number((commAmount - reversalAmount).toFixed(2)));
+      const fullyReversed = isFullRefund || remainingCommission <= 0;
+
       tx.set(
         commRef,
         {
-          status: 'reversed',
-          reversedAmount,
+          status: fullyReversed ? 'reversed' : prevStatus || 'pending',
+          commissionAmount: fullyReversed ? 0 : remainingCommission,
+          reversedAmount: newReversedTotal,
           refundId,
-          reversedAt: nowIso,
+          ...(fullyReversed ? { reversedAt: nowIso } : {}),
           updatedAt: nowIso
         },
         { merge: true }
       );
+
       return {
         ok: true as const,
         eventType: 'refund' as const,
         effectiveStatus,
-        commissionAction: 'reversed' as const
+        commissionAction: fullyReversed
+          ? ('reversed' as const)
+          : ('partially_reversed' as const)
       };
     }
 
