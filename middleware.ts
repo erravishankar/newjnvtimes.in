@@ -1,7 +1,9 @@
-import { NextResponse, type NextRequest } from 'next/server';
+import { NextResponse, type NextFetchEvent, type NextRequest } from 'next/server';
 
 const REF_COOKIE = 'jnv_ref';
+const REF_CLICK_COOKIE = 'jnv_ref_clk';
 const REF_MAX_AGE = 60 * 60 * 24 * 30; // 30-day last-click attribution
+const REF_CLICK_DEDUP_AGE = 60 * 60 * 6; // 6-hour click deduplication per visitor
 const VALID_REF_RE = /^[A-Z0-9_-]{3,24}$/;
 
 async function sha256Hex(input: string): Promise<string> {
@@ -12,7 +14,7 @@ async function sha256Hex(input: string): Promise<string> {
     .join('');
 }
 
-export async function middleware(request: NextRequest) {
+export async function middleware(request: NextRequest, event: NextFetchEvent) {
   const reqHeaders = new Headers(request.headers);
   reqHeaders.set('x-pathname', request.nextUrl.pathname);
 
@@ -34,6 +36,30 @@ export async function middleware(request: NextRequest) {
     path: '/',
     maxAge: REF_MAX_AGE
   });
+
+  // Deduplicated click tracking via /api/affiliate/click
+  const prevClick = request.cookies.get(REF_CLICK_COOKIE)?.value || '';
+  if (prevClick !== normalized) {
+    response.cookies.set(REF_CLICK_COOKIE, normalized, {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: isHttps,
+      path: '/',
+      maxAge: REF_CLICK_DEDUP_AGE
+    });
+    try {
+      const clickUrl = new URL('/api/affiliate/click', request.url);
+      event.waitUntil(
+        fetch(clickUrl, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ refCode: normalized })
+        }).catch(() => undefined)
+      );
+    } catch {
+      // Non-blocking
+    }
+  }
 
   // Privacy-safe hashed click signature (never stores raw IP or PII)
   try {

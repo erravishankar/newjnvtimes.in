@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 import { CheckCircle2, Clock, Handshake, XCircle } from 'lucide-react';
 import { getAdminAuth, getAdminDb } from '../../lib/firebase-admin';
 import { AffiliateApplyForm } from '../../components/AffiliateApplyForm';
+import { CopyTextButton } from '../../components/CopyTextButton';
 
 export const dynamic = 'force-dynamic';
 
@@ -130,9 +131,11 @@ export default async function AffiliatePage() {
   }
 
   const code = String(affData?.code || '').trim().toUpperCase();
-  const referralUrl = `https://jnvtimes.in/courses?ref=${encodeURIComponent(code)}`;
+  const referralUrl = `https://jnvtimes.in/?ref=${encodeURIComponent(code)}`;
   const clickCount = Number(affData?.clickCount ?? 0);
-  const commissionRatePct = Math.round(Number(affData?.commissionRate ?? 0.2) * 100);
+  const rawRate = Number(affData?.commissionRate ?? 0.2);
+  const commissionRatePct =
+    rawRate > 0.5 && rawRate <= 50 ? Math.round(rawRate) : Math.round(rawRate * 100);
 
   const [commSnap, clawbackSnap] = await Promise.all([
     db
@@ -195,7 +198,8 @@ export default async function AffiliatePage() {
             <code style={{ color: 'var(--cyan-text)' }}>{referralUrl}</code>
           </p>
           <div className="flex flex-wrap gap-2">
-            <Link href="/affiliate/dashboard" className="btn btn-primary btn-sm">
+            <CopyTextButton text={referralUrl} label="Copy Referral Link" />
+            <Link href="/affiliate/dashboard" className="btn btn-ghost btn-sm">
               Full Payouts &amp; Monthly Statement
             </Link>
             <Link href="/affiliate/terms" className="btn btn-ghost btn-sm">

@@ -335,19 +335,30 @@ export async function processPayUEventTransaction(
 
     const codeRef = db.collection('affiliateCodes').doc(effectiveRefCode);
     const codeSnap = await tx.get(codeRef);
-    if (!codeSnap.exists) {
-      return {
-        ok: true as const,
-        eventType: 'payment' as const,
-        effectiveStatus: 'paid' as const,
-        couponIncremented,
-        commissionAction: 'none' as const
-      };
-    }
+    let affiliateUserId = '';
+    let affiliateId = '';
+    let affSnap: Awaited<ReturnType<typeof tx.get>> | null = null;
 
-    const codeData = codeSnap.data?.() || {};
-    const affiliateUserId = String(codeData.userId || '').trim();
-    const affiliateId = String(codeData.affiliateId || `aff_${affiliateUserId}`).trim();
+    if (codeSnap.exists) {
+      const codeData = codeSnap.data?.() || {};
+      affiliateUserId = String(codeData.userId || '').trim();
+      affiliateId = String(codeData.affiliateId || `aff_${affiliateUserId}`).trim();
+    } else {
+      const directAffRef = db.collection('affiliates').doc(effectiveRefCode);
+      const directAffSnap = await tx.get(directAffRef);
+      if (!directAffSnap.exists) {
+        return {
+          ok: true as const,
+          eventType: 'payment' as const,
+          effectiveStatus: 'paid' as const,
+          couponIncremented,
+          commissionAction: 'none' as const
+        };
+      }
+      affSnap = directAffSnap;
+      affiliateId = effectiveRefCode;
+      affiliateUserId = String(directAffSnap.data?.()?.userId || '').trim();
+    }
 
     if (affiliateUserId && buyerUserId && affiliateUserId === buyerUserId) {
       return {
@@ -359,8 +370,10 @@ export async function processPayUEventTransaction(
       };
     }
 
-    const affRef = db.collection('affiliates').doc(affiliateId);
-    const affSnap = await tx.get(affRef);
+    if (!affSnap) {
+      const affRef = db.collection('affiliates').doc(affiliateId);
+      affSnap = await tx.get(affRef);
+    }
     const affData = affSnap.exists ? affSnap.data?.() || {} : {};
     const affStatus = String(affData.status || '').trim().toLowerCase();
     if (
@@ -378,9 +391,13 @@ export async function processPayUEventTransaction(
     }
 
     const rawRate = Number(affData.commissionRate ?? DEFAULT_COMMISSION_RATE);
+    const normalizedRate =
+      Number.isFinite(rawRate) && rawRate > 0.5 && rawRate <= 50
+        ? rawRate / 100
+        : rawRate;
     const commissionRate =
-      Number.isFinite(rawRate) && rawRate >= 0 && rawRate <= 0.5
-        ? rawRate
+      Number.isFinite(normalizedRate) && normalizedRate >= 0 && normalizedRate <= 0.5
+        ? normalizedRate
         : DEFAULT_COMMISSION_RATE;
     const grossAmount = Number.isFinite(orderAmount) ? orderAmount : 0;
     const commissionAmount = Number((grossAmount * commissionRate).toFixed(2));
