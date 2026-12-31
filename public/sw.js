@@ -1,12 +1,12 @@
 /* ==========================================================================
-   JNV Times Service Worker — jnvtimes-sw-v11 (Next.js App Router + Spark Plan)
+   JNV Times Service Worker — jnvtimes-sw-v12 (Next.js App Router + Spark Plan)
    - Cache-First: /_next/static/**, /assets/**, fonts, icons, images
    - Network-First (with cache fallback): HTML page navigations (deploys appear immediately)
    - Stale-While-Revalidate: bundled JSON datasets
    - Network-Only: /api/** (incl. /api/ejnv-tutor), /admin*, Firebase Auth/Firestore
    ========================================================================== */
 
-const CACHE_VERSION = 'jnvtimes-sw-v11';
+const CACHE_VERSION = 'jnvtimes-sw-v12';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const PAGES_CACHE = `${CACHE_VERSION}-pages`;
 
@@ -78,6 +78,7 @@ function isNetworkOnlyPath(pathname) {
     pathname.startsWith('/affiliate/dashboard') ||
     pathname.startsWith('/checkout') ||
     pathname.startsWith('/payment') ||
+    pathname.startsWith('/orders') ||
     pathname === '/sw.js' ||
     pathname === '/ads.txt' ||
     pathname === '/robots.txt' ||

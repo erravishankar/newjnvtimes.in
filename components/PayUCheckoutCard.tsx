@@ -17,11 +17,20 @@ interface PayUCheckoutCardProps {
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_RE = /^\d{10}$/;
 
+const COUPON_ERROR_LABELS: Record<string, string> = {
+  coupon_not_found: 'Coupon code not found.',
+  coupon_inactive: 'This coupon is currently inactive.',
+  coupon_expired: 'This coupon has expired.',
+  coupon_usage_limit_reached: 'This coupon has reached its maximum usage limit.',
+  coupon_min_order_not_met: 'Order amount does not meet the minimum required for this coupon.',
+  coupon_item_not_eligible: 'This coupon is not valid for the selected item.',
+  coupon_invalid_config: 'This coupon is temporarily unavailable.'
+};
+
 export function PayUCheckoutCard({
   itemId,
   itemTitle,
   amount,
-  buyerUserId = '',
   defaultName = '',
   defaultEmail = '',
   defaultPhone = ''
@@ -29,6 +38,7 @@ export function PayUCheckoutCard({
   const [firstname, setFirstname] = useState(defaultName);
   const [email, setEmail] = useState(defaultEmail);
   const [phone, setPhone] = useState(defaultPhone);
+  const [couponCode, setCouponCode] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -53,6 +63,8 @@ export function PayUCheckoutCard({
       return;
     }
 
+    const cleanCoupon = couponCode.trim().toUpperCase();
+
     setLoading(true);
     try {
       const res = await fetch('/api/payu/initiate', {
@@ -60,12 +72,10 @@ export function PayUCheckoutCard({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           itemId,
-          itemTitle,
-          amount,
-          buyerUserId,
           firstname: cleanName,
           email: cleanEmail,
-          phone: cleanPhone
+          phone: cleanPhone,
+          couponCode: cleanCoupon || undefined
         })
       });
       const json = (await res.json()) as {
@@ -76,7 +86,8 @@ export function PayUCheckoutCard({
       };
 
       if (!res.ok || !json.ok || !json.actionUrl || !json.fields) {
-        setError(json.error || 'Could not initiate PayU payment. Please try again.');
+        const friendly = json.error ? (COUPON_ERROR_LABELS[json.error] || json.error) : '';
+        setError(friendly || 'Could not initiate PayU payment. Please try again.');
         setLoading(false);
         return;
       }
@@ -153,6 +164,24 @@ export function PayUCheckoutCard({
           value={phone}
           onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
         />
+      </div>
+
+      <div className="field">
+        <label className="field-label" htmlFor="payu-coupon">
+          Coupon Code (optional)
+        </label>
+        <input
+          id="payu-coupon"
+          type="text"
+          autoComplete="off"
+          className="control-input min-h-[44px]"
+          placeholder="e.g., JNV50"
+          value={couponCode}
+          onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
+        />
+        <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+          Discount is verified securely on the server at checkout.
+        </span>
       </div>
 
       {error && (

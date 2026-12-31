@@ -43,6 +43,9 @@ export interface AdminFirestoreLike {
         limit: (n: number) => { get: () => Promise<AdminQuerySnapshot> };
       };
     };
+    orderBy: (field: string, direction?: 'asc' | 'desc') => {
+      limit: (n: number) => { get: () => Promise<AdminQuerySnapshot> };
+    };
   };
   runTransaction: <T>(fn: (tx: AdminTxLike) => Promise<T>) => Promise<T>;
 }
