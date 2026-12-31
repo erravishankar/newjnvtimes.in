@@ -15,7 +15,14 @@ const VALID_STATUSES = [
 
 type StatusFilter = (typeof VALID_STATUSES)[number];
 
-const MAX_EXPORT_ROWS = 500;
+const DEFAULT_EXPORT_ROWS = 500;
+const MAX_EXPORT_ROWS = 1000;
+
+function parseExportLimit(raw: string | null): number {
+  const n = Number(raw);
+  if (!Number.isFinite(n) || n <= 0) return DEFAULT_EXPORT_ROWS;
+  return Math.min(MAX_EXPORT_ROWS, Math.max(1, Math.floor(n)));
+}
 
 function parseIsoMs(raw: string | null): number | null {
   if (!raw || !raw.trim()) return null;
@@ -74,14 +81,16 @@ export async function GET(req: NextRequest) {
     ? Date.parse(`${rawTo.trim()}T23:59:59.999Z`)
     : parseIsoMs(rawTo);
 
+  const exportLimit = parseExportLimit(url.searchParams.get('limit'));
+
   const snap =
     activeStatus === 'all'
-      ? await db.collection('orders').orderBy('createdAt', 'desc').limit(MAX_EXPORT_ROWS).get()
+      ? await db.collection('orders').orderBy('createdAt', 'desc').limit(exportLimit).get()
       : await db
           .collection('orders')
           .where('status', '==', activeStatus)
           .orderBy('createdAt', 'desc')
-          .limit(MAX_EXPORT_ROWS)
+          .limit(exportLimit)
           .get();
 
   let rows: OrderExportRow[] = snap.docs.map((doc) => {
@@ -127,12 +136,20 @@ export async function GET(req: NextRequest) {
   const dateStamp = new Date().toISOString().slice(0, 10);
   const filename = `jnvtimes-orders-${activeStatus}-${dateStamp}.csv`;
 
-  return new NextResponse(csv, {
+  const encoder = new TextEncoder();
+  const stream = new ReadableStream({
+    start(controller) {
+      controller.enqueue(encoder.encode(csv));
+      controller.close();
+    }
+  });
+
+  return new NextResponse(stream, {
     status: 200,
     headers: {
       'Content-Type': 'text/csv; charset=utf-8',
       'Content-Disposition': `attachment; filename="${filename}"`,
-      'Cache-Control': 'no-store',
+      'Cache-Control': 'private, no-store, max-age=0',
       'X-Content-Type-Options': 'nosniff'
     }
   });
