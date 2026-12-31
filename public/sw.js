@@ -6,7 +6,7 @@
    - Network-Only: /api/** (incl. /api/ejnv-tutor), /admin*, Firebase Auth/Firestore
    ========================================================================== */
 
-const CACHE_VERSION = 'jnvtimes-sw-v10';
+const CACHE_VERSION = 'jnvtimes-sw-v11';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const PAGES_CACHE = `${CACHE_VERSION}-pages`;
 
@@ -91,6 +91,7 @@ function isCoreSvrPath(pathname) {
     pathname === '/e-jnv' ||
     pathname === '/jnvst-prep' ||
     pathname.startsWith('/jnvst-prep/') ||
+    pathname.startsWith('/jnv/') ||
     pathname === '/notices' ||
     pathname === '/community' ||
     pathname === '/alerts' ||

@@ -1,4 +1,5 @@
 import { HomeClient } from '../components/HomeClient';
+import { AlertTicker } from '../components/AlertTicker';
 import { CURATED_RESOURCES } from '../data/jnv-resources';
 import { fetchAlumni, fetchNotices } from '../lib/firestore';
 import { getAllDirectorySchools, getDirectoryRegionSummaries } from '../lib/jnvDirectory';
@@ -12,6 +13,7 @@ export default async function HomePage() {
 
   return (
     <main className="page-shell">
+      <AlertTicker />
       <HomeClient
         notices={notices}
         regionSummaries={regionSummaries}

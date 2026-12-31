@@ -57,6 +57,27 @@ service cloud.firestore {
         && request.resource.data.message.size() <= 2000;
     }
 
+    // Spark-safe auth-gated exam attempts: users can only read/create their own records
+    match /exams/{examId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /questions/{questionId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /attempts/{attemptId} {
+      allow read: if request.auth != null && request.auth.uid == resource.data.userId;
+      allow create: if request.auth != null
+        && request.auth.uid == request.resource.data.userId
+        && request.resource.data.keys().hasAll(['userId', 'examId', 'score', 'timeTaken', 'submittedAt'])
+        && request.resource.data.score is number
+        && request.resource.data.timeTaken is number;
+      allow update, delete: if isAdmin();
+    }
+
     // Default deny everything else
     match /{document=**} {
       allow read, write: if false;

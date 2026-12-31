@@ -72,5 +72,23 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8
   }));
 
-  return [...staticRoutes, ...courseRoutes, ...schoolRoutes, ...noticeRoutes];
+  const slugPart = (s: string) =>
+    s.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  const seenDistrict = new Set<string>();
+  const districtRoutes: MetadataRoute.Sitemap = [];
+  for (const s of schools) {
+    const st = slugPart(s.state);
+    const dt = slugPart(s.district);
+    const key = `${st}/${dt}`;
+    if (!st || !dt || seenDistrict.has(key)) continue;
+    seenDistrict.add(key);
+    districtRoutes.push({
+      url: `${SITE_URL}/jnv/${key}`,
+      lastModified: s.lastVerified ? new Date(s.lastVerified) : now,
+      changeFrequency: 'monthly',
+      priority: 0.72
+    });
+  }
+
+  return [...staticRoutes, ...courseRoutes, ...schoolRoutes, ...districtRoutes, ...noticeRoutes];
 }
