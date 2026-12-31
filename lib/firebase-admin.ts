@@ -6,6 +6,7 @@
 
 interface AdminAuthLike {
   verifyIdToken: (token: string) => Promise<{ uid: string; admin?: boolean }>;
+  verifySessionCookie: (cookie: string, checkRevoked?: boolean) => Promise<{ uid: string; admin?: boolean }>;
 }
 
 interface AdminDocSnapshot {
@@ -36,6 +37,9 @@ export interface AdminFirestoreLike {
     where: (field: string, op: string, value: unknown) => {
       limit: (n: number) => { get: () => Promise<AdminQuerySnapshot> };
       where: (f2: string, op2: string, v2: unknown) => {
+        limit: (n: number) => { get: () => Promise<AdminQuerySnapshot> };
+      };
+      orderBy: (field: string, direction?: 'asc' | 'desc') => {
         limit: (n: number) => { get: () => Promise<AdminQuerySnapshot> };
       };
     };

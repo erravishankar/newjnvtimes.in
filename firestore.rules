@@ -180,6 +180,11 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // Clawback / refund payout alerts (admin-only read/write)
+    match /payoutAlerts/{alertId} {
+      allow read, write: if isAdmin();
+    }
+
     // Default deny everything else
     match /{document=**} {
       allow read, write: if false;
