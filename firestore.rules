@@ -175,6 +175,11 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // Immutable read-only payout reconciliation audit reports (Admin SDK / server only)
+    match /payoutAuditReports/{reportId} {
+      allow read, write: if false;
+    }
+
     // Immutable payout batch CSV export audit logs (Admin SDK / server only)
     match /payoutExportLogs/{logId} {
       allow read, write: if false;
