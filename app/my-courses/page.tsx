@@ -243,7 +243,7 @@ export default async function MyCoursesPage({
 
                 <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3" style={{ borderColor: 'var(--border-subtle)' }}>
                   <Link
-                    href={`/courses/${encodeURIComponent(item.slug)}`}
+                    href={`/courses/${encodeURIComponent(item.slug)}/learn`}
                     className="btn btn-primary btn-sm inline-flex items-center gap-1.5"
                   >
                     <span>Start / Continue Course</span>

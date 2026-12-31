@@ -258,6 +258,14 @@ service cloud.firestore {
     match /courses/{courseId} {
       allow read: if resource.data.active != false || isAdmin();
       allow write: if false;
+
+      match /lessons/{lessonId} {
+        allow read: if isAdmin() || (
+          isSignedIn() &&
+          get(/databases/$(database)/documents/enrollments/$(request.auth.uid + '_' + courseId)).data.status == 'active'
+        );
+        allow write: if false;
+      }
     }
 
     // Coupons (admin read-only; Admin SDK writes only)

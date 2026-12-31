@@ -78,6 +78,7 @@ function isNetworkOnlyPath(pathname) {
     pathname.startsWith('/affiliate') ||
     pathname.startsWith('/cart') ||
     pathname.startsWith('/my-courses') ||
+    (pathname.startsWith('/courses/') && pathname.endsWith('/learn')) ||
     pathname.startsWith('/checkout') ||
     pathname.startsWith('/payment') ||
     pathname.startsWith('/orders') ||
