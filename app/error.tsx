@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect } from 'react';
 import { useLanguage } from './components/LanguageProvider';
 
-export default function GlobalError({
+export default function RouteError({
   error,
   reset
 }: {
@@ -14,24 +14,29 @@ export default function GlobalError({
   const { t } = useLanguage();
 
   useEffect(() => {
-    console.error('JNV Times route error:', error);
-  }, [error]);
+    console.error('Route error digest:', error.digest || 'none');
+  }, [error.digest]);
 
   return (
     <main className="page-shell">
       <div className="container" style={{ maxWidth: 520, textAlign: 'center' }}>
-        <div className="panel-card glass" style={{ padding: 36, alignItems: 'center' }}>
+        <div className="panel-card glass" style={{ padding: 36, alignItems: 'center', gap: 14 }}>
           <span className="badge badge-urgent">{t('error.badge')}</span>
           <h1 className="page-title" style={{ fontSize: '1.85rem' }}>
             {t('error.title')}
           </h1>
           <p className="panel-desc">{t('error.desc')}</p>
+          {error.digest ? (
+            <p className="font-mono text-xs" style={{ color: 'var(--text-muted)' }}>
+              Reference ID: {error.digest}
+            </p>
+          ) : null}
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, justifyContent: 'center' }}>
             <button type="button" className="btn btn-primary btn-sm" onClick={() => reset()}>
-              {t('error.retry')}
+              Try Again
             </button>
             <Link href="/" className="btn btn-ghost btn-sm">
-              {t('error.home')}
+              Return Home
             </Link>
           </div>
         </div>
