@@ -1,0 +1,240 @@
+import crypto from 'node:crypto';
+import { cookies } from 'next/headers';
+import { NextResponse } from 'next/server';
+import { getAdminAuth, getAdminDb } from '../../../../lib/firebase-admin';
+import {
+  CANONICAL_SITE_URL,
+  createPayURequestHash,
+  formatPayUAmount,
+  getPayUConfig
+} from '../../../../lib/payu';
+import {
+  evaluateCoupon,
+  normalizeCouponCode,
+  type CouponDoc,
+  type PriceBreakdown
+} from '../../../../lib/payu-coupons';
+
+export const dynamic = 'force-dynamic';
+
+const VALID_REF_RE = /^[A-Z0-9_-]{3,24}$/;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PHONE_RE = /^\d{10}$/;
+
+interface InitiateBody {
+  itemId?: string;
+  firstname?: string;
+  email?: string;
+  phone?: string;
+  couponCode?: string;
+  // Intentionally ignored if sent by client: amount, discountAmount, itemTitle, buyerUserId
+}
+
+export async function POST(req: Request) {
+  // 1. Require authenticated __session cookie and bind buyerUserId strictly to decoded.uid
+  const jar = await cookies();
+  const sessionCookie = jar.get('__session')?.value || '';
+  if (!sessionCookie) {
+    return NextResponse.json(
+      { ok: false, error: 'unauthorized' },
+      { status: 401, headers: { 'Cache-Control': 'no-store' } }
+    );
+  }
+
+  const adminAuth = await getAdminAuth();
+  const db = await getAdminDb();
+  if (!adminAuth || !db) {
+    return NextResponse.json(
+      { ok: false, error: 'admin_sdk_unconfigured' },
+      { status: 503, headers: { 'Cache-Control': 'no-store' } }
+    );
+  }
+
+  let buyerUserId = '';
+  try {
+    const decoded = await adminAuth.verifySessionCookie(sessionCookie, true);
+    buyerUserId = decoded.uid;
+  } catch {
+    return NextResponse.json(
+      { ok: false, error: 'unauthorized' },
+      { status: 401, headers: { 'Cache-Control': 'no-store' } }
+    );
+  }
+
+  const config = getPayUConfig();
+  if (!config) {
+    return NextResponse.json(
+      { ok: false, error: 'payu_unconfigured' },
+      { status: 503, headers: { 'Cache-Control': 'no-store' } }
+    );
+  }
+
+  // 2. Parse strictly allowed buyer/item fields (ignore client amount, itemTitle, buyerUserId)
+  let body: InitiateBody;
+  try {
+    body = (await req.json()) as InitiateBody;
+  } catch {
+    return NextResponse.json(
+      { ok: false, error: 'Invalid JSON payload.' },
+      { status: 400, headers: { 'Cache-Control': 'no-store' } }
+    );
+  }
+
+  const itemId = typeof body.itemId === 'string' ? body.itemId.trim().slice(0, 100) : '';
+  const firstname = typeof body.firstname === 'string' ? body.firstname.trim().slice(0, 60) : '';
+  const email = typeof body.email === 'string' ? body.email.trim().slice(0, 120) : '';
+  const phone = typeof body.phone === 'string' ? body.phone.replace(/\D/g, '').slice(-10) : '';
+
+  if (!itemId) {
+    return NextResponse.json(
+      { ok: false, error: 'itemId is required.' },
+      { status: 400, headers: { 'Cache-Control': 'no-store' } }
+    );
+  }
+  if (firstname.length < 2) {
+    return NextResponse.json(
+      { ok: false, error: 'Valid full name is required.' },
+      { status: 400, headers: { 'Cache-Control': 'no-store' } }
+    );
+  }
+  if (!EMAIL_RE.test(email)) {
+    return NextResponse.json(
+      { ok: false, error: 'Valid email address is required.' },
+      { status: 400, headers: { 'Cache-Control': 'no-store' } }
+    );
+  }
+  if (!PHONE_RE.test(phone)) {
+    return NextResponse.json(
+      { ok: false, error: 'Valid 10-digit phone number is required.' },
+      { status: 400, headers: { 'Cache-Control': 'no-store' } }
+    );
+  }
+
+  // 3. Authoritative server-side Firestore price & title lookup
+  const itemSnap = await db.collection('courses').doc(itemId).get();
+  if (!itemSnap.exists) {
+    return NextResponse.json(
+      { ok: false, error: 'item_not_found' },
+      { status: 404, headers: { 'Cache-Control': 'no-store' } }
+    );
+  }
+
+  const itemData = itemSnap.data() || {};
+  const authoritativePrice = Number(itemData.price ?? 0);
+  if (
+    itemData.active === false ||
+    !Number.isFinite(authoritativePrice) ||
+    authoritativePrice <= 0
+  ) {
+    return NextResponse.json(
+      { ok: false, error: 'item_unavailable' },
+      { status: 400, headers: { 'Cache-Control': 'no-store' } }
+    );
+  }
+
+  const itemTitle = String(itemData.title || itemId).trim().slice(0, 100);
+  const originalAmount = Number(formatPayUAmount(authoritativePrice));
+
+  // 4. Optional server-side coupon validation (never trust client discountAmount/amount)
+  let priceBreakdown: PriceBreakdown = {
+    originalAmount,
+    couponCode: null,
+    discountAmount: 0,
+    finalAmount: originalAmount
+  };
+  const requestedCoupon = normalizeCouponCode(body.couponCode);
+  if (requestedCoupon) {
+    const couponSnap = await db.collection('coupons').doc(requestedCoupon).get();
+    const couponEval = evaluateCoupon(
+      originalAmount,
+      itemId,
+      requestedCoupon,
+      couponSnap.exists ? ((couponSnap.data() || {}) as CouponDoc) : null
+    );
+    if (!couponEval.ok) {
+      return NextResponse.json(
+        { ok: false, error: couponEval.reason },
+        { status: 400, headers: { 'Cache-Control': 'no-store' } }
+      );
+    }
+    priceBreakdown = couponEval.breakdown;
+  }
+
+  const appliedCoupon = priceBreakdown.couponCode ?? '';
+  const amountStr = formatPayUAmount(priceBreakdown.finalAmount);
+
+  // 5. Read HttpOnly `jnv_ref` affiliate attribution cookie server-side
+  const rawCookie = jar.get('jnv_ref')?.value || '';
+  const cleanedRef = rawCookie.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+  const refCode = VALID_REF_RE.test(cleanedRef) ? cleanedRef : '';
+
+  const random3 = crypto.randomInt(100, 1000);
+  const txnid = `JNV${Date.now()}${random3}`;
+  const nowIso = new Date().toISOString();
+  const callbackUrl = `${CANONICAL_SITE_URL}/api/payu/callback`;
+
+  await db.collection('orders').doc(txnid).set({
+    id: txnid,
+    txnid,
+    gateway: 'payu',
+    status: 'pending',
+    itemId,
+    itemTitle,
+    originalAmount: priceBreakdown.originalAmount,
+    couponCode: priceBreakdown.couponCode,
+    discountAmount: priceBreakdown.discountAmount,
+    amount: Number(amountStr),
+    currency: 'INR',
+    buyerUserId,
+    refCode: refCode || null,
+    createdAt: nowIso,
+    updatedAt: nowIso
+  });
+
+  // 6. Sign PayU SHA-512 request hash using server-verified values ONLY
+  const hash = createPayURequestHash(
+    {
+      key: config.key,
+      txnid,
+      amount: amountStr,
+      productinfo: itemTitle,
+      firstname,
+      email,
+      udf1: refCode,
+      udf2: itemId,
+      udf3: buyerUserId,
+      udf4: appliedCoupon,
+      udf5: ''
+    },
+    config.salt
+  );
+
+  const fields: Record<string, string> = {
+    key: config.key,
+    txnid,
+    amount: amountStr,
+    productinfo: itemTitle,
+    firstname,
+    email,
+    phone,
+    surl: callbackUrl,
+    furl: callbackUrl,
+    udf1: refCode,
+    udf2: itemId,
+    udf3: buyerUserId,
+    udf4: appliedCoupon,
+    udf5: '',
+    hash
+  };
+
+  return NextResponse.json(
+    {
+      ok: true,
+      txnid,
+      actionUrl: config.baseUrl,
+      priceBreakdown,
+      fields
+    },
+    { status: 200, headers: { 'Cache-Control': 'no-store' } }
+  );
+}

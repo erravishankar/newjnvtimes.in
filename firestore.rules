@@ -150,10 +150,11 @@ service cloud.firestore {
         && request.resource.data.question.size() <= 600;
     }
 
-    // Course Affiliate Program (owner read-only; server/admin write-only)
+    // Zero-trust financial, coupon, order, affiliate, payout, clawback & audit rules
+    // (All writes exclusively via Firebase Admin SDK server-side)
     match /affiliates/{affiliateId} {
-      allow read: if isAdmin() || isOwner(resource.data.userId);
-      allow create, update, delete: if isAdmin();
+      allow read: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow write: if false;
     }
 
     match /referralClicks/{clickId} {
@@ -161,13 +162,13 @@ service cloud.firestore {
     }
 
     match /affiliateCommissions/{commissionId} {
-      allow read: if isAdmin() || isOwner(resource.data.affiliateUserId);
-      allow create, update, delete: if isAdmin();
+      allow read: if isAdmin() || (isSignedIn() && resource.data.affiliateUserId == request.auth.uid);
+      allow write: if false;
     }
 
-    match /payoutRequests/{requestId} {
-      allow read: if isAdmin() || isOwner(resource.data.affiliateUserId);
-      allow create, update, delete: if isAdmin();
+    match /payoutRequests/{payoutId} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.affiliateUserId == request.auth.uid);
+      allow write: if false;
     }
 
     // Immutable payout settlement audit logs (Admin SDK / server only)
@@ -195,31 +196,51 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
-    // Clawback / refund payout alerts (admin-only read/write)
+    // Clawback / refund payout alerts (admin read-only; Admin SDK writes only)
     match /payoutAlerts/{alertId} {
-      allow read, write: if isAdmin();
+      allow read: if isAdmin();
+      allow write: if false;
     }
 
-    // Carry-forward affiliate clawback debit ledger (owner read-only, server/Admin SDK write-only)
+    // Carry-forward affiliate clawback debit ledger (owner/admin read-only; Admin SDK writes only)
     match /affiliateClawbacks/{clawbackId} {
-      allow read: if isAdmin() || isOwner(resource.data.affiliateUserId);
-      allow create, update, delete: if false;
+      allow read: if isAdmin() || (isSignedIn() && resource.data.affiliateUserId == request.auth.uid);
+      allow write: if false;
     }
 
-    // Affiliate applications (owner/admin read-only; Server Action / Admin SDK write-only)
-    match /affiliateApplications/{appId} {
-      allow read: if isAdmin() || isOwner(resource.data.userId);
-      allow create, update, delete: if false;
+    // Affiliate applications (owner/admin read-only; Admin SDK writes only)
+    match /affiliateApplications/{applicationId} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow write: if false;
     }
 
-    // Unique affiliate code lock index (Server Action / Admin SDK only)
+    // Unique affiliate code lock index (admin read-only; Admin SDK writes only)
     match /affiliateCodes/{code} {
-      allow read, write: if false;
+      allow read: if isAdmin();
+      allow write: if false;
     }
 
     // Immutable affiliate application rejection audit log (Admin SDK / server only)
     match /affiliateApplicationAudits/{auditId} {
       allow read, write: if false;
+    }
+
+    // Course catalog (public read when active; Admin SDK writes only)
+    match /courses/{courseId} {
+      allow read: if resource.data.active != false || isAdmin();
+      allow write: if false;
+    }
+
+    // Coupons (admin read-only; Admin SDK writes only)
+    match /coupons/{couponCode} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    // PayU orders (owner/admin read-only; Admin SDK writes only)
+    match /orders/{orderId} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.buyerUserId == request.auth.uid);
+      allow write: if false;
     }
 
     // Default deny everything else

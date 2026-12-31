@@ -1,0 +1,175 @@
+/* ==========================================================================
+   PayU Payment Gateway SHA-512 Helper (/lib/payu.ts)
+   - Strictly server-side secrets: PAYU_MERCHANT_KEY, PAYU_MERCHANT_SALT.
+   - Never expose PAYU_MERCHANT_SALT via NEXT_PUBLIC_*.
+   - Uses crypto.timingSafeEqual to prevent hash timing side-channels.
+   ========================================================================== */
+
+import crypto from 'node:crypto';
+
+export const CANONICAL_SITE_URL = 'https://jnvtimes.in';
+export const DEFAULT_PAYU_BASE_URL = 'https://secure.payu.in/_payment';
+
+export interface PayUConfig {
+  key: string;
+  salt: string;
+  baseUrl: string;
+  siteUrl: string;
+}
+
+export function getPayUConfig(): PayUConfig | null {
+  const key = (process.env.PAYU_MERCHANT_KEY || '').trim();
+  const salt = (process.env.PAYU_MERCHANT_SALT || '').trim();
+  if (!key || !salt) return null;
+  const rawBase = (process.env.PAYU_BASE_URL || DEFAULT_PAYU_BASE_URL).trim();
+  const rawSite = (process.env.NEXT_PUBLIC_SITE_URL || CANONICAL_SITE_URL).trim();
+  const siteUrl = rawSite.startsWith('https://jnvtimes.in')
+    ? rawSite.replace(/\/+$/, '')
+    : CANONICAL_SITE_URL;
+  return {
+    key,
+    salt,
+    baseUrl: rawBase || DEFAULT_PAYU_BASE_URL,
+    siteUrl
+  };
+}
+
+export interface PayURequestHashParams {
+  key: string;
+  txnid: string;
+  amount: string;
+  productinfo: string;
+  firstname: string;
+  email: string;
+  udf1?: string;
+  udf2?: string;
+  udf3?: string;
+  udf4?: string;
+  udf5?: string;
+}
+
+/**
+ * PayU Forward Hash Formula:
+ * key|txnid|amount|productinfo|firstname|email|udf1|udf2|udf3|udf4|udf5||||||SALT
+ */
+export function createPayURequestHash(
+  params: PayURequestHashParams,
+  salt: string
+): string {
+  const seq = [
+    params.key,
+    params.txnid,
+    params.amount,
+    params.productinfo,
+    params.firstname,
+    params.email,
+    params.udf1 || '',
+    params.udf2 || '',
+    params.udf3 || '',
+    params.udf4 || '',
+    params.udf5 || '',
+    '',
+    '',
+    '',
+    '',
+    '',
+    salt
+  ].join('|');
+
+  return crypto.createHash('sha512').update(seq, 'utf8').digest('hex').toLowerCase();
+}
+
+/**
+ * PayU Reverse Hash Formula:
+ * [additionalCharges|]SALT|status||||||udf5|udf4|udf3|udf2|udf1|email|firstname|productinfo|amount|txnid|key
+ */
+export function computePayUResponseHash(
+  payload: Record<string, string>,
+  salt: string
+): string {
+  const baseParts = [
+    salt,
+    payload.status || '',
+    '',
+    '',
+    '',
+    '',
+    '',
+    payload.udf5 || '',
+    payload.udf4 || '',
+    payload.udf3 || '',
+    payload.udf2 || '',
+    payload.udf1 || '',
+    payload.email || '',
+    payload.firstname || '',
+    payload.productinfo || '',
+    payload.amount || '',
+    payload.txnid || '',
+    payload.key || ''
+  ];
+  if (payload.additionalCharges) {
+    baseParts.unshift(payload.additionalCharges);
+  }
+  return crypto
+    .createHash('sha512')
+    .update(baseParts.join('|'), 'utf8')
+    .digest('hex')
+    .toLowerCase();
+}
+
+export function verifyPayUResponseHash(
+  payload: Record<string, string>,
+  saltOverride?: string
+): boolean {
+  const salt = (saltOverride ?? process.env.PAYU_MERCHANT_SALT ?? '').trim();
+  const received = (payload.hash || '').trim().toLowerCase();
+  if (!salt || !received || !/^[a-f0-9]{128}$/.test(received)) {
+    return false;
+  }
+  const expected = computePayUResponseHash(payload, salt);
+  const bufA = Buffer.from(received, 'utf8');
+  const bufB = Buffer.from(expected, 'utf8');
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+}
+
+export function formatPayUAmount(amount: number): string {
+  return Number(amount).toFixed(2);
+}
+
+export function generatePayUTxnId(prefix = 'JNV'): string {
+  const rand = crypto.randomBytes(4).toString('hex').toUpperCase();
+  return `${prefix}${Date.now().toString(36).toUpperCase()}${rand}`.slice(0, 30);
+}
+
+export async function parseBodyToRecord(req: Request): Promise<Record<string, string>> {
+  const contentType = (req.headers.get('content-type') || '').toLowerCase();
+  const out: Record<string, string> = {};
+
+  if (contentType.includes('application/json')) {
+    const json = (await req.json().catch(() => ({}))) as Record<string, unknown>;
+    for (const [k, v] of Object.entries(json || {})) {
+      out[k] = v === null || v === undefined ? '' : String(v);
+    }
+    return out;
+  }
+
+  const rawText = await req.text();
+  if (contentType.includes('application/x-www-form-urlencoded') || rawText.includes('=')) {
+    const params = new URLSearchParams(rawText);
+    params.forEach((value, key) => {
+      out[key] = value;
+    });
+    return out;
+  }
+
+  try {
+    const json = JSON.parse(rawText) as Record<string, unknown>;
+    for (const [k, v] of Object.entries(json || {})) {
+      out[k] = v === null || v === undefined ? '' : String(v);
+    }
+  } catch {
+    // Empty/unparseable body returns {}
+  }
+  return out;
+}

@@ -47,12 +47,18 @@ export interface AdminFirestoreLike {
   runTransaction: <T>(fn: (tx: AdminTxLike) => Promise<T>) => Promise<T>;
 }
 
+interface AdminFieldValueLike {
+  increment: (n: number) => unknown;
+}
+
 interface AdminModuleLike {
   apps: unknown[];
   initializeApp: (opts?: unknown) => unknown;
   credential: { cert: (json: unknown) => unknown };
   auth: (app?: unknown) => AdminAuthLike;
-  firestore: (app?: unknown) => AdminFirestoreLike;
+  firestore: ((app?: unknown) => AdminFirestoreLike) & {
+    FieldValue?: AdminFieldValueLike;
+  };
 }
 
 let cachedApp: unknown | null = null;
@@ -88,4 +94,10 @@ export async function getAdminDb(): Promise<AdminFirestoreLike | null> {
   const app = await getAdminApp();
   if (!app || !cachedAdmin) return null;
   return cachedAdmin.firestore(app);
+}
+
+export async function getAdminFieldValue(): Promise<AdminFieldValueLike | null> {
+  const app = await getAdminApp();
+  if (!app || !cachedAdmin?.firestore?.FieldValue) return null;
+  return cachedAdmin.firestore.FieldValue;
 }
