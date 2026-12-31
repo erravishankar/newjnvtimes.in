@@ -1,5 +1,6 @@
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
+import { getCourseBySlug } from '../../../data/courses-catalog';
 import { getAdminAuth, getAdminDb } from '../../../lib/firebase-admin';
 
 export const dynamic = 'force-dynamic';
@@ -76,13 +77,22 @@ async function resolveCartItems(
 
   return items.map((item, idx) => {
     const snap = snaps[idx];
-    const d = snap && snap.exists ? snap.data?.() || {} : {};
+    const staticCourse =
+      (!snap || !snap.exists) && item.itemType === 'course'
+        ? getCourseBySlug(item.itemId)
+        : undefined;
+    const d =
+      snap && snap.exists
+        ? snap.data?.() || {}
+        : staticCourse
+          ? { title: staticCourse.titleEn, price: staticCourse.priceInr, active: true }
+          : {};
     const price = Number(d.price ?? 0);
     const stock =
       item.itemType === 'product' && d.stock !== undefined && d.stock !== null
         ? Math.max(0, Math.floor(Number(d.stock)))
         : null;
-    const active = Boolean(snap && snap.exists && d.active !== false && price > 0);
+    const active = Boolean(((snap && snap.exists) || staticCourse) && d.active !== false && price > 0);
     return {
       itemId: item.itemId,
       itemType: item.itemType,

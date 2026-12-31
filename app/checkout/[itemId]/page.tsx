@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { cookies } from 'next/headers';
 import { notFound, redirect } from 'next/navigation';
 import { PayUCheckoutCard } from '../../../components/PayUCheckoutCard';
+import { getCourseBySlug } from '../../../data/courses-catalog';
 import { getAdminAuth, getAdminDb } from '../../../lib/firebase-admin';
 
 export const dynamic = 'force-dynamic';
@@ -34,7 +35,7 @@ export default async function CheckoutPage({ params }: { params: Params }) {
   const cookieStore = await cookies();
   const sessionCookie = cookieStore.get('__session')?.value;
   if (!sessionCookie) {
-    redirect(`/admin/login?next=${encodeURIComponent(`/checkout/${cleanItemId}`)}`);
+    redirect(`/login?next=${encodeURIComponent(`/checkout/${cleanItemId}`)}`);
   }
 
   const adminAuth = await getAdminAuth();
@@ -74,16 +75,24 @@ export default async function CheckoutPage({ params }: { params: Params }) {
     defaultEmail = decoded.email ?? '';
     defaultPhone = (decoded.phone_number ?? '').replace(/^\+91/, '').replace(/\D/g, '');
   } catch {
-    redirect(`/admin/login?next=${encodeURIComponent(`/checkout/${cleanItemId}`)}`);
+    redirect(`/login?next=${encodeURIComponent(`/checkout/${cleanItemId}`)}`);
   }
 
-  // 2. Load authoritative item & price from Firestore `courses` collection
+  // 2. Load authoritative item & price from Firestore `courses` collection (fallback to static catalog)
   const itemSnap = await db.collection('courses').doc(cleanItemId).get();
-  if (!itemSnap.exists) {
+  const staticCourse = !itemSnap.exists ? getCourseBySlug(cleanItemId) : undefined;
+  if (!itemSnap.exists && !staticCourse) {
     notFound();
   }
 
-  const item = (itemSnap.data() || {}) as CatalogItem;
+  const item = (itemSnap.exists
+    ? itemSnap.data() || {}
+    : {
+        title: staticCourse?.titleEn,
+        price: staticCourse?.priceInr,
+        active: true,
+        description: staticCourse?.subtitleEn
+      }) as CatalogItem;
   const price = Number(item.price ?? 0);
 
   if (item.active === false || Number.isNaN(price) || price <= 0) {

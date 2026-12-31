@@ -438,6 +438,26 @@ export const COURSES_CATALOG: CourseItem[] = [
     syllabusHi: ['Git + Next.js वीकेंड स्प्रिंट', 'Excel + Power BI डैशबोर्ड', 'JNVST OMR स्पीड क्लिनिक', 'टेस्ट सीरीज़ व पोर्टफोलियो समीक्षा'],
     outcomesEn: ['High-impact skill or exam jump in 14 days'],
     outcomesHi: ['14 दिनों में ठोस कौशल या परीक्षा सुधार']
+  },
+  {
+    slug: 'jnvst-short-notes-test',
+    track: 'jnvst-olympiad',
+    category: 'JNVST / Entrance',
+    titleEn: 'JNVST Short Notes & Formula Pack (Test)',
+    titleHi: 'JNVST शॉर्ट नोट्स व फ़ॉर्मूला पैक (टेस्ट)',
+    subtitleEn: 'Concise bilingual short notes, arithmetic shortcuts & mental ability tricks (₹1 PayU live test pack).',
+    subtitleHi: 'संक्षिप्त द्विभाषी शॉर्ट नोट्स, गणित शॉर्टकट व मानसिक योग्यता ट्रिक्स (₹1 PayU टेस्ट पैक)।',
+    durationEn: 'Instant PDF · Lifetime Access',
+    durationHi: 'तुरंत PDF · लाइफटाइम एक्सेस',
+    mode: 'Recorded',
+    priceInr: 1,
+    mrpInr: 999,
+    currency: 'INR',
+    isFreePreview: false,
+    syllabusEn: ['Arithmetic Formula Sheet', 'Mental Ability 10-Type Patterns', 'Hindi & English Grammar Capsules'],
+    syllabusHi: ['अंकगणित फ़ॉर्मूला शीट', 'मानसिक योग्यता 10-प्रकार पैटर्न', 'हिंदी व अंग्रेज़ी व्याकरण कैप्सूल'],
+    outcomesEn: ['Fast last-week revision', 'Verified PayU ₹1 live checkout'],
+    outcomesHi: ['अंतिम सप्ताह का तेज़ रिवीज़न', 'PayU ₹1 लाइव टेस्टिंग']
   }
 ];
 

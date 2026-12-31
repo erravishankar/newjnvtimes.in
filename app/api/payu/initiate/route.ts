@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
+import { getCourseBySlug } from '../../../../data/courses-catalog';
 import { hashVisitorSignal } from '../../../../lib/attributionGuard';
 import { getAdminAuth, getAdminDb } from '../../../../lib/firebase-admin';
 import {
@@ -160,13 +161,19 @@ export async function POST(req: Request) {
   for (const reqItem of requestedItems) {
     const col = reqItem.itemType === 'product' ? 'products' : 'courses';
     const snap = await db.collection(col).doc(reqItem.itemId).get();
-    if (!snap.exists) {
+    const staticCourse =
+      !snap.exists && reqItem.itemType === 'course'
+        ? getCourseBySlug(reqItem.itemId)
+        : undefined;
+    if (!snap.exists && !staticCourse) {
       return NextResponse.json(
         { ok: false, error: 'item_not_found' },
         { status: 404, headers: { 'Cache-Control': 'no-store' } }
       );
     }
-    const itemData = snap.data() || {};
+    const itemData = snap.exists
+      ? snap.data() || {}
+      : { title: staticCourse?.titleEn, price: staticCourse?.priceInr, active: true };
     const unitPrice = Number(itemData.price ?? 0);
     if (itemData.active === false || !Number.isFinite(unitPrice) || unitPrice <= 0) {
       return NextResponse.json(
