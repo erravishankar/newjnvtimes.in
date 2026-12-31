@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { Plus, Power, Trash2 } from 'lucide-react';
 import type { NavodayanMerchItem } from '../data/navodayanMerch';
+import { PartnerProductCsvImport } from './PartnerProductCsvImport';
 import {
   deletePartnerProductAction,
   togglePartnerProductActiveAction,
@@ -64,6 +65,7 @@ export function AdminStoreClient({ items }: { items: NavodayanMerchItem[] }) {
 
   return (
     <div className="flex flex-col gap-5">
+      <PartnerProductCsvImport />
       <form onSubmit={handleSubmit} className="panel-card glass flex flex-col gap-3">
         <h2 className="inline-flex items-center gap-2 text-base font-bold">
           <Plus size={16} style={{ color: 'var(--cyan-text)' }} />
