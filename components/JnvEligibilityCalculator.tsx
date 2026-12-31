@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { CalendarCheck } from 'lucide-react';
 import { useLanguage } from '../app/components/LanguageProvider';
-import { trackFunnelEvent } from '../lib/analytics';
+import { trackJnvEvent } from '../lib/ga4-jnv';
 
 interface JnvEligibilityCalculatorProps {
   defaultDistrict?: string;
@@ -14,6 +14,7 @@ export function JnvEligibilityCalculator({ defaultDistrict }: JnvEligibilityCalc
   const isHi = lang === 'hi';
   const [dob, setDob] = useState('');
   const [targetClass, setTargetClass] = useState<'6' | '9' | '11'>('6');
+  const [submittedCheck, setSubmittedCheck] = useState(false);
 
   const windows = {
     '6': {
@@ -37,11 +38,33 @@ export function JnvEligibilityCalculator({ defaultDistrict }: JnvEligibilityCalc
   };
 
   const w = windows[targetClass];
-  const checked = dob.length === 10;
+  const checked = submittedCheck && dob.length === 10;
   const eligible = checked && dob >= w.min && dob <= w.max;
 
+  const handleExplicitCheck = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (dob.length !== 10) return;
+    setSubmittedCheck(true);
+    const inRange = dob >= w.min && dob <= w.max;
+    const districtSlug = defaultDistrict
+      ? defaultDistrict.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
+      : undefined;
+
+    // Fires ONLY on explicit submit (never onChange keystrokes); zero DOB/PII sent
+    trackJnvEvent({
+      name: 'jnv_eligibility_checked',
+      params: {
+        exam_class: targetClass,
+        result_status: inRange ? 'eligible' : 'ineligible',
+        same_district: Boolean(districtSlug),
+        ...(districtSlug ? { district_slug: districtSlug } : {})
+      }
+    });
+  };
+
   return (
-    <div
+    <form
+      onSubmit={handleExplicitCheck}
       className="rounded-xl p-3.5 flex flex-col gap-3"
       style={{ border: '1px solid var(--border)', background: 'rgba(255,255,255,0.02)' }}
     >
@@ -55,7 +78,7 @@ export function JnvEligibilityCalculator({ defaultDistrict }: JnvEligibilityCalc
         )}
       </div>
 
-      <div className="grid gap-2.5 sm:grid-cols-2">
+      <div className="grid gap-2.5 sm:grid-cols-[1fr_1fr_auto] items-end">
         <div className="field">
           <label className="field-label">{isHi ? 'जन्मतिथि (DOB)' : 'Date of Birth'}</label>
           <input
@@ -63,14 +86,8 @@ export function JnvEligibilityCalculator({ defaultDistrict }: JnvEligibilityCalc
             className="control-input"
             value={dob}
             onChange={(e) => {
-              const nextDob = e.target.value;
-              setDob(nextDob);
-              if (nextDob.length === 10) {
-                trackFunnelEvent('eligibility_check', {
-                  class_level: targetClass,
-                  eligible: nextDob >= w.min && nextDob <= w.max
-                });
-              }
+              setDob(e.target.value);
+              setSubmittedCheck(false);
             }}
           />
         </div>
@@ -79,25 +96,35 @@ export function JnvEligibilityCalculator({ defaultDistrict }: JnvEligibilityCalc
           <select
             className="control-select"
             value={targetClass}
-            onChange={(e) => setTargetClass(e.target.value as '6' | '9' | '11')}
+            onChange={(e) => {
+              setTargetClass(e.target.value as '6' | '9' | '11');
+              setSubmittedCheck(false);
+            }}
           >
             <option value="6">{isHi ? 'कक्षा 6 (JNVST)' : 'Class 6 (JNVST)'}</option>
             <option value="9">{isHi ? 'कक्षा 9 (LEST)' : 'Class 9 (LEST)'}</option>
             <option value="11">{isHi ? 'कक्षा 11 (LEST)' : 'Class 11 (LEST)'}</option>
           </select>
         </div>
+        <button
+          type="submit"
+          disabled={dob.length !== 10}
+          className="btn btn-primary btn-sm min-h-[44px]"
+        >
+          {isHi ? 'पात्रता जाँचें' : 'Check Eligibility'}
+        </button>
       </div>
 
       <div className={`eligibility-result ${!checked ? 'verify' : eligible ? 'eligible' : 'ineligible'}`}>
         <strong className="text-xs">
           {!checked
-            ? isHi ? 'संदर्भ आयु सीमा जाँचने हेतु जन्मतिथि चुनें' : 'Select Date of Birth to check reference range'
+            ? isHi ? 'जन्मतिथि चुनकर "पात्रता जाँचें" दबाएँ' : 'Select Date of Birth and click "Check Eligibility"'
             : eligible
               ? isHi ? `संदर्भ सीमा में पात्र (कक्षा ${targetClass})` : `Within reference DOB window (Class ${targetClass})`
               : isHi ? 'संदर्भ सीमा से बाहर — आधिकारिक प्रॉस्पेक्टस सत्यापित करें' : 'Outside reference window — verify official NVS prospectus'}
         </strong>
         <span className="text-[11px]">{isHi ? w.hi : w.en}</span>
       </div>
-    </div>
+    </form>
   );
 }

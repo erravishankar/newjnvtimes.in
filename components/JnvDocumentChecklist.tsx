@@ -3,9 +3,11 @@
 import { useEffect, useState } from 'react';
 import { Check, Printer, RotateCcw, ShieldCheck } from 'lucide-react';
 import { useLanguage } from '../app/components/LanguageProvider';
-import { trackFunnelEvent } from '../lib/analytics';
+import { trackJnvEvent } from '../lib/ga4-jnv';
 
+const SCHOOL_ID = 'bihar-supaul';
 const STORAGE_KEY = 'jnv-supaul-docs-v1';
+const GA4_COMPLETED_KEY = `jnv-ga4-completed-${SCHOOL_ID}`;
 
 interface DocItem {
   id: string;
@@ -99,7 +101,37 @@ export function JnvDocumentChecklist() {
       ? [...checkedIds, id]
       : checkedIds.filter((x) => x !== id);
     persist(next);
-    trackFunnelEvent('checklist_toggle', { item_id: id, checked: willBeChecked });
+
+    trackJnvEvent({
+      name: 'jnv_checklist_item_toggled',
+      params: {
+        school_id: SCHOOL_ID,
+        doc_id: id,
+        checked: willBeChecked,
+        completed_count: next.length
+      }
+    });
+
+    // Fire completion event strictly ONCE per school completion
+    const requiredIds = DOC_ITEMS.filter((d) => d.tag === 'required').map((d) => d.id);
+    const requiredDone = requiredIds.every((rid) => next.includes(rid));
+    if (next.length === DOC_ITEMS.length) {
+      try {
+        if (localStorage.getItem(GA4_COMPLETED_KEY) !== '1') {
+          localStorage.setItem(GA4_COMPLETED_KEY, '1');
+          trackJnvEvent({
+            name: 'jnv_checklist_completed',
+            params: {
+              school_id: SCHOOL_ID,
+              total_items: DOC_ITEMS.length,
+              required_completed: requiredDone
+            }
+          });
+        }
+      } catch {
+        // Ignore storage errors
+      }
+    }
   };
 
   const reset = () => {

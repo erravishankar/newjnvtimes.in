@@ -5,7 +5,7 @@ import { Bell, Check, Mail, MessageCircle, Send } from 'lucide-react';
 import { useLanguage } from '../app/components/LanguageProvider';
 import { ALERT_TOPIC_OPTIONS } from '../data/jnv-alerts';
 import { TELEGRAM_CHANNEL_URL, WHATSAPP_CHANNEL_URL } from '../lib/constants';
-import { trackFunnelEvent } from '../lib/analytics';
+import { trackJnvEvent } from '../lib/ga4-jnv';
 
 const SUB_KEY = 'jnvtimes-alert-prefs-v1';
 const EMAIL_KEY = 'jnvtimes-email-digest-v1';
@@ -80,6 +80,13 @@ export function AlertOptInCard({ defaultStateSlug, compact = false }: AlertOptIn
   };
 
   const handleEnablePush = async () => {
+    const primaryTopic = topics[0] || 'jnvst-6';
+    const sourcePage = typeof window !== 'undefined' ? window.location.pathname : '/alerts';
+    trackJnvEvent({
+      name: 'jnv_alert_opt_in_clicked',
+      params: { channel: 'fcm_push', topic: primaryTopic, source_page: sourcePage }
+    });
+
     if (typeof window === 'undefined' || !('Notification' in window)) {
       setPushState('unsupported');
       return;
@@ -87,9 +94,16 @@ export function AlertOptInCard({ defaultStateSlug, compact = false }: AlertOptIn
     try {
       const perm = await Notification.requestPermission();
       setPushState(perm);
-      trackFunnelEvent('alert_opt_in', { channel: 'web_push', status: perm, topic_count: topics.length });
       if (perm === 'granted' && 'serviceWorker' in navigator) {
         await navigator.serviceWorker.register('/firebase-messaging-sw.js', { scope: '/' });
+        trackJnvEvent({
+          name: 'jnv_alert_opt_in_completed',
+          params: {
+            channel: 'fcm_push',
+            topic: primaryTopic,
+            ...(defaultStateSlug ? { district_slug: defaultStateSlug } : {})
+          }
+        });
         const hasVapid = Boolean(process.env.NEXT_PUBLIC_FIREBASE_VAPID_KEY);
         setPushNote(
           hasVapid
@@ -110,12 +124,26 @@ export function AlertOptInCard({ defaultStateSlug, compact = false }: AlertOptIn
     e.preventDefault();
     const cleaned = email.trim();
     if (!cleaned || !cleaned.includes('@')) return;
+    const primaryTopic = topics[0] || 'jnvst-6';
+    const sourcePage = typeof window !== 'undefined' ? window.location.pathname : '/alerts';
+    trackJnvEvent({
+      name: 'jnv_alert_opt_in_clicked',
+      params: { channel: 'email', topic: primaryTopic, source_page: sourcePage }
+    });
     try {
       localStorage.setItem(EMAIL_KEY, cleaned);
     } catch {
       // Ignore storage errors
     }
     setEmailSaved(true);
+    trackJnvEvent({
+      name: 'jnv_alert_opt_in_completed',
+      params: {
+        channel: 'email',
+        topic: primaryTopic,
+        ...(defaultStateSlug ? { district_slug: defaultStateSlug } : {})
+      }
+    });
   };
 
   return (
@@ -182,7 +210,22 @@ export function AlertOptInCard({ defaultStateSlug, compact = false }: AlertOptIn
           href={WHATSAPP_CHANNEL_URL}
           target="_blank"
           rel="noopener noreferrer"
-          onClick={() => trackFunnelEvent('alert_opt_in', { channel: 'whatsapp', topic_count: topics.length })}
+          onClick={() => {
+            const primaryTopic = topics[0] || 'jnvst-6';
+            const sourcePage = typeof window !== 'undefined' ? window.location.pathname : '/alerts';
+            trackJnvEvent({
+              name: 'jnv_alert_opt_in_clicked',
+              params: { channel: 'whatsapp', topic: primaryTopic, source_page: sourcePage }
+            });
+            trackJnvEvent({
+              name: 'jnv_alert_opt_in_completed',
+              params: {
+                channel: 'whatsapp',
+                topic: primaryTopic,
+                ...(defaultStateSlug ? { district_slug: defaultStateSlug } : {})
+              }
+            });
+          }}
           className="btn btn-whatsapp btn-sm min-h-[44px]"
         >
           <MessageCircle size={14} />
