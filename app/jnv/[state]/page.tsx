@@ -10,7 +10,10 @@ import {
 export const revalidate = 86400;
 
 export function generateStaticParams() {
-  return getAllJnvStates().map((st) => ({ state: st.stateSlug }));
+  // `/jnv/bihar` is served by its dedicated hub-and-spoke page
+  return getAllJnvStates()
+    .filter((st) => st.stateSlug !== 'bihar')
+    .map((st) => ({ state: st.stateSlug }));
 }
 
 export async function generateMetadata({

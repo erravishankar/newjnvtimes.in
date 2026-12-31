@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { CalendarCheck, ExternalLink, FileCheck2, ShieldAlert } from 'lucide-react';
+import { Bell, CalendarCheck, ExternalLink, FileCheck2, ShieldAlert, Sparkles } from 'lucide-react';
+import { JnvDocumentChecklist } from '../../../../../components/JnvDocumentChecklist';
 import { JnvEligibilityCalculator } from '../../../../../components/JnvEligibilityCalculator';
 import { SupaulSubNav } from '../../../../../components/SupaulSubNav';
 import { JNV_SUPAUL_PROFILE } from '../../../../../data/jnv-supaul';
@@ -8,9 +9,9 @@ import { JNV_SUPAUL_PROFILE } from '../../../../../data/jnv-supaul';
 export const revalidate = 86400;
 
 export const metadata: Metadata = {
-  title: { absolute: 'JNV Supaul Admissions (Class 6, 9 & 11) – Rules & Checklist | JNVTimes' },
+  title: { absolute: 'JNV Supaul Admissions (Class 6, 9 & 11) – Checklist & Eligibility | JNVTimes' },
   description:
-    'JNVST Class 6, 9, and 11 lateral entry rules, rural/urban seat quota context, DOB eligibility check, and document checklist for Jawahar Navodaya Vidyalaya Supaul, Bihar (852131).',
+    'Interactive JNV Supaul admission document checklist, Class 6/9/11 JNVST rules, rural/urban seat quota context, DOB eligibility check, and official Navodaya Vidyalaya Samiti prospectus link.',
   alternates: { canonical: 'https://jnvtimes.in/jnv/bihar/supaul/admissions' }
 };
 
@@ -22,11 +23,27 @@ export default function JnvSupaulAdmissionsPage() {
 
         <header className="page-hero" style={{ marginBottom: 0 }}>
           <span className="badge badge-new w-fit">Patna Region · PIN {JNV_SUPAUL_PROFILE.pinCode}</span>
-          <h1 className="page-title">JNV Supaul — Admissions & Lateral Entry Rules</h1>
+          <h1 className="page-title">JNV Supaul — Admissions, Document Checklist & Eligibility</h1>
           <p className="page-subtitle">
-            Class 6 JNVST and Class 9 / 11 Lateral Entry (LEST) eligibility snapshot, rural/urban seat notes, and required document checklist for Supaul district candidates.
+            Class 6 JNVST and Class 9 / 11 Lateral Entry (LEST) rules, interactive browser-saved document checklist, and official NVS prospectus references for Supaul district candidates.
           </p>
+          <div className="flex flex-wrap gap-2 no-print">
+            <Link href="/jnvst-prep/eligibility?district=Supaul" className="btn btn-primary btn-sm">
+              <CalendarCheck size={14} /> Eligibility Calculator
+            </Link>
+            <Link href="/alerts?state=bihar" className="btn btn-ghost btn-sm">
+              <Bell size={14} /> Alerts Opt-In
+            </Link>
+            <Link href="/e-jnv?school=bihar-supaul&tab=admissions" className="btn btn-ghost btn-sm">
+              <Sparkles size={14} /> Ask e-JNV Tutor
+            </Link>
+            <a href="https://navodaya.gov.in/" target="_blank" rel="noopener noreferrer" className="btn btn-ghost btn-sm">
+              NVS Prospectus <ExternalLink size={12} />
+            </a>
+          </div>
         </header>
+
+        <JnvDocumentChecklist />
 
         <section className="panel-card glass">
           <h2 className="text-lg font-bold inline-flex items-center gap-2">
@@ -55,13 +72,13 @@ export default function JnvSupaulAdmissionsPage() {
             <ShieldAlert size={15} style={{ flexShrink: 0, color: '#f59e0b' }} />
             <span>Subject to NVS official merit list and current-session prospectus rules.</span>
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2 no-print">
             <Link href="/resources/admission-documents" className="btn btn-primary btn-sm">
-              <FileCheck2 size={14} /> Full Document Checklist
+              <FileCheck2 size={14} /> All-India Document Guide
             </Link>
-            <a href="https://navodaya.gov.in" target="_blank" rel="noopener noreferrer" className="btn btn-ghost btn-sm">
-              Official NVS Portal <ExternalLink size={12} />
-            </a>
+            <Link href="/e-jnv?school=bihar-supaul&tab=admissions" className="btn btn-ghost btn-sm">
+              <Sparkles size={14} /> Ask e-JNV Tutor
+            </Link>
           </div>
         </section>
       </div>

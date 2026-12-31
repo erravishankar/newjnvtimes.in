@@ -127,6 +127,25 @@ service cloud.firestore {
         && request.resource.data.locale in ['en', 'hi'];
     }
 
+    // Public verified alumni directory (PII-free projection; admin-only write)
+    match /jnvAlumni/{alumniId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Moderated mentorship requests (validated create-only; read/update/delete admin-only)
+    match /mentorshipRequests/{reqId} {
+      allow read, update, delete: if isAdmin();
+      allow create: if request.resource.data.keys().hasAll(['schoolId', 'alumniId', 'studentName', 'targetExamOrGoal', 'question', 'status', 'createdAt'])
+        && request.resource.data.status == 'pending_review'
+        && request.resource.data.studentName is string
+        && request.resource.data.studentName.size() >= 2
+        && request.resource.data.studentName.size() <= 80
+        && request.resource.data.question is string
+        && request.resource.data.question.size() >= 10
+        && request.resource.data.question.size() <= 600;
+    }
+
     // Default deny everything else
     match /{document=**} {
       allow read, write: if false;

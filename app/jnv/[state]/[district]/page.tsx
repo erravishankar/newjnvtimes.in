@@ -11,6 +11,7 @@ import {
   isIndexableSchool
 } from '../../../../data/jnv-schools';
 import { getSchoolProfileOverride } from '../../../../data/jnv-supaul';
+import { getBiharDistrictMeta } from '../../../../data/bihar-jnv-districts';
 import { buildJnvJsonLd, serializeSafeJsonLd } from '../../../../lib/jnv-schema';
 
 export const revalidate = 86400;
@@ -36,10 +37,11 @@ export async function generateMetadata({
   const school = getJnvSchoolByPath(state, district);
   if (!school) return { title: 'JNV District Not Found' };
 
+  const profile = getSchoolProfileOverride(school.stateSlug, school.districtSlug);
   const canonical = `https://jnvtimes.in/jnv/${school.stateSlug}/${school.districtSlug}`;
   const title = `JNV ${school.district}, ${school.state} (${CURRENT_SESSION_YEAR}) – Eligibility & Cutoff, Address | JNVTimes`;
   const description = `${school.nameEn} (${school.nameHi}) under ${school.nvsRegion} NVS Region — ${CURRENT_SESSION_YEAR} Eligibility & Cutoff context, address/map card, document checklist & official NVS links.`;
-  const indexable = isIndexableSchool(school);
+  const indexable = Boolean(profile) || isIndexableSchool(school);
 
   return {
     title: { absolute: title },
@@ -68,7 +70,14 @@ export default async function DistrictJnvPage({
   if (!school) notFound();
 
   const siblings = getJnvSchoolsByDistrict(school.stateSlug, school.districtSlug);
-  const nearbyDistricts = getNearbyDistrictSchools(school, 6);
+  const biharMeta =
+    school.stateSlug === 'bihar' ? getBiharDistrictMeta(school.districtSlug) : null;
+  const fallbackNearby = getNearbyDistrictSchools(school, 6);
+  const nearbyDistricts = biharMeta
+    ? biharMeta.nearbySlugs
+        .map((slug) => getJnvSchoolByPath('bihar', slug))
+        .filter((s): s is NonNullable<typeof s> => Boolean(s))
+    : fallbackNearby;
   const canonicalPath = `/jnv/${school.stateSlug}/${school.districtSlug}`;
   const canonical = `https://jnvtimes.in${canonicalPath}`;
   const profile = getSchoolProfileOverride(school.stateSlug, school.districtSlug);

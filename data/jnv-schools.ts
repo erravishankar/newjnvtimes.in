@@ -56,14 +56,6 @@ export function isIndexableSchool(school: JnvSchoolDoc): boolean {
       school.officialPortalUrl
   );
   if (!hasCoreData) return false;
-  // Soft-404 guard: exclude pending-verification stubs lacking both portal & location identity
-  if (
-    school.verificationStatus === 'pending-verification' &&
-    !school.pincode &&
-    !school.officialPortalUrl.includes('navodaya.gov.in')
-  ) {
-    return false;
-  }
   return true;
 }
 

@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { CalendarCheck } from 'lucide-react';
 import { useLanguage } from '../app/components/LanguageProvider';
+import { trackFunnelEvent } from '../lib/analytics';
 
 interface JnvEligibilityCalculatorProps {
   defaultDistrict?: string;
@@ -61,7 +62,16 @@ export function JnvEligibilityCalculator({ defaultDistrict }: JnvEligibilityCalc
             type="date"
             className="control-input"
             value={dob}
-            onChange={(e) => setDob(e.target.value)}
+            onChange={(e) => {
+              const nextDob = e.target.value;
+              setDob(nextDob);
+              if (nextDob.length === 10) {
+                trackFunnelEvent('eligibility_check', {
+                  class_level: targetClass,
+                  eligible: nextDob >= w.min && nextDob <= w.max
+                });
+              }
+            }}
           />
         </div>
         <div className="field">

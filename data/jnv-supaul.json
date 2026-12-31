@@ -12,5 +12,31 @@
   "udiseNote": "10061014301 (reference — verify against official UDISE+ / NVS record)",
   "lastVerifiedAt": "2026-12-31",
   "verificationStatus": "needs-review",
-  "sourceNote": "Baseline snapshot referencing NVS Patna Region, reported CBSE affiliation 340016, and UDISE 10061014301. officialWebsiteUrl stays empty until matched against official NVS/Patna RO disclosure; zero personal phone numbers or staff emails published."
+  "sourceNote": "Baseline snapshot referencing NVS Patna Region, reported CBSE affiliation 340016, and UDISE 10061014301. officialWebsiteUrl stays empty until matched against official NVS/Patna RO disclosure; zero personal phone numbers or staff emails published.",
+  "faqs": [
+    {
+      "qEn": "Where is Jawahar Navodaya Vidyalaya Supaul located and what is its PIN code?",
+      "qHi": "जवाहर नवोदय विद्यालय सुपौल कहाँ स्थित है और इसका पिन कोड क्या है?",
+      "aEn": "JNV Supaul is referenced in Supaul district, Bihar with PIN code 852131 under NVS Patna Region. Use the Google Maps link or official NVS notices for exact directions.",
+      "aHi": "JNV सुपौल, NVS पटना रीजन के अंतर्गत बिहार के सुपौल जिले (पिन 852131) में स्थित है। सटीक मार्ग हेतु Google Maps लिंक या आधिकारिक NVS सूचना देखें।"
+    },
+    {
+      "qEn": "What are the reported CBSE affiliation and UDISE reference codes for JNV Supaul?",
+      "qHi": "JNV सुपौल का संदर्भ CBSE संबद्धता व UDISE कोड क्या है?",
+      "aEn": "Public records cite CBSE affiliation 340016 and UDISE 10061014301 (established 1987). Always confirm officially via https://navodaya.gov.in or CBSE SARAS.",
+      "aHi": "सार्वजनिक अभिलेखों में CBSE संबद्धता 340016 व UDISE 10061014301 (स्थापना 1987) दर्ज हैं। आधिकारिक पुष्टि https://navodaya.gov.in या CBSE SARAS पर करें।"
+    },
+    {
+      "qEn": "How do students from Supaul district apply for Class 6, 9, or 11 admission?",
+      "qHi": "सुपौल जिले के विद्यार्थी कक्षा 6, 9 या 11 में प्रवेश के लिए कैसे आवेदन करें?",
+      "aEn": "Apply strictly through official NVS entrance notifications (JNVST Class 6 and LEST Class 9/11) on https://navodaya.gov.in. At least 75% of seats are generally reserved for eligible rural-area candidates.",
+      "aHi": "केवल https://navodaya.gov.in पर आधिकारिक NVS अधिसूचनाओं (कक्षा 6 JNVST व कक्षा 9/11 LEST) के माध्यम से आवेदन करें। सामान्यतः ≥75% सीटें पात्र ग्रामीण उम्मीदवारों हेतु आरक्षित रहती हैं।"
+    },
+    {
+      "qEn": "Are district cutoffs on JNVTimes official results?",
+      "qHi": "क्या JNVTimes पर दिखाए गए कटऑफ आधिकारिक परिणाम हैं?",
+      "aEn": "No. Cutoff bands and eligibility helpers are indicative guidance only — final selection is strictly subject to the official NVS merit list.",
+      "aHi": "नहीं। कटऑफ बैंड व पात्रता टूल केवल संदर्भ हेतु हैं — अंतिम चयन आधिकारिक NVS मेरिट सूची के अधीन है।"
+    }
+  ]
 }

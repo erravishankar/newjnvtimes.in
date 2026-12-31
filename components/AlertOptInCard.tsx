@@ -5,6 +5,7 @@ import { Bell, Check, Mail, MessageCircle, Send } from 'lucide-react';
 import { useLanguage } from '../app/components/LanguageProvider';
 import { ALERT_TOPIC_OPTIONS } from '../data/jnv-alerts';
 import { TELEGRAM_CHANNEL_URL, WHATSAPP_CHANNEL_URL } from '../lib/constants';
+import { trackFunnelEvent } from '../lib/analytics';
 
 const SUB_KEY = 'jnvtimes-alert-prefs-v1';
 const EMAIL_KEY = 'jnvtimes-email-digest-v1';
@@ -86,6 +87,7 @@ export function AlertOptInCard({ defaultStateSlug, compact = false }: AlertOptIn
     try {
       const perm = await Notification.requestPermission();
       setPushState(perm);
+      trackFunnelEvent('alert_opt_in', { channel: 'web_push', status: perm, topic_count: topics.length });
       if (perm === 'granted' && 'serviceWorker' in navigator) {
         await navigator.serviceWorker.register('/firebase-messaging-sw.js', { scope: '/' });
         const hasVapid = Boolean(process.env.NEXT_PUBLIC_FIREBASE_VAPID_KEY);
@@ -180,6 +182,7 @@ export function AlertOptInCard({ defaultStateSlug, compact = false }: AlertOptIn
           href={WHATSAPP_CHANNEL_URL}
           target="_blank"
           rel="noopener noreferrer"
+          onClick={() => trackFunnelEvent('alert_opt_in', { channel: 'whatsapp', topic_count: topics.length })}
           className="btn btn-whatsapp btn-sm min-h-[44px]"
         >
           <MessageCircle size={14} />
