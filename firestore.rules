@@ -249,6 +249,12 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Teacher resources (public when approved, author/admin read-only; Admin SDK writes only)
+    match /teacherResources/{resourceId} {
+      allow read: if resource.data.status == 'approved' || isAdmin() || (isSignedIn() && resource.data.authorUserId == request.auth.uid);
+      allow write: if false;
+    }
+
     // Default deny everything else
     match /{document=**} {
       allow read, write: if false;
