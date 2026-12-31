@@ -75,6 +75,7 @@ function isNetworkOnlyPath(pathname) {
   return (
     pathname.startsWith('/api/') ||
     pathname.startsWith('/admin') ||
+    pathname.startsWith('/affiliate/dashboard') ||
     pathname.startsWith('/checkout') ||
     pathname.startsWith('/payment') ||
     pathname === '/sw.js' ||
@@ -105,7 +106,7 @@ function isCoreSvrPath(pathname) {
     pathname === '/courses' ||
     pathname.startsWith('/courses/') ||
     pathname === '/affiliate' ||
-    pathname.startsWith('/affiliate/') ||
+    pathname === '/affiliate/terms' ||
     pathname === '/notes' ||
     pathname === '/directory' ||
     pathname.startsWith('/directory/') ||

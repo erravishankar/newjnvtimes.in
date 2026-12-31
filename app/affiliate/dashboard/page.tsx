@@ -1,9 +1,12 @@
 import type { Metadata } from 'next';
-import { AffiliateDashboardClient } from '../../../components/AffiliateDashboardClient';
+import { AffiliatePartnerDashboard } from '../../../components/AffiliatePartnerDashboard';
+
+// Dynamic/auth-gated so user-specific balances are never statically cached
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: { absolute: 'Affiliate Partner Portal | JNVTimes' },
-  description: 'Owner-scoped JNVTimes Course Affiliate dashboard for referral code, pending commissions, and masked payout status.',
+  title: { absolute: 'Affiliate Partner Dashboard | JNVTimes' },
+  description: 'Owner-scoped JNVTimes Course Affiliate dashboard with masked payout references, KPI overview, conversions, and payout history.',
   alternates: { canonical: 'https://jnvtimes.in/affiliate/dashboard' },
   robots: { index: false, follow: true }
 };
@@ -13,13 +16,13 @@ export default function AffiliateDashboardPage() {
     <main className="page-shell">
       <div className="container" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
         <header className="page-hero" style={{ marginBottom: 0 }}>
-          <span className="badge badge-new w-fit">Owner-Scoped Portal</span>
-          <h1 className="page-title">Affiliate Partner Portal</h1>
+          <span className="badge badge-new w-fit">Owner-Scoped · Network-Only</span>
+          <h1 className="page-title">Affiliate Partner Dashboard</h1>
           <p className="page-subtitle">
-            Track verified referral commissions, refund-lock unlock dates, and masked UPI payout details.
+            Track verified clicks, conversions, lock periods, and payout requests (zero buyer PII exposed).
           </p>
         </header>
-        <AffiliateDashboardClient />
+        <AffiliatePartnerDashboard />
       </div>
     </main>
   );

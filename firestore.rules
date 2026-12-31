@@ -7,6 +7,10 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
     // Strict admin-only check:
     // Custom claim `admin: true` (primary) OR verified owner email allowlist.
     // Standard Google / Email Sign-In users NEVER get admin access.
@@ -148,18 +152,22 @@ service cloud.firestore {
 
     // Course Affiliate Program (owner read-only; server/admin write-only)
     match /affiliates/{affiliateId} {
-      allow read: if isSignedIn() && resource.data.userId == request.auth.uid;
-      allow write: if isAdmin();
+      allow read: if isAdmin() || isOwner(resource.data.userId);
+      allow create, update, delete: if isAdmin();
     }
 
     match /referralClicks/{clickId} {
       allow read, write: if false;
     }
 
-    match /affiliateCommissions/{commId} {
-      allow read: if isSignedIn()
-        && (resource.data.affiliateUserId == request.auth.uid || resource.data.affiliateId == request.auth.uid);
-      allow write: if false;
+    match /affiliateCommissions/{commissionId} {
+      allow read: if isAdmin() || isOwner(resource.data.affiliateUserId);
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /payoutRequests/{requestId} {
+      allow read: if isAdmin() || isOwner(resource.data.affiliateUserId);
+      allow create, update, delete: if isAdmin();
     }
 
     // Default deny everything else

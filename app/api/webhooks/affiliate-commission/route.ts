@@ -178,16 +178,23 @@ export async function POST(req: Request) {
     }
 
     const reversedAt = new Date().toISOString();
+    let clawbackRequired = false;
     const cached = processedOrders.get(orderId);
     if (cached) {
+      clawbackRequired = cached.status === 'paid';
       processedOrders.set(orderId, { ...cached, status: 'reversed', reversedAt });
     }
 
     if (db) {
+      const existingSnap = await db.collection('affiliateCommissions').doc(orderId).get();
+      if (existingSnap.exists && existingSnap.data()?.status === 'paid') {
+        clawbackRequired = true;
+      }
       await db.collection('affiliateCommissions').doc(orderId).set(
         {
           status: 'reversed',
-          reversedAt
+          reversedAt,
+          ...(clawbackRequired ? { clawbackRequired: true } : {})
         },
         { merge: true }
       );
@@ -197,6 +204,7 @@ export async function POST(req: Request) {
       ok: true,
       orderId,
       status: 'reversed',
+      clawbackRequired,
       reversedAt
     });
   }
