@@ -1192,45 +1192,312 @@ export const bpscTrePrepCourse: CourseSeed = {
   title: 'BPSC TRE Teacher Exam Prep',
   category: 'bpsc-tre',
   price: 399,
-  mrp: 1299,
-  level: 'Intermediate',
+  mrp: 1499,
+  level: 'Exam Ready',
   language: 'Hindi + English',
   summary:
-    'Targeted Bihar Teacher Recruitment (PRT/TGT/PGT) preparation covering Language Qualifying, General Studies, and Bihar Special GK.',
+    'Complete BPSC TRE (Primary, Middle & Secondary Teacher) preparation covering Language Qualifying section, Bihar Special General Studies, Indian National Movement, Science/Maths, and exam-day strategy.',
   outcomes: [
-    'Clear Language Qualifying section effortlessly',
-    'Master Modern Indian History (Bihar role), Geography & SCERT/NCERT summary',
-    'Structure subject-specific revision for high merit rank'
+    'Safely clear the Language qualifying paper (English + Hindi) with high accuracy',
+    'Master high-yield Bihar Special History, Geography, and Indian National Movement facts',
+    'Solve elementary Mathematics, Mental Ability, and General Science questions quickly',
+    'Follow a disciplined OMR & 5-option (A–E) elimination strategy'
   ],
-  thumbnailUrl: 'https://jnvtimes.in/assets/og-image.svg',
-  lessonsCount: 2,
-  durationMinutes: 50,
+  thumbnailUrl: 'https://jnvtimes.in/images/courses/bpsc-tre-prep.jpg',
+  lessonsCount: 10,
+  durationMinutes: 245,
   active: true,
   lessons: [
+    // =========================================================
+    // MODULE 1: LANGUAGE QUALIFYING SECTION (ENGLISH + HINDI)
+    // =========================================================
     {
-      id: 'bpsc-01-language-gs',
+      id: 'lang-01-english-grammar-basics',
       order: 1,
-      title: 'Language Qualifying & General Studies (SCERT/NCERT)',
-      moduleTitle: 'Module 1: Qualifying & GS',
+      title: 'English Qualifying: Articles, Prepositions & Tenses',
+      moduleTitle: 'Module 1: Language Qualifying Section',
+      type: 'article',
+      durationMinutes: 20,
+      isPreview: true,
+      contentMarkdown: `## Qualifying Strategy
+The Language section tests **functional grammar and comprehension**. You only need to clear the qualifying cutoff safely without wasting excessive time.
+
+## High-Frequency Rules
+- **A vs An:** Based on **vowel sound**, not just vowel letter (*an hour*, *an honest man*, *a university*, *a European*).
+- **Prepositions:** *at* (exact time/small place), *on* (days/dates), *in* (months/years/large areas).
+- **Since vs For:** *since* = starting point (*since 2019*); *for* = duration (*for 5 years*).`,
+      quizQuestions: [
+        {
+          id: 'q-bpsc-lang-1-1',
+          question: "Choose the correct article: 'He is ___ honest officer.'",
+          options: ['a', 'an', 'the', 'no article'],
+          correctIndex: 1,
+          explanation: "'Honest' begins with a silent 'h' and a vowel sound, so 'an' is used."
+        },
+        {
+          id: 'q-bpsc-lang-1-2',
+          question: "Fill in the blank: 'The exam will be held ___ Monday.'",
+          options: ['in', 'at', 'on', 'by'],
+          correctIndex: 2,
+          explanation: "Days of the week always take the preposition 'on'."
+        }
+      ]
+    },
+    {
+      id: 'lang-02-hindi-vyakaran-qualifying',
+      order: 2,
+      title: 'Hindi Qualifying: Sandhi, Samas, Vilom & Shuddh Vartani',
+      moduleTitle: 'Module 1: Language Qualifying Section',
       type: 'article',
       durationMinutes: 25,
       isPreview: true,
-      contentMarkdown: `## Core SCERT/NCERT Focus
-- Indian National Movement (1857–1947) with special emphasis on Bihar leaders.
-- Elementary Maths, General Science, Indian Polity, and Environment.`,
-      quizQuestions: []
+      contentMarkdown: `## मुख्य व्याकरण बिंदु
+- **तत्सम–तद्भव:** संस्कृत के मूल शब्द *तत्सम* (अग्नि, दुग्ध) और बदले रूप *तद्भव* (आग, दूध)।
+- **समास के 6 भेद:** अव्ययीभाव, तत्पुरुष, कर्मधारय, द्विगु (संख्यावाचक), द्वंद्व (\`-\` या 'और'), बहुव्रीहि (तीसरा अर्थ)।
+- **अनेक शब्दों के लिए एक शब्द:** *जो सब कुछ जानता हो* = सर्वज्ञ; *जो कम बोलता हो* = मितभाषी।
+
+*ध्यान दें: बीपीएससी में **5 विकल्प (A–E)** होते हैं — “उपर्युक्त में से एक से अधिक” और “उपर्युक्त में से कोई नहीं” को ध्यान से पढ़ें।*`,
+      quizQuestions: [
+        {
+          id: 'q-bpsc-lang-2-1',
+          question: '‘पंचवटी’ शब्द में कौन-सा समास है?',
+          options: ['द्वंद्व समास', 'द्विगु समास', 'अव्ययीभाव समास', 'कर्मधारय समास'],
+          correctIndex: 1,
+          explanation: '‘पंचवटी’ का पहला पद संख्यावाचक (‘पंच’) है, अतः इसमें द्विगु समास है।'
+        }
+      ]
+    },
+
+    // =========================================================
+    // MODULE 2: GENERAL STUDIES & BIHAR SPECIAL
+    // =========================================================
+    {
+      id: 'gs-01-bihar-history-national-movement',
+      order: 3,
+      title: 'Bihar Special History & Indian National Movement (1857–1947)',
+      moduleTitle: 'Module 2: General Studies & Bihar Special',
+      type: 'article',
+      durationMinutes: 30,
+      isPreview: false,
+      contentMarkdown: `## High-Yield Bihar History Milestones
+- **Ancient Bihar:** Magadha Empire, Mauryas (Chandragupta, Ashoka), Nalanda & Vikramshila Universities.
+- **1857 Revolt in Bihar:** Led by **Veer Kunwar Singh** (Jagdishpur, Arrah).
+- **Champaran Satyagraha (1917):** Mahatma Gandhi's first Satyagraha in India against the *Tinkathia* indigo system (invited by **Raj Kumar Shukla**).
+- **Bihar INC Sessions:** 1912 (Bankipore, Patna — R.N. Mudholkar), 1922 (Gaya — C.R. Das).
+- **1942 Quit India Movement:** Azad Dasta formed by **Jayaprakash Narayan**.`,
+      quizQuestions: [
+        {
+          id: 'q-bpsc-gs-1-1',
+          question: 'Who invited Mahatma Gandhi to Champaran in 1917?',
+          options: [
+            'Dr. Rajendra Prasad',
+            'Raj Kumar Shukla',
+            'Veer Kunwar Singh',
+            'Anugrah Narayan Sinha'
+          ],
+          correctIndex: 1,
+          explanation: 'Raj Kumar Shukla persuaded Mahatma Gandhi at the 1916 Lucknow session to visit Champaran.'
+        },
+        {
+          id: 'q-bpsc-gs-1-2',
+          question: 'Where was the 1922 session of the Indian National Congress held in Bihar?',
+          options: ['Patna', 'Gaya', 'Bhagalpur', 'Muzaffarpur'],
+          correctIndex: 1,
+          explanation: 'The 1922 INC session was held in Gaya under the presidentship of C.R. Das.'
+        }
+      ]
     },
     {
-      id: 'bpsc-02-pedagogy-current',
-      order: 2,
-      title: 'Subject Strategy & Bihar Current Affairs',
-      moduleTitle: 'Module 2: Subject & Current Affairs',
+      id: 'gs-02-bihar-geography-rivers-polity',
+      order: 4,
+      title: 'Bihar Geography, Rivers, Soil & Constitutional Basics',
+      moduleTitle: 'Module 2: General Studies & Bihar Special',
       type: 'article',
       durationMinutes: 25,
       isPreview: false,
-      contentMarkdown: `## Merit-Boosting Plan
-- Prioritize 6-month Bihar & National Current Affairs alongside Class 6–10 SCERT textbooks.`,
-      quizQuestions: []
+      contentMarkdown: `## Bihar Geography Essentials
+- **State Formation:** 22 March 1912 (Bihar Diwas); separated from Odisha in 1936; Jharkhand carved out on 15 November 2000.
+- **Major Rivers:** Ganga divides Bihar into North Bihar (Gandak, Koshi, Bagmati, Burhi Gandak) and South Bihar (Son, Punpun, Phalgu).
+- **Koshi River** is known as the *"Sorrow of Bihar"* due to frequent course shifts.
+- **Valmiki National Park** (West Champaran) is Bihar's only National Park.
+
+## Key Polity Articles
+- **Art. 21A:** Free & compulsory education for children aged 6–14 years (86th Amendment, 2002).
+- **Art. 40:** Organization of Village Panchayats.`,
+      quizQuestions: [
+        {
+          id: 'q-bpsc-gs-2-1',
+          question: "Which river is known as the 'Sorrow of Bihar'?",
+          options: ['Gandak', 'Son', 'Koshi', 'Punpun'],
+          correctIndex: 2,
+          explanation: 'The Koshi River causes frequent floods and changes its course often, earning this name.'
+        }
+      ]
+    },
+    {
+      id: 'gs-03-indian-national-movement-core',
+      order: 5,
+      title: 'Indian National Movement: Key Years & Slogans',
+      moduleTitle: 'Module 2: General Studies & Bihar Special',
+      type: 'article',
+      durationMinutes: 25,
+      isPreview: false,
+      contentMarkdown: `## Must-Revise Timeline
+- **1885:** Formation of Indian National Congress (A.O. Hume, Bombay).
+- **1905:** Partition of Bengal (Lord Curzon) & Swadeshi Movement.
+- **1919:** Jallianwala Bagh Massacre (13 April) & Rowlatt Act.
+- **1920–22:** Non-Cooperation Movement.
+- **1930:** Dandi March / Civil Disobedience Movement.
+- **1942:** Quit India Movement (*"Do or Die"*).`,
+      quizQuestions: [
+        {
+          id: 'q-bpsc-gs-3-1',
+          question: 'In which year did Mahatma Gandhi lead the Dandi March?',
+          options: ['1920', '1928', '1930', '1942'],
+          correctIndex: 2,
+          explanation: 'The Dandi March started on 12 March 1930 as part of the Civil Disobedience Movement.'
+        }
+      ]
+    },
+
+    // =========================================================
+    // MODULE 3: ELEMENTARY MATHS, REASONING & GENERAL SCIENCE
+    // =========================================================
+    {
+      id: 'math-01-arithmetic-reasoning-core',
+      order: 6,
+      title: 'Elementary Maths & Mental Ability Essentials',
+      moduleTitle: 'Module 3: Maths, Reasoning & Science',
+      type: 'article',
+      durationMinutes: 30,
+      isPreview: false,
+      contentMarkdown: `## High-Yield Arithmetic Formulas
+- **Average** = $\\frac{\\text{Sum of observations}}{\\text{Number of observations}}$
+- **Simple Interest:** $\\text{SI} = \\frac{P \\times R \\times T}{100}$
+- **Profit %:** $\\frac{\\text{SP} - \\text{CP}}{\\text{CP}} \\times 100$
+
+## Quick Reasoning Checklist
+- Number & letter series, direction sense (Pythagoras theorem for shortest distance), blood relations, and coding-decoding.`,
+      quizQuestions: [
+        {
+          id: 'q-bpsc-math-1-1',
+          question: 'What is the average of the first 5 odd natural numbers?',
+          options: ['3', '4', '5', '6'],
+          correctIndex: 2,
+          explanation: 'The average of the first n odd natural numbers is always n = 5 (1+3+5+7+9 = 25; 25 ÷ 5 = 5).'
+        }
+      ]
+    },
+    {
+      id: 'sci-01-everyday-science-biology',
+      order: 7,
+      title: 'Everyday Science: Vitamins, Diseases, Acids & SI Units',
+      moduleTitle: 'Module 3: Maths, Reasoning & Science',
+      type: 'article',
+      durationMinutes: 25,
+      isPreview: false,
+      contentMarkdown: `## Vitamins & Deficiency Diseases
+- **Vitamin A:** Night blindness | **Vitamin B1:** Beriberi
+- **Vitamin C:** Scurvy | **Vitamin D:** Rickets
+- **Iron deficiency:** Anaemia | **Iodine deficiency:** Goitre
+
+## Common Acids & pH
+- **Lemon/Orange:** Citric acid | **Vinegar:** Acetic acid
+- **Curd:** Lactic acid | **Ant sting:** Formic (Methanoic) acid
+- Neutral pH = **7**; Acidic < 7; Basic > 7.`,
+      quizQuestions: [
+        {
+          id: 'q-bpsc-sci-1-1',
+          question: 'Deficiency of Vitamin D causes which disease?',
+          options: ['Scurvy', 'Rickets', 'Beriberi', 'Night blindness'],
+          correctIndex: 1,
+          explanation: 'Vitamin D deficiency leads to weak bones, known as Rickets in children.'
+        }
+      ]
+    },
+
+    // =========================================================
+    // MODULE 4: TEACHING APTITUDE & EXAM STRATEGY
+    // =========================================================
+    {
+      id: 'ped-01-nep-rte-ncf-highlights',
+      order: 8,
+      title: 'Teaching Aptitude: NEP 2020, RTE 2009 & Inclusive Education',
+      moduleTitle: 'Module 4: Teaching Aptitude & Strategy',
+      type: 'article',
+      durationMinutes: 25,
+      isPreview: false,
+      contentMarkdown: `## Key NEP 2020 Structure
+- Replaces \`10+2\` with **\`5 + 3 + 3 + 4\`** curricular structure:
+  - **Foundational (5 yrs):** Ages 3–8
+  - **Preparatory (3 yrs):** Ages 8–11 (Classes 3–5)
+  - **Middle (3 yrs):** Ages 11–14 (Classes 6–8)
+  - **Secondary (4 yrs):** Ages 14–18 (Classes 9–12)
+
+## RTE Act 2009
+- Free and compulsory elementary education for ages **6–14 years**.
+- Emphasizes **child-centered, inclusive, activity-based learning** with zero corporal punishment.`,
+      quizQuestions: [
+        {
+          id: 'q-bpsc-ped-1-1',
+          question: 'What is the new school education structure introduced by NEP 2020?',
+          options: ['10+2', '5+3+3+4', '4+4+4+2', '6+3+3+3'],
+          correctIndex: 1,
+          explanation: 'NEP 2020 introduces the 5+3+3+4 curricular and pedagogical structure.'
+        }
+      ]
+    },
+    {
+      id: 'ped-02-environmental-studies-evs',
+      order: 9,
+      title: 'EVS & Biodiversity Essentials for Primary/Middle Teachers',
+      moduleTitle: 'Module 4: Teaching Aptitude & Strategy',
+      type: 'article',
+      durationMinutes: 20,
+      isPreview: false,
+      contentMarkdown: `## Core Environmental Concepts
+- **10% Energy Law (Lindeman):** Only ~10% of energy passes from one trophic level to the next.
+- **Greenhouse Gases:** CO₂, Methane (CH₄), Nitrous Oxide (N₂O), Water Vapour.
+- **Ozone Layer:** Located in the **Stratosphere**; protects Earth from UV radiation.`,
+      quizQuestions: [
+        {
+          id: 'q-bpsc-ped-2-1',
+          question: 'In which atmospheric layer is the Ozone layer primarily found?',
+          options: ['Troposphere', 'Stratosphere', 'Mesosphere', 'Thermosphere'],
+          correctIndex: 1,
+          explanation: 'The ozone layer lies in the stratosphere and absorbs harmful ultraviolet radiation.'
+        }
+      ]
+    },
+    {
+      id: 'strat-01-bpsc-five-option-omr',
+      order: 10,
+      title: 'BPSC 5-Option (A–E) Elimination & OMR Strategy',
+      moduleTitle: 'Module 4: Teaching Aptitude & Strategy',
+      type: 'article',
+      durationMinutes: 20,
+      isPreview: false,
+      contentMarkdown: `## Handling Options (D) & (E) Safely
+- **(D) More than one of the above:** Before marking A, B, or C immediately, **always verify the other two options** to avoid missing a second true statement.
+- **(E) None of the above:** Eliminate A, B, and C concretely before choosing E.
+
+## OMR & Revision Checklist
+- Carry Blue/Black ballpoint pen, admit card, and valid photo ID.
+- Revise **Bihar Special + SCERT/NCERT Class 6–10** summaries in the final 7 days.`,
+      quizQuestions: [
+        {
+          id: 'q-bpsc-strat-1-1',
+          question: 'When you see Option A looks correct in a BPSC question, what should you do next?',
+          options: [
+            'Immediately bubble A and move on',
+            "Check Options B and C too in case Option D ('More than one') applies",
+            'Always choose Option E',
+            'Skip the question'
+          ],
+          correctIndex: 1,
+          explanation: "Always check all options because BPSC includes 'More than one of the above' (Option D)."
+        }
+      ]
     }
   ]
 };
