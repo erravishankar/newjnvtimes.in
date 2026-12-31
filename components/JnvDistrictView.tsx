@@ -17,7 +17,8 @@ import {
   Printer,
   ShieldAlert,
   Sparkles,
-  TrendingUp
+  TrendingUp,
+  Users
 } from 'lucide-react';
 import { useLanguage } from '../app/components/LanguageProvider';
 import {
@@ -25,14 +26,17 @@ import {
   getDistrictFaqs,
   type JnvSchoolDoc
 } from '../data/jnv-schools';
+import type { JnvSchoolProfile } from '../data/jnv-supaul';
 import { getNvsRegionMeta } from '../data/nvs-regions';
 import { WHATSAPP_CHANNEL_URL } from '../lib/constants';
+import { JnvEligibilityCalculator } from './JnvEligibilityCalculator';
 
 interface JnvDistrictViewProps {
   school: JnvSchoolDoc;
   siblings: JnvSchoolDoc[];
   nearbyDistricts: JnvSchoolDoc[];
   canonicalPath: string;
+  profile?: JnvSchoolProfile | null;
 }
 
 const VERIFICATION_LABELS = {
@@ -57,17 +61,28 @@ export function JnvDistrictView({
   school,
   siblings,
   nearbyDistricts,
-  canonicalPath
+  canonicalPath,
+  profile
 }: JnvDistrictViewProps) {
   const { lang } = useLanguage();
   const isHi = lang === 'hi';
   const [copied, setCopied] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [selectedBatch, setSelectedBatch] = useState('All');
 
   const regionMeta = getNvsRegionMeta(school.nvsRegion);
-  const mapsUrl = buildGoogleMapsUrl(school);
-  const faqs = getDistrictFaqs(school);
-  const badge = VERIFICATION_LABELS[school.verificationStatus];
+  const mapsUrl = profile
+    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(profile.mapsQuery)}`
+    : buildGoogleMapsUrl(school);
+  const faqs = profile ? profile.faqs : getDistrictFaqs(school);
+  const effectiveId = profile ? profile.id : school.id;
+  const effectiveEstYear = profile?.establishedYear ?? school.establishmentYear;
+  const effectivePin = profile?.pinCode ?? school.pincode;
+  const effectiveBadge = profile
+    ? profile.verificationStatus === 'verified'
+      ? VERIFICATION_LABELS['official-verified']
+      : VERIFICATION_LABELS['pending-verification']
+    : VERIFICATION_LABELS[school.verificationStatus];
   const canonicalUrl = `https://jnvtimes.in${canonicalPath}`;
 
   const handleCopy = async () => {
@@ -118,7 +133,7 @@ export function JnvDistrictView({
           <span className="badge badge-new">
             {regionMeta ? (isHi ? regionMeta.labelHi : regionMeta.labelEn) : `${school.nvsRegion} RO`}
           </span>
-          <span className={`badge ${badge.cls}`}>{isHi ? badge.hi : badge.en}</span>
+          <span className={`badge ${effectiveBadge.cls}`}>{isHi ? effectiveBadge.hi : effectiveBadge.en}</span>
           <span className="badge badge-neutral">{school.affiliation} · {isHi ? 'आवासीय' : 'Residential'}</span>
         </div>
 
@@ -133,14 +148,14 @@ export function JnvDistrictView({
 
         <div className="flex flex-wrap gap-2 no-print" style={{ marginTop: 6 }}>
           <Link
-            href={`/e-jnv?school=${encodeURIComponent(school.id)}`}
+            href={`/e-jnv?school=${encodeURIComponent(effectiveId)}`}
             className="btn btn-primary btn-sm"
           >
             <Sparkles size={14} />
             {isHi ? 'नवो (e-JNV ट्यूटर) से पूछें' : 'Ask Navo (e-JNV Tutor)'}
           </Link>
           <a
-            href={school.officialPortalUrl}
+            href={profile?.officialWebsiteUrl ?? school.officialPortalUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="btn btn-ghost btn-sm"
@@ -149,6 +164,22 @@ export function JnvDistrictView({
             {isHi ? 'आधिकारिक NVS पोर्टल' : 'Official NVS Portal'}
           </a>
         </div>
+
+        {/* Section Jump Tabs */}
+        <nav aria-label="Page sections" className="no-print flex flex-wrap gap-1.5 pt-2">
+          {[
+            { id: 'overview', en: 'Overview', hi: 'परिचय' },
+            { id: 'admissions', en: 'Admissions', hi: 'प्रवेश' },
+            { id: 'cutoff', en: 'Cutoff', hi: 'कटऑफ' },
+            { id: 'academics', en: 'Campus', hi: 'परिसर' },
+            ...(profile ? [{ id: 'notices', en: 'Notices', hi: 'सूचनाएँ' }, { id: 'alumni', en: 'Alumni', hi: 'पूर्व छात्र' }] : []),
+            { id: 'faqs', en: 'FAQs', hi: 'FAQ' }
+          ].map((tab) => (
+            <a key={tab.id} href={`#${tab.id}`} className="btn btn-ghost btn-sm" style={{ fontSize: '0.75rem' }}>
+              {isHi ? tab.hi : tab.en}
+            </a>
+          ))}
+        </nav>
       </header>
 
       {/* Multi-campus switcher when a district has >1 entry */}
@@ -177,7 +208,7 @@ export function JnvDistrictView({
       )}
 
       {/* Section 1: Quick Facts Box */}
-      <section className="panel-card glass" aria-labelledby="quick-facts-heading">
+      <section id="overview" className="panel-card glass" aria-labelledby="quick-facts-heading">
         <div className="flex items-center gap-2">
           <Building2 size={18} style={{ color: 'var(--cyan-text)' }} />
           <h2 id="quick-facts-heading" className="text-lg font-bold">
@@ -193,42 +224,38 @@ export function JnvDistrictView({
           <div className="modal-info-box">
             <span>{isHi ? 'स्थापना वर्ष' : 'Establishment Year'}</span>
             <strong>
-              {school.establishmentYear
-                ? school.establishmentYear
+              {effectiveEstYear
+                ? `${effectiveEstYear}${profile ? ' (~ref.)' : ''}`
                 : isHi ? 'सत्यापन लंबित' : 'Pending verification'}
             </strong>
           </div>
           <div className="modal-info-box">
             <span>{isHi ? 'बोर्ड संबद्धता' : 'Board Affiliation'}</span>
-            <strong>{school.affiliation} ({isHi ? `कक्षा ${school.classesOffered}` : `Classes ${school.classesOffered}`})</strong>
+            <strong>{profile ? profile.affiliationNo : `${school.affiliation} (${school.classesOffered})`}</strong>
           </div>
           <div className="modal-info-box">
-            <span>{isHi ? 'परिसर प्रकार' : 'Campus Type'}</span>
-            <strong>{isHi ? 'सह-शिक्षा आवासीय (Co-ed)' : school.campusType}</strong>
+            <span>{isHi ? 'परिसर प्रकार व माध्यम' : 'Campus Type & Medium'}</span>
+            <strong>{profile ? (isHi ? profile.mediumHi : profile.mediumEn) : school.campusType}</strong>
           </div>
           <div className="modal-info-box">
             <span>{isHi ? 'NVS रीजन' : 'NVS Region'}</span>
             <strong>
-              {regionMeta
-                ? isHi ? `${regionMeta.labelHi} (${regionMeta.hqCityHi})` : `${regionMeta.labelEn} (${regionMeta.hqCityEn})`
-                : `${school.nvsRegion} RO`}
+              {profile
+                ? (isHi ? profile.regionHi : profile.region)
+                : regionMeta
+                  ? isHi ? `${regionMeta.labelHi} (${regionMeta.hqCityHi})` : `${regionMeta.labelEn} (${regionMeta.hqCityEn})`
+                  : `${school.nvsRegion} RO`}
             </strong>
           </div>
           <div className="modal-info-box">
-            <span>{isHi ? 'आधिकारिक वेबसाइट / पोर्टल' : 'Official Link'}</span>
-            <a
-              href={school.officialPortalUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 font-semibold underline"
-              style={{ color: 'var(--cyan-text)' }}
-            >
-              navodaya.gov.in <ExternalLink size={12} />
-            </a>
+            <span>{isHi ? 'संदर्भ / UDISE व सत्यापन' : 'UDISE / Verified'}</span>
+            <strong className="text-xs font-medium">
+              {profile ? `${profile.udiseNote} · ${profile.lastVerifiedAt}` : school.lastVerified}
+            </strong>
           </div>
         </div>
         <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
-          {isHi
+          {profile ? profile.sourceNote : isHi
             ? 'गोपनीयता व सुरक्षा: JNVTimes असत्यापित व्यक्तिगत फ़ोन नंबर या ईमेल प्रकाशित नहीं करता। आधिकारिक संपर्क के लिए हमेशा NVS पोर्टल देखें।'
             : 'Accuracy note: JNVTimes never publishes unverified personal phone numbers or emails. Use the official NVS portal for verified contact notices.'}
         </p>
@@ -244,7 +271,7 @@ export function JnvDistrictView({
         </div>
 
         <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
-          {isHi ? school.addressNoteHi : school.addressNoteEn}
+          {profile ? (isHi ? profile.addressDisplayHi : profile.addressDisplay) : (isHi ? school.addressNoteHi : school.addressNoteEn)}
         </p>
 
         <div className="modal-info-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))' }}>
@@ -254,7 +281,7 @@ export function JnvDistrictView({
           </div>
           <div className="modal-info-box">
             <span>{isHi ? 'पिन कोड' : 'PIN Code'}</span>
-            <strong>{school.pincode ?? (isHi ? 'सत्यापन लंबित' : 'Pending verification')}</strong>
+            <strong>{effectivePin ?? (isHi ? 'सत्यापन लंबित' : 'Pending verification')}</strong>
           </div>
           <div className="modal-info-box">
             <span>{isHi ? 'निकटतम परिवहन' : 'Nearest Transit Notes'}</span>
@@ -303,13 +330,15 @@ export function JnvDistrictView({
       </section>
 
       {/* Section 3: Admission & Eligibility Snapshot */}
-      <section className="panel-card glass" aria-labelledby="admission-snapshot-heading">
+      <section id="admissions" className="panel-card glass" aria-labelledby="admission-snapshot-heading">
         <div className="flex items-center gap-2">
           <CalendarCheck size={18} style={{ color: 'var(--cyan-text)' }} />
           <h2 id="admission-snapshot-heading" className="text-lg font-bold">
             {isHi ? '3. प्रवेश व आयु पात्रता झलक' : '3. Admission & Eligibility Snapshot'}
           </h2>
         </div>
+
+        <JnvEligibilityCalculator defaultDistrict={school.district} />
 
         <div className="modal-info-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))' }}>
           <div className="modal-info-box">
@@ -356,7 +385,7 @@ export function JnvDistrictView({
       </section>
 
       {/* Section 4: Cutoff & Seat Context */}
-      <section className="panel-card glass" aria-labelledby="cutoff-seat-heading">
+      <section id="cutoff" className="panel-card glass" aria-labelledby="cutoff-seat-heading">
         <div className="flex items-center gap-2">
           <TrendingUp size={18} style={{ color: 'var(--cyan-text)' }} />
           <h2 id="cutoff-seat-heading" className="text-lg font-bold">
@@ -420,8 +449,111 @@ export function JnvDistrictView({
         </div>
       </section>
 
+      {/* Academics & Campus Highlights */}
+      <section id="academics" className="panel-card glass">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-lg font-bold">
+            {isHi ? 'शैक्षणिक व परिसर विशेषताएँ' : 'Academics & Campus Highlights'}
+          </h2>
+          <Link href="/campus-life" className="btn btn-ghost btn-sm no-print">
+            {isHi ? 'JNV कैंपस लाइफ →' : 'JNV Campus Life →'}
+          </Link>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {(profile?.highlights ?? []).map((h) => (
+            <div key={h.titleEn} className="modal-info-box">
+              <strong>{isHi ? h.titleHi : h.titleEn}</strong>
+              <span className="text-xs">{isHi ? h.detailHi : h.detailEn}</span>
+            </div>
+          ))}
+          {(profile?.academics ?? [
+            {
+              titleEn: 'CBSE Residential Academics (Classes 6–12)',
+              titleHi: 'CBSE आवासीय शिक्षा (कक्षा 6–12)',
+              detailEn: 'Standard NVS three-language curriculum with science/computer labs and residential house mentoring.',
+              detailHi: 'मानक NVS त्रिभाषा पाठ्यक्रम, प्रयोगशालाएँ और आवासीय हाउस मार्गदर्शन।'
+            },
+            {
+              titleEn: 'Sports, NCC & Annual Calendar',
+              titleHi: 'खेल, NCC व वार्षिक कैलेंडर',
+              detailEn: 'Co-curricular events spanning NVS cluster/regional sports, Scouts & Guides, and cultural meets.',
+              detailHi: 'क्लस्टर/क्षेत्रीय खेल, स्काउट्स एवं गाइड्स और सांस्कृतिक गतिविधियाँ।'
+            }
+          ]).map((a) => (
+            <div key={a.titleEn} className="modal-info-box">
+              <strong>{isHi ? a.titleHi : a.titleEn}</strong>
+              <span className="text-xs">{isHi ? a.detailHi : a.detailEn}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Supaul / Profile-Specific Notices & Circulars */}
+      {profile && profile.notices.length > 0 && (
+        <section id="notices" className="panel-card glass">
+          <h2 className="text-lg font-bold">
+            {isHi ? 'सूचनाएँ, TC व परिपत्र' : 'Notices, TC & Circulars'}
+          </h2>
+          <div className="grid gap-2.5">
+            {profile.notices.map((n) => (
+              <div
+                key={n.id}
+                className="flex flex-col gap-1.5 rounded-xl p-3 sm:flex-row sm:items-center sm:justify-between"
+                style={{ border: '1px solid var(--border)', background: 'rgba(255,255,255,0.02)' }}
+              >
+                <div>
+                  <div className="flex flex-wrap gap-2 items-center mb-1">
+                    <span className="badge badge-new text-[10px]">{isHi ? n.tagHi : n.tagEn}</span>
+                    <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>{n.date}</span>
+                  </div>
+                  <strong className="text-sm">{isHi ? n.titleHi : n.titleEn}</strong>
+                </div>
+                <a href={n.url} target="_blank" rel="noopener noreferrer" className="btn btn-ghost btn-sm shrink-0">
+                  navodaya.gov.in <ExternalLink size={12} />
+                </a>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Alumni & Mentorship Wall */}
+      {profile && (
+        <section id="alumni" className="panel-card glass">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="inline-flex items-center gap-2 text-lg font-bold">
+              <Users size={18} style={{ color: 'var(--cyan-text)' }} />
+              {isHi ? 'पूर्व छात्र व मेंटरशिप वॉल' : 'Alumni & Mentorship Wall'}
+            </h2>
+            <span className="badge badge-neutral">JNV {school.district}</span>
+          </div>
+          <div className="flex flex-wrap gap-1.5 no-print">
+            {profile.alumniBatches.map((batch) => (
+              <button
+                key={batch}
+                type="button"
+                onClick={() => setSelectedBatch(batch)}
+                className={`btn btn-sm ${selectedBatch === batch ? 'btn-primary' : 'btn-ghost'}`}
+              >
+                {batch}
+              </button>
+            ))}
+          </div>
+          <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+            {isHi
+              ? `बैच "${selectedBatch}" के लिए कोई व्यक्तिगत नाम बिना पूर्व छात्र सहमति के प्रकाशित नहीं किया गया है। अपनी कहानी या मार्गदर्शन साझा करें!`
+              : `No unverified individual names are listed for batch "${selectedBatch}". Verified alumni can submit profiles and mentorship tips anytime.`}
+          </p>
+          <div className="flex flex-wrap gap-2 no-print">
+            <Link href="/alumni" className="btn btn-ghost btn-sm">{isHi ? 'पूर्व छात्र डायरेक्टरी' : 'Alumni Directory'}</Link>
+            <Link href="/careers" className="btn btn-ghost btn-sm">{isHi ? 'करियर मार्गदर्शन' : 'Career Guidance'}</Link>
+            <Link href="/contribute" className="btn btn-primary btn-sm">{isHi ? 'अपना बैच प्रोफ़ाइल भेजें' : 'Submit Alumni Note'}</Link>
+          </div>
+        </section>
+      )}
+
       {/* Section 5: Document Checklist & FAQs */}
-      <section className="panel-card glass" aria-labelledby="docs-faq-heading">
+      <section id="faqs" className="panel-card glass" aria-labelledby="docs-faq-heading">
         <div className="flex items-center gap-2">
           <FileCheck2 size={18} style={{ color: 'var(--cyan-text)' }} />
           <h2 id="docs-faq-heading" className="text-lg font-bold">
@@ -464,7 +596,7 @@ export function JnvDistrictView({
             <FileCheck2 size={14} />
             {isHi ? 'पूर्ण दस्तावेज़ चेकलिस्ट' : 'Full Document Checklist'}
           </Link>
-          <Link href={`/e-jnv?school=${encodeURIComponent(school.id)}`} className="btn btn-ghost btn-sm">
+          <Link href={`/e-jnv?school=${encodeURIComponent(effectiveId)}`} className="btn btn-ghost btn-sm">
             <Sparkles size={14} />
             {isHi ? 'इस JNV के बारे में नवो से पूछें' : 'Ask e-JNV Tutor'}
           </Link>

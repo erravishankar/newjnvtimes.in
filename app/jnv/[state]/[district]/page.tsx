@@ -11,6 +11,7 @@ import {
   getNearbyDistrictSchools,
   isIndexableSchool
 } from '../../../../data/jnv-schools';
+import { getSchoolProfileOverride } from '../../../../data/jnv-supaul';
 
 export const revalidate = 86400;
 
@@ -70,7 +71,8 @@ export default async function DistrictJnvPage({
   const nearbyDistricts = getNearbyDistrictSchools(school, 6);
   const canonicalPath = `/jnv/${school.stateSlug}/${school.districtSlug}`;
   const canonical = `https://jnvtimes.in${canonicalPath}`;
-  const faqs = getDistrictFaqs(school);
+  const profile = getSchoolProfileOverride(school.stateSlug, school.districtSlug);
+  const faqs = profile ? profile.faqs : getDistrictFaqs(school);
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -80,15 +82,18 @@ export default async function DistrictJnvPage({
         name: school.nameEn,
         alternateName: school.nameHi,
         url: canonical,
-        sameAs: [school.officialPortalUrl, buildGoogleMapsUrl(school)],
+        sameAs: [profile?.officialWebsiteUrl ?? school.officialPortalUrl, buildGoogleMapsUrl(school)],
         address: {
           '@type': 'PostalAddress',
+          ...(profile ? { streetAddress: profile.addressDisplay } : {}),
           addressLocality: school.district,
           addressRegion: school.state,
-          ...(school.pincode ? { postalCode: school.pincode } : {}),
+          ...((profile?.pinCode ?? school.pincode) ? { postalCode: profile?.pinCode ?? school.pincode } : {}),
           addressCountry: 'IN'
         },
-        ...(school.establishmentYear ? { foundingDate: String(school.establishmentYear) } : {}),
+        ...((profile?.establishedYear ?? school.establishmentYear)
+          ? { foundingDate: String(profile?.establishedYear ?? school.establishmentYear) }
+          : {}),
         ...(school.coordinates
           ? {
               geo: {
@@ -125,6 +130,7 @@ export default async function DistrictJnvPage({
           siblings={siblings}
           nearbyDistricts={nearbyDistricts}
           canonicalPath={canonicalPath}
+          profile={profile}
         />
       </div>
     </main>
