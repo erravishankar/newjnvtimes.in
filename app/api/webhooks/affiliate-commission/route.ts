@@ -179,22 +179,29 @@ export async function POST(req: Request) {
 
     const reversedAt = new Date().toISOString();
     let clawbackRequired = false;
+    let flaggedPayoutId: string | null = null;
     const cached = processedOrders.get(orderId);
     if (cached) {
-      clawbackRequired = cached.status === 'paid';
+      const curStatus = String(cached.status);
+      clawbackRequired = curStatus === 'paid' || curStatus === 'locked';
       processedOrders.set(orderId, { ...cached, status: 'reversed', reversedAt });
     }
 
     if (db) {
       const existingSnap = await db.collection('affiliateCommissions').doc(orderId).get();
-      if (existingSnap.exists && existingSnap.data()?.status === 'paid') {
+      const existingData = existingSnap.exists ? existingSnap.data() : undefined;
+      if (existingData && (existingData.status === 'paid' || existingData.status === 'locked')) {
         clawbackRequired = true;
+        if (typeof existingData.payoutId === 'string') {
+          flaggedPayoutId = existingData.payoutId;
+        }
       }
       await db.collection('affiliateCommissions').doc(orderId).set(
         {
           status: 'reversed',
           reversedAt,
-          ...(clawbackRequired ? { clawbackRequired: true } : {})
+          ...(clawbackRequired ? { clawbackRequired: true } : {}),
+          ...(flaggedPayoutId ? { adminReverifyRequired: true, flaggedPayoutId } : {})
         },
         { merge: true }
       );
@@ -205,6 +212,7 @@ export async function POST(req: Request) {
       orderId,
       status: 'reversed',
       clawbackRequired,
+      flaggedPayoutId,
       reversedAt
     });
   }
