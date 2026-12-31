@@ -2,8 +2,10 @@ import { NextResponse, type NextFetchEvent, type NextRequest } from 'next/server
 
 const REF_COOKIE = 'jnv_ref';
 const REF_CLICK_COOKIE = 'jnv_ref_clk';
+const DEVICE_COOKIE = 'jnv_did';
 const REF_MAX_AGE = 60 * 60 * 24 * 30; // 30-day last-click attribution
 const REF_CLICK_DEDUP_AGE = 60 * 60 * 6; // 6-hour click deduplication per visitor
+const DEVICE_MAX_AGE = 60 * 60 * 24 * 365; // 365-day opaque device ID
 const VALID_REF_RE = /^[A-Z0-9_-]{3,24}$/;
 
 async function sha256Hex(input: string): Promise<string> {
@@ -37,6 +39,19 @@ export async function middleware(request: NextRequest, event: NextFetchEvent) {
     maxAge: REF_MAX_AGE
   });
 
+  // Ensure opaque 365-day device cookie for privacy-safe fraud checks
+  let deviceId = request.cookies.get(DEVICE_COOKIE)?.value || '';
+  if (!deviceId) {
+    deviceId = crypto.randomUUID();
+    response.cookies.set(DEVICE_COOKIE, deviceId, {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: isHttps,
+      path: '/',
+      maxAge: DEVICE_MAX_AGE
+    });
+  }
+
   // Deduplicated click tracking via /api/affiliate/click
   const prevClick = request.cookies.get(REF_CLICK_COOKIE)?.value || '';
   if (prevClick !== normalized) {
@@ -52,8 +67,12 @@ export async function middleware(request: NextRequest, event: NextFetchEvent) {
       event.waitUntil(
         fetch(clickUrl, {
           method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ refCode: normalized })
+          headers: {
+            'content-type': 'application/json',
+            'user-agent': request.headers.get('user-agent') || '',
+            'x-forwarded-for': request.headers.get('x-forwarded-for') || ''
+          },
+          body: JSON.stringify({ refCode: normalized, deviceId })
         }).catch(() => undefined)
       );
     } catch {

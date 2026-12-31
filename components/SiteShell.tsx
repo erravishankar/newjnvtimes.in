@@ -18,6 +18,7 @@ import {
   Menu,
   Moon,
   Search,
+  ShoppingBag,
   Sun,
   Users,
   X
@@ -25,6 +26,8 @@ import {
 import { useLanguage } from '../app/components/LanguageProvider';
 import { WHATSAPP_CHANNEL_URL } from '../lib/constants';
 import { useAuth } from './AuthProvider';
+import { useCart } from './CartProvider';
+import { CartDrawer } from './CartDrawer';
 import { Footer } from './Footer';
 
 export interface SavedBookmark {
@@ -54,6 +57,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const { lang, toggleLang, t } = useLanguage();
   const { user, isAdmin, openModal } = useAuth();
+  const { totalCount: cartCount, setDrawerOpen: setCartDrawerOpen } = useCart();
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
   const [menuOpen, setMenuOpen] = useState(false);
   const [communityOpen, setCommunityOpen] = useState(false);
@@ -376,6 +380,24 @@ export function SiteShell({ children }: { children: ReactNode }) {
 
             <button
               type="button"
+              onClick={() => setCartDrawerOpen(true)}
+              className="relative inline-flex h-11 w-11 items-center justify-center rounded-full border"
+              style={{ borderColor: 'var(--border-subtle)', background: 'var(--bg-chip)' }}
+              aria-label="Open shopping cart"
+            >
+              <ShoppingBag size={17} />
+              {cartCount > 0 ? (
+                <span
+                  className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[10px] font-bold"
+                  style={{ background: 'var(--cyan)', color: '#061018' }}
+                >
+                  {cartCount}
+                </span>
+              ) : null}
+            </button>
+
+            <button
+              type="button"
               onClick={() => setDrawerOpen(true)}
               className="relative inline-flex h-11 w-11 items-center justify-center rounded-full border"
               style={{ borderColor: 'var(--border-subtle)', background: 'var(--bg-chip)' }}
@@ -522,6 +544,8 @@ export function SiteShell({ children }: { children: ReactNode }) {
       <div className="pb-20 lg:pb-0">{children}</div>
 
       <Footer />
+
+      <CartDrawer />
 
       {/* Mobile Sticky Bottom Navigation */}
       <nav

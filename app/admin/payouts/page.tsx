@@ -15,11 +15,11 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false }
 };
 
-type CommFilter = 'locked' | 'pending' | 'paid' | 'all';
+type CommFilter = 'locked' | 'pending' | 'held_review' | 'paid' | 'all';
 
 function normalizeCommFilter(raw?: string): CommFilter {
   const v = (raw || '').trim().toLowerCase();
-  if (v === 'pending' || v === 'paid' || v === 'all') return v;
+  if (v === 'pending' || v === 'held_review' || v === 'paid' || v === 'all') return v;
   return 'locked';
 }
 
@@ -121,6 +121,7 @@ export default async function AdminPayoutsPage({
       pendingClawbackForAffiliate: clawbacksByUser.get(uid) || 0,
       unlockAt: String(d.unlockAt || ''),
       status: String(d.status || 'pending'),
+      riskFlags: Array.isArray(d.riskFlags) ? d.riskFlags.map(String) : [],
       payoutRef: String(d.payoutRef || ''),
       paidAt: String(d.paidAt || ''),
       createdAt: String(d.createdAt || '')

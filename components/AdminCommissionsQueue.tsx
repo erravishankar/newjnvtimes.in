@@ -6,6 +6,8 @@ import { useRouter } from 'next/navigation';
 import { CheckCircle2, Unlock } from 'lucide-react';
 import {
   markCommissionPaidAction,
+  rejectHeldCommissionAction,
+  releaseHeldCommissionAction,
   unlockEligibleCommissionsAction
 } from '../app/admin/payouts/actions';
 
@@ -17,6 +19,7 @@ export interface AdminCommissionRow {
   pendingClawbackForAffiliate: number;
   unlockAt: string;
   status: string;
+  riskFlags: string[];
   payoutRef: string;
   paidAt: string;
   createdAt: string;
@@ -36,6 +39,7 @@ interface AdminCommissionsQueueProps {
 const FILTER_TABS = [
   { key: 'locked', label: 'Locked (Ready)' },
   { key: 'pending', label: 'Pending (7-Day Hold)' },
+  { key: 'held_review', label: 'Held Review (Fraud)' },
   { key: 'paid', label: 'Paid' },
   { key: 'all', label: 'All' }
 ];
@@ -88,6 +92,36 @@ export function AdminCommissionsQueue({
         type: 'ok',
         text: `Promoted ${res.unlockedCount ?? 0} eligible commissions from pending to locked.`
       });
+      router.refresh();
+    });
+  };
+
+  const handleReleaseHeld = (txnid: string) => {
+    setBusyId(txnid);
+    setFeedback(null);
+    startTransition(async () => {
+      const res = await releaseHeldCommissionAction(txnid);
+      setBusyId(null);
+      if (!res.ok) {
+        setFeedback({ type: 'err', text: `Release failed: ${res.reason}` });
+        return;
+      }
+      setFeedback({ type: 'ok', text: `Released ${txnid} from fraud review.` });
+      router.refresh();
+    });
+  };
+
+  const handleRejectHeld = (txnid: string) => {
+    setBusyId(txnid);
+    setFeedback(null);
+    startTransition(async () => {
+      const res = await rejectHeldCommissionAction(txnid);
+      setBusyId(null);
+      if (!res.ok) {
+        setFeedback({ type: 'err', text: `Reject failed: ${res.reason}` });
+        return;
+      }
+      setFeedback({ type: 'ok', text: `Rejected & reversed ${txnid}.` });
       router.refresh();
     });
   };
@@ -246,12 +280,48 @@ export function AdminCommissionsQueue({
                       ) : null}
                       {c.unlockAt ? ` · Unlock: ${c.unlockAt.slice(0, 10)}` : ''}
                     </div>
+                    {c.riskFlags.length > 0 ? (
+                      <div className="flex flex-wrap gap-1.5 pt-1">
+                        {c.riskFlags.map((flag) => (
+                          <span
+                            key={flag}
+                            className="rounded-full px-2 py-0.5 text-[10px] font-bold"
+                            style={{ background: 'rgba(248,113,113,0.16)', color: '#f87171' }}
+                          >
+                            {flag}
+                          </span>
+                        ))}
+                      </div>
+                    ) : null}
                     {c.status === 'paid' && (c.payoutRef || c.paidAt) ? (
                       <div className="text-xs" style={{ color: 'var(--verified)' }}>
                         UTR / Ref: <code>{c.payoutRef || '—'}</code> · Paid: {c.paidAt.slice(0, 10)}
                       </div>
                     ) : null}
                   </div>
+
+                  {c.status === 'held_review' ? (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        disabled={isRowBusy}
+                        onClick={() => handleReleaseHeld(c.txnid)}
+                        className="btn btn-sm"
+                        style={{ background: 'var(--verified)', color: '#04120b' }}
+                      >
+                        {isRowBusy ? 'Saving...' : 'Release'}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={isRowBusy}
+                        onClick={() => handleRejectHeld(c.txnid)}
+                        className="btn btn-ghost btn-sm"
+                        style={{ color: '#f87171', borderColor: '#f87171' }}
+                      >
+                        Reject Commission
+                      </button>
+                    </div>
+                  ) : null}
 
                   {c.status === 'locked' ? (
                     <div className="flex flex-wrap items-center gap-2">

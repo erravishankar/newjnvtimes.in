@@ -11,6 +11,10 @@ import { getAdminFieldValue } from './firebase-admin';
 
 const DEFAULT_COMMISSION_RATE = 0.2;
 const UNLOCK_DAYS = 7;
+const MIN_ORDER_FOR_COMMISSION = 49;
+const MAX_DEVICE_ORDERS_PER_DAY = 5;
+const MAX_DAILY_AFFILIATE_COMMISSIONS = 25;
+const MAX_DAILY_AFFILIATE_AMOUNT = 10000;
 const VALID_REF_RE = /^[A-Z0-9_-]{3,24}$/;
 
 export interface PayUTxOutcome {
@@ -22,6 +26,7 @@ export interface PayUTxOutcome {
   commissionAction:
     | 'none'
     | 'created'
+    | 'held_review'
     | 'skipped_self_referral'
     | 'skipped_existing'
     | 'skipped_duplicate'
@@ -287,7 +292,7 @@ export async function processPayUEventTransaction(
       { merge: true }
     );
 
-    // Atomically increment coupon usedCount ONLY on non-paid -> paid transition
+    // Atomically increment coupon usedCount, decrement physical product stock & clear cart ONLY on non-paid -> paid transition
     let couponIncremented = false;
     const orderCouponCode = String(orderData.couponCode || '').trim().toUpperCase();
     if (isSuccess && !wasAlreadyPaid && orderCouponCode) {
@@ -299,6 +304,32 @@ export async function processPayUEventTransaction(
       if (incVal !== undefined) {
         tx.set(couponRef, { usedCount: incVal, updatedAt: nowIso }, { merge: true });
         couponIncremented = true;
+      }
+    }
+
+    if (isSuccess && !wasAlreadyPaid) {
+      const orderItems = Array.isArray(orderData.items) ? orderData.items : [];
+      for (const rawItem of orderItems) {
+        if (!rawItem || typeof rawItem !== 'object') continue;
+        const itemObj = rawItem as Record<string, unknown>;
+        if (itemObj.itemType === 'product' && typeof itemObj.itemId === 'string' && itemObj.itemId) {
+          const qty = Math.max(1, Math.floor(Number(itemObj.quantity) || 1));
+          const decVal = fieldValue?.increment(-qty);
+          if (decVal !== undefined) {
+            tx.set(
+              db.collection('products').doc(itemObj.itemId),
+              { stock: decVal, updatedAt: nowIso },
+              { merge: true }
+            );
+          }
+        }
+      }
+      if (buyerUserId) {
+        tx.set(
+          db.collection('carts').doc(buyerUserId),
+          { userId: buyerUserId, items: [], updatedAt: nowIso },
+          { merge: true }
+        );
       }
     }
 
@@ -400,7 +431,95 @@ export async function processPayUEventTransaction(
         ? normalizedRate
         : DEFAULT_COMMISSION_RATE;
     const grossAmount = Number.isFinite(orderAmount) ? orderAmount : 0;
+    if (grossAmount < MIN_ORDER_FOR_COMMISSION) {
+      return {
+        ok: true as const,
+        eventType: 'payment' as const,
+        effectiveStatus: 'paid' as const,
+        couponIncremented,
+        commissionAction: 'none' as const
+      };
+    }
+
     const commissionAmount = Number((grossAmount * commissionRate).toFixed(2));
+    const dayKey = nowIso.slice(0, 10);
+    const orderIpHash = typeof orderData.ipHash === 'string' ? orderData.ipHash : '';
+    const orderDeviceHash = typeof orderData.deviceHash === 'string' ? orderData.deviceHash : '';
+
+    const riskFlags: string[] = [];
+    if (orderIpHash && affData.lastIpHash === orderIpHash) {
+      riskFlags.push('same_ip_burst');
+    }
+    if (orderDeviceHash && affData.lastDeviceHash === orderDeviceHash) {
+      riskFlags.push('same_device_referral');
+    }
+
+    const dailyStatRef = db.collection('affiliateDailyStats').doc(`${affiliateId}_${dayKey}`);
+    const deviceLimitRef = orderDeviceHash
+      ? db.collection('affiliateDeviceLimits').doc(`${orderDeviceHash}_${dayKey}`)
+      : null;
+    const couponCheckRef = orderCouponCode ? db.collection('coupons').doc(orderCouponCode) : null;
+
+    const [dailyStatSnap, deviceLimitSnap, couponCheckSnap] = await Promise.all([
+      tx.get(dailyStatRef),
+      deviceLimitRef ? tx.get(deviceLimitRef) : Promise.resolve(null),
+      couponCheckRef ? tx.get(couponCheckRef) : Promise.resolve(null)
+    ]);
+
+    const prevDailyCount = Number(dailyStatSnap.data?.()?.count || 0);
+    const prevDailyAmount = Number(dailyStatSnap.data?.()?.amount || 0);
+    if (
+      prevDailyCount >= MAX_DAILY_AFFILIATE_COMMISSIONS ||
+      prevDailyAmount + commissionAmount > MAX_DAILY_AFFILIATE_AMOUNT
+    ) {
+      riskFlags.push('daily_cap_exceeded');
+    }
+
+    const prevDeviceCount = Number(deviceLimitSnap?.data?.()?.count || 0);
+    if (deviceLimitSnap && prevDeviceCount >= MAX_DEVICE_ORDERS_PER_DAY) {
+      riskFlags.push('same_device_velocity');
+    }
+
+    if (couponCheckSnap?.exists) {
+      const cData = couponCheckSnap.data?.() || {};
+      const allowedRefs = Array.isArray(cData.allowedRefCodes)
+        ? cData.allowedRefCodes.map((x: unknown) => String(x).toUpperCase())
+        : [];
+      if (
+        cData.blockAffiliateCommission === true ||
+        cData.stackWithAffiliate === false ||
+        (allowedRefs.length > 0 && !allowedRefs.includes(effectiveRefCode))
+      ) {
+        riskFlags.push('coupon_affiliate_conflict');
+      }
+    }
+
+    const commStatus = riskFlags.length > 0 ? 'held_review' : 'pending';
+
+    tx.set(
+      dailyStatRef,
+      {
+        affiliateId,
+        dayKey,
+        count: prevDailyCount + 1,
+        amount: Number((prevDailyAmount + commissionAmount).toFixed(2)),
+        updatedAt: nowIso
+      },
+      { merge: true }
+    );
+
+    if (deviceLimitRef) {
+      tx.set(
+        deviceLimitRef,
+        {
+          deviceHash: orderDeviceHash,
+          dayKey,
+          count: prevDeviceCount + 1,
+          updatedAt: nowIso
+        },
+        { merge: true }
+      );
+    }
 
     tx.set(commRef, {
       id: txnid,
@@ -412,19 +531,44 @@ export async function processPayUEventTransaction(
       grossAmount: Number(grossAmount.toFixed(2)),
       commissionRate,
       commissionAmount,
-      status: 'pending',
+      status: commStatus,
+      ...(riskFlags.length > 0 ? { riskFlags } : {}),
+      ...(orderIpHash ? { ipHash: orderIpHash } : {}),
+      ...(orderDeviceHash ? { deviceHash: orderDeviceHash } : {}),
       payoutId: null,
       unlockAt: addDaysIso(nowIso, UNLOCK_DAYS),
       createdAt: nowIso,
       updatedAt: nowIso
     });
 
+    if (riskFlags.length > 0) {
+      const fraudAlertRef = db.collection('payoutAlerts').doc(`${txnid}_fraud`);
+      tx.set(
+        fraudAlertRef,
+        {
+          id: `${txnid}_fraud`,
+          type: 'fraud_review',
+          orderId: txnid,
+          txnid,
+          commissionId: txnid,
+          affiliateId,
+          affiliateUserId,
+          riskFlags,
+          amount: commissionAmount,
+          reversedAmount: commissionAmount,
+          resolved: false,
+          createdAt: nowIso
+        },
+        { merge: true }
+      );
+    }
+
     return {
       ok: true as const,
       eventType: 'payment' as const,
       effectiveStatus: 'paid' as const,
       couponIncremented,
-      commissionAction: 'created' as const
+      commissionAction: riskFlags.length > 0 ? ('held_review' as const) : ('created' as const)
     };
   });
 }

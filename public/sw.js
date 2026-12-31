@@ -76,6 +76,7 @@ function isNetworkOnlyPath(pathname) {
     pathname.startsWith('/api/') ||
     pathname.startsWith('/admin') ||
     pathname.startsWith('/affiliate') ||
+    pathname.startsWith('/cart') ||
     pathname.startsWith('/checkout') ||
     pathname.startsWith('/payment') ||
     pathname.startsWith('/orders') ||

@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
+import { hashVisitorSignal } from '../../../../lib/attributionGuard';
 import { getAdminAuth, getAdminDb } from '../../../../lib/firebase-admin';
 import {
   CANONICAL_SITE_URL,
@@ -21,8 +22,23 @@ const VALID_REF_RE = /^[A-Z0-9_-]{3,24}$/;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_RE = /^\d{10}$/;
 
+interface CartCheckoutInputItem {
+  itemId?: string;
+  itemType?: 'course' | 'product';
+  quantity?: number;
+}
+
+interface ShippingAddressInput {
+  addressLine?: string;
+  city?: string;
+  state?: string;
+  pincode?: string;
+}
+
 interface InitiateBody {
   itemId?: string;
+  items?: CartCheckoutInputItem[];
+  shippingAddress?: ShippingAddressInput;
   firstname?: string;
   email?: string;
   phone?: string;
@@ -80,14 +96,35 @@ export async function POST(req: Request) {
     );
   }
 
-  const itemId = typeof body.itemId === 'string' ? body.itemId.trim().slice(0, 100) : '';
+  const rawItemsInput = Array.isArray(body.items) ? body.items : [];
+  const requestedItems: { itemId: string; itemType: 'course' | 'product'; quantity: number }[] =
+    rawItemsInput.length > 0
+      ? rawItemsInput
+          .slice(0, 20)
+          .map((x) => ({
+            itemId: typeof x?.itemId === 'string' ? x.itemId.trim().slice(0, 100) : '',
+            itemType: (x?.itemType === 'product' ? 'product' : 'course') as 'course' | 'product',
+            quantity: Math.min(10, Math.max(1, Math.floor(Number(x?.quantity) || 1)))
+          }))
+          .filter((x) => Boolean(x.itemId))
+      : typeof body.itemId === 'string' && body.itemId.trim()
+        ? [
+            {
+              itemId: body.itemId.trim().slice(0, 100),
+              itemType: 'course' as const,
+              quantity: 1
+            }
+          ]
+        : [];
+
+  const itemId = requestedItems[0]?.itemId || '';
   const firstname = typeof body.firstname === 'string' ? body.firstname.trim().slice(0, 60) : '';
   const email = typeof body.email === 'string' ? body.email.trim().slice(0, 120) : '';
   const phone = typeof body.phone === 'string' ? body.phone.replace(/\D/g, '').slice(-10) : '';
 
-  if (!itemId) {
+  if (requestedItems.length === 0 || !itemId) {
     return NextResponse.json(
-      { ok: false, error: 'itemId is required.' },
+      { ok: false, error: 'itemId or items[] is required.' },
       { status: 400, headers: { 'Cache-Control': 'no-store' } }
     );
   }
@@ -110,30 +147,81 @@ export async function POST(req: Request) {
     );
   }
 
-  // 3. Authoritative server-side Firestore price & title lookup
-  const itemSnap = await db.collection('courses').doc(itemId).get();
-  if (!itemSnap.exists) {
-    return NextResponse.json(
-      { ok: false, error: 'item_not_found' },
-      { status: 404, headers: { 'Cache-Control': 'no-store' } }
-    );
+  // 3. Authoritative server-side Firestore price, stock & title lookup
+  const resolvedOrderItems: {
+    itemId: string;
+    itemType: 'course' | 'product';
+    title: string;
+    unitPrice: number;
+    quantity: number;
+    lineTotal: number;
+  }[] = [];
+
+  for (const reqItem of requestedItems) {
+    const col = reqItem.itemType === 'product' ? 'products' : 'courses';
+    const snap = await db.collection(col).doc(reqItem.itemId).get();
+    if (!snap.exists) {
+      return NextResponse.json(
+        { ok: false, error: 'item_not_found' },
+        { status: 404, headers: { 'Cache-Control': 'no-store' } }
+      );
+    }
+    const itemData = snap.data() || {};
+    const unitPrice = Number(itemData.price ?? 0);
+    if (itemData.active === false || !Number.isFinite(unitPrice) || unitPrice <= 0) {
+      return NextResponse.json(
+        { ok: false, error: 'item_unavailable' },
+        { status: 400, headers: { 'Cache-Control': 'no-store' } }
+      );
+    }
+    if (reqItem.itemType === 'product') {
+      const stock = Number(itemData.stock ?? 0);
+      if (!Number.isFinite(stock) || stock < reqItem.quantity) {
+        return NextResponse.json(
+          { ok: false, error: `Insufficient stock for ${String(itemData.title || reqItem.itemId)}` },
+          { status: 400, headers: { 'Cache-Control': 'no-store' } }
+        );
+      }
+    }
+    const title = String(itemData.title || reqItem.itemId).trim().slice(0, 100);
+    resolvedOrderItems.push({
+      itemId: reqItem.itemId,
+      itemType: reqItem.itemType,
+      title,
+      unitPrice: Number(unitPrice.toFixed(2)),
+      quantity: reqItem.quantity,
+      lineTotal: Number((unitPrice * reqItem.quantity).toFixed(2))
+    });
   }
 
-  const itemData = itemSnap.data() || {};
-  const authoritativePrice = Number(itemData.price ?? 0);
-  if (
-    itemData.active === false ||
-    !Number.isFinite(authoritativePrice) ||
-    authoritativePrice <= 0
-  ) {
-    return NextResponse.json(
-      { ok: false, error: 'item_unavailable' },
-      { status: 400, headers: { 'Cache-Control': 'no-store' } }
-    );
+  const hasPhysicalItems = resolvedOrderItems.some((x) => x.itemType === 'product');
+  let shippingAddress: {
+    addressLine: string;
+    city: string;
+    state: string;
+    pincode: string;
+  } | null = null;
+  if (hasPhysicalItems) {
+    const addr = body.shippingAddress || {};
+    const addressLine = typeof addr.addressLine === 'string' ? addr.addressLine.trim().slice(0, 200) : '';
+    const city = typeof addr.city === 'string' ? addr.city.trim().slice(0, 80) : '';
+    const state = typeof addr.state === 'string' ? addr.state.trim().slice(0, 80) : '';
+    const pincode = typeof addr.pincode === 'string' ? addr.pincode.trim().slice(0, 10) : '';
+    if (addressLine.length < 5 || city.length < 2 || !/^\d{6}$/.test(pincode)) {
+      return NextResponse.json(
+        { ok: false, error: 'Complete shipping address with 6-digit PIN is required for physical items.' },
+        { status: 400, headers: { 'Cache-Control': 'no-store' } }
+      );
+    }
+    shippingAddress = { addressLine, city, state, pincode };
   }
 
-  const itemTitle = String(itemData.title || itemId).trim().slice(0, 100);
-  const originalAmount = Number(formatPayUAmount(authoritativePrice));
+  const itemTitle =
+    resolvedOrderItems.length === 1
+      ? resolvedOrderItems[0].title
+      : `${resolvedOrderItems[0].title} + ${resolvedOrderItems.length - 1} more`.slice(0, 100);
+  const rawTotal = resolvedOrderItems.reduce((s, x) => s + x.lineTotal, 0);
+  const originalAmount = Number(formatPayUAmount(rawTotal));
 
   // 4. Optional server-side coupon validation (never trust client discountAmount/amount)
   let priceBreakdown: PriceBreakdown = {
@@ -172,6 +260,10 @@ export async function POST(req: Request) {
   const txnid = `JNV${Date.now()}${random3}`;
   const nowIso = new Date().toISOString();
   const callbackUrl = `${CANONICAL_SITE_URL}/api/payu/callback`;
+  const { ipHash, deviceHash } = hashVisitorSignal(
+    req.headers,
+    jar.get('jnv_did')?.value || null
+  );
 
   await db.collection('orders').doc(txnid).set({
     id: txnid,
@@ -180,6 +272,9 @@ export async function POST(req: Request) {
     status: 'pending',
     itemId,
     itemTitle,
+    items: resolvedOrderItems,
+    hasPhysicalItems,
+    ...(shippingAddress ? { shippingAddress } : {}),
     originalAmount: priceBreakdown.originalAmount,
     couponCode: priceBreakdown.couponCode,
     discountAmount: priceBreakdown.discountAmount,
@@ -187,6 +282,8 @@ export async function POST(req: Request) {
     currency: 'INR',
     buyerUserId,
     refCode: refCode || null,
+    ipHash,
+    deviceHash,
     createdAt: nowIso,
     updatedAt: nowIso
   });

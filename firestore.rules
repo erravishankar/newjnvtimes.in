@@ -154,6 +154,22 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    match /affiliateClickGuards/{guardId} {
+      allow read, write: if false;
+    }
+
+    match /affiliateIpLimits/{limitId} {
+      allow read, write: if false;
+    }
+
+    match /affiliateDailyStats/{statId} {
+      allow read, write: if false;
+    }
+
+    match /affiliateDeviceLimits/{limitId} {
+      allow read, write: if false;
+    }
+
     match /affiliateCommissions/{commissionId} {
       allow read: if isAdmin() || (isSignedIn() && resource.data.affiliateUserId == request.auth.uid);
       allow write: if false;
@@ -196,6 +212,16 @@ service cloud.firestore {
     }
 
     // Carry-forward affiliate clawback debit ledger (owner/admin read-only; Admin SDK writes only)
+    match /carts/{userId} {
+      allow read: if isAdmin() || (isSignedIn() && userId == request.auth.uid);
+      allow write: if false;
+    }
+
+    match /products/{productId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
     match /affiliateClawbacks/{clawbackId} {
       allow read: if isAdmin() || (isSignedIn() && resource.data.affiliateUserId == request.auth.uid);
       allow write: if false;

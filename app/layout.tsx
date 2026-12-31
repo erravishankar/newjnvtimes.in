@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { LanguageProvider } from './components/LanguageProvider';
 import { AuthProvider } from '../components/AuthProvider';
+import { CartProvider } from '../components/CartProvider';
 import { AuthCornerModal } from '../components/AuthCornerModal';
 import { EjnvTutorDrawer } from '../components/EjnvTutorDrawer';
 import { EjnvErrorBoundary } from '../components/EjnvErrorBoundary';
@@ -66,14 +67,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="font-sans antialiased">
         <LanguageProvider>
           <AuthProvider>
-            <SiteShell>{children}</SiteShell>
-            <AuthCornerModal />
-            <EjnvErrorBoundary scope="Navo">
-              <EjnvTutorDrawer />
-            </EjnvErrorBoundary>
-            <LazyCommandPalette />
-            <LazyAnalytics />
-            <ServiceWorkerRegister />
+            <CartProvider>
+              <SiteShell>{children}</SiteShell>
+              <AuthCornerModal />
+              <EjnvErrorBoundary scope="Navo">
+                <EjnvTutorDrawer />
+              </EjnvErrorBoundary>
+              <LazyCommandPalette />
+              <LazyAnalytics />
+              <ServiceWorkerRegister />
+            </CartProvider>
           </AuthProvider>
         </LanguageProvider>
       </body>

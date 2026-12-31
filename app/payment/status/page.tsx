@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ReceiptDownloadButton } from '../../../components/ReceiptDownloadButton';
+import { ClearCartOnPaid } from '../../../components/ClearCartOnPaid';
 import { getAdminDb } from '../../../lib/firebase-admin';
 
 export const dynamic = 'force-dynamic';
@@ -93,6 +94,7 @@ export default async function PaymentStatusPage({
 
   return (
     <main className="page-shell">
+      <ClearCartOnPaid status={effectiveStatus} />
       <div className="container" style={{ maxWidth: 680 }}>
         <section className="panel-card glass" style={{ gap: 16 }}>
           <div className="flex flex-wrap items-center justify-between gap-2">

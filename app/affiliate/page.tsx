@@ -5,7 +5,10 @@ import { redirect } from 'next/navigation';
 import { CheckCircle2, Clock, Handshake, XCircle } from 'lucide-react';
 import { getAdminAuth, getAdminDb } from '../../lib/firebase-admin';
 import { AffiliateApplyForm } from '../../components/AffiliateApplyForm';
+import { AffiliateLinkGenerator } from '../../components/AffiliateLinkGenerator';
 import { CopyTextButton } from '../../components/CopyTextButton';
+import { COURSES_CATALOG } from '../../data/courses-catalog';
+import { EXAM_ROADMAPS } from '../../data/examRoadmaps';
 
 export const dynamic = 'force-dynamic';
 
@@ -207,6 +210,12 @@ export default async function AffiliatePage() {
             </Link>
           </div>
         </header>
+
+        <AffiliateLinkGenerator
+          refCode={code}
+          courses={COURSES_CATALOG.map((c) => ({ slug: c.slug, title: c.titleEn }))}
+          roadmaps={EXAM_ROADMAPS.map((r) => ({ slug: r.slug, name: r.name }))}
+        />
 
         {/* Summary KPI Row */}
         <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
