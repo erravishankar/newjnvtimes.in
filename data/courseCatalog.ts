@@ -1505,49 +1505,208 @@ The Language section tests **functional grammar and comprehension**. You only ne
 export const neetJeeStarterCourse: CourseSeed = {
   id: 'neet-jee-starter',
   slug: 'neet-jee-starter',
-  title: 'NEET UG / JEE Main Roadmap Starter',
-  category: 'neet-ug',
+  title: 'NEET UG & JEE Main Roadmap Starter',
+  category: 'foundation',
   price: 0,
   mrp: 499,
   level: 'Beginner',
   language: 'Hindi + English',
   summary:
-    'Free orientation starter covering NCERT line-by-line mastery, Physics/Chemistry formula sheets, and a weekly Navodaya/Dakshana timetable.',
+    'Free orientation course for NEET UG and JEE Main aspirants covering NCERT mastery blueprint, high-yield Physics/Chemistry/Maths-Bio starter formulas, weekly timetable, and mock-test analysis.',
   outcomes: [
-    'Build a sustainable 12-month NCERT + PYQ study timetable',
-    'Avoid common backlogs in Physics Mechanics and Organic Chemistry',
-    'Learn how Dakshana / JNV CoE scholars structure daily mock analysis'
+    'Understand the exact exam pattern, marking scheme, and NCERT weightage for NEET & JEE Main',
+    'Build a sustainable weekly self-study timetable balancing boards and entrance prep',
+    'Master core starter formulas across Physics, Chemistry, and Maths/Biology',
+    'Analyze mock tests properly to turn silly mistakes into +40–60 marks'
   ],
-  thumbnailUrl: 'https://jnvtimes.in/assets/og-image.svg',
-  lessonsCount: 2,
-  durationMinutes: 40,
+  thumbnailUrl: 'https://jnvtimes.in/images/courses/neet-jee-starter.jpg',
+  lessonsCount: 6,
+  durationMinutes: 120,
   active: true,
   lessons: [
+    // =========================================================
+    // MODULE 1: ORIENTATION & NCERT BLUEPRINT
+    // =========================================================
     {
-      id: 'nj-01-ncert-mastery',
+      id: 'orient-01-exam-pattern-ncert-plan',
       order: 1,
-      title: 'NCERT Line-by-Line Mastery & Weekly Timetable',
-      moduleTitle: 'Module 1: Orientation & Timetable',
+      title: 'NEET UG vs JEE Main Exam Pattern & NCERT Mastery Plan',
+      moduleTitle: 'Module 1: Orientation & Blueprint',
       type: 'article',
       durationMinutes: 20,
       isPreview: true,
-      contentMarkdown: `## The 3-Pass NCERT Rule
-1. **Pass 1:** Understand concepts + solve NCERT in-text examples.
-2. **Pass 2:** Highlight exceptions, diagrams, and summary tables.
-3. **Pass 3:** Solve 10 years of JEE Main / NEET UG PYQs chapter-wise.`,
-      quizQuestions: []
+      contentMarkdown: `## Exam Pattern Snapshot
+- **NEET UG (720 Marks):** Physics (180), Chemistry (180), Biology — Botany + Zoology (360). Marking: **+4 / −1**.
+- **JEE Main (300 Marks):** Physics (100), Chemistry (100), Mathematics (100). Marking: **+4 / −1** (MCQs).
+
+## The Golden NCERT Rule
+- **Biology (NEET):** Read every line, diagram caption, and summary box of NCERT Class 11 & 12 multiple times.
+- **Inorganic & Organic Chemistry:** NCERT reactions, exceptions, and trends are the primary source.
+- **Physics & Maths:** Use NCERT for concept clarity, then drill PYQs (last 10 years) for speed.`,
+      quizQuestions: [
+        {
+          id: 'q-nj-1-1',
+          question: 'Which subject carries 50% (360/720) of total marks in NEET UG?',
+          options: ['Physics', 'Chemistry', 'Biology (Botany + Zoology)', 'Mathematics'],
+          correctIndex: 2,
+          explanation: 'Biology accounts for 360 out of 720 marks in NEET UG (50% weightage).'
+        },
+        {
+          id: 'q-nj-1-2',
+          question: 'What is the marking scheme for a correct and wrong MCQ in both NEET UG and JEE Main?',
+          options: ['+2 / −0.5', '+4 / −1', '+4 / 0', '+3 / −1'],
+          correctIndex: 1,
+          explanation: 'Both exams award +4 marks for a correct answer and deduct −1 mark for an incorrect MCQ.'
+        }
+      ]
     },
     {
-      id: 'nj-02-formula-error-log',
+      id: 'orient-02-weekly-timetable-system',
       order: 2,
-      title: 'Formula Sheets & Mistake Notebook System',
-      moduleTitle: 'Module 2: Revision System',
+      title: 'Building a Realistic Weekly Study Timetable',
+      moduleTitle: 'Module 1: Orientation & Blueprint',
+      type: 'article',
+      durationMinutes: 15,
+      isPreview: true,
+      contentMarkdown: `## Daily 3-Slot Balance Formula
+1. **Morning (Concept / Tough Subject):** 2–2.5 hrs of Physics or Organic Chemistry when your focus peaks.
+2. **Afternoon (Problem Solving / PYQs):** 2 hrs of timed MCQ drills (no peeking at solutions before attempting).
+3. **Evening (Revision + Active Recall):** 1.5 hrs of Biology/Inorganic NCERT notes + mistake notebook review.
+
+## Weekly Sunday Rule
+- **Sunday Morning:** Full or part-syllabus mock test in exam-like silence.
+- **Sunday Evening:** 1-hour error log analysis (*Concept Gap*, *Silly Mistake*, *Time Pressure*).`,
+      quizQuestions: [
+        {
+          id: 'q-nj-2-1',
+          question: 'What is the BEST time to review your mistake notebook each week?',
+          options: [
+            'Only one night before the final exam',
+            'Never—just read new chapters',
+            'During your weekly revision / post-mock analysis slot',
+            'While watching movies'
+          ],
+          correctIndex: 2,
+          explanation: 'Reviewing your mistake notebook weekly prevents repeating the same conceptual or silly errors.'
+        }
+      ]
+    },
+
+    // =========================================================
+    // MODULE 2: HIGH-YIELD STARTER FORMULAS
+    // =========================================================
+    {
+      id: 'phy-01-units-kinematics-starter',
+      order: 3,
+      title: "Physics Starter: Kinematics, Newton's Laws & Work-Energy",
+      moduleTitle: 'Module 2: High-Yield Starter Formulas',
+      type: 'article',
+      durationMinutes: 25,
+      isPreview: false,
+      contentMarkdown: `## Equations of Motion (Constant Acceleration)
+- $v = u + at$
+- $s = ut + \\frac{1}{2}at^2$
+- $v^2 = u^2 + 2as$
+
+## Dynamics & Energy
+- **Newton's 2nd Law:** $F = ma$
+- **Kinetic Energy:** $KE = \\frac{1}{2}mv^2 = \\frac{p^2}{2m}$
+- **Work-Energy Theorem:** $W_{\\text{net}} = \\Delta KE$`,
+      quizQuestions: [
+        {
+          id: 'q-nj-3-1',
+          question: 'If a body starts from rest ($u = 0$) with constant acceleration $a = 4\\text{ m/s}^2$, what is its velocity after $t = 3\\text{ s}$?',
+          options: ['7 m/s', '10 m/s', '12 m/s', '18 m/s'],
+          correctIndex: 2,
+          explanation: 'Using v = u + at → v = 0 + (4)(3) = 12 m/s.'
+        }
+      ]
+    },
+    {
+      id: 'chem-01-mole-concept-periodic-trends',
+      order: 4,
+      title: 'Chemistry Starter: Mole Concept & Periodic Trends',
+      moduleTitle: 'Module 2: High-Yield Starter Formulas',
       type: 'article',
       durationMinutes: 20,
-      isPreview: true,
-      contentMarkdown: `## Mistake Notebook
-After every mock test, classify every wrong question into: **Conceptual Gap**, **Formula Forgotten**, or **Calculation Slip**, and revise it every Sunday.`,
-      quizQuestions: []
+      isPreview: false,
+      contentMarkdown: `## Mole Concept Formulas
+- $\\text{Moles } (n) = \\frac{\\text{Given Mass}}{\\text{Molar Mass}} = \\frac{N}{N_A}$ ($N_A = 6.022 \\times 10^{23}$)
+- **Molarity ($M$):** $\\frac{\\text{Moles of solute}}{\\text{Volume of solution in L}}$
+
+## Periodic Table Trends (Left → Right across a period)
+- **Atomic Radius:** Decreases
+- **Electronegativity & Ionization Energy:** Generally Increases`,
+      quizQuestions: [
+        {
+          id: 'q-nj-4-1',
+          question: 'How many moles are present in 36 g of water (H₂O, molar mass = 18 g/mol)?',
+          options: ['1 mol', '2 mol', '3 mol', '4 mol'],
+          correctIndex: 1,
+          explanation: 'n = Given Mass / Molar Mass = 36 / 18 = 2 moles.'
+        }
+      ]
+    },
+    {
+      id: 'bm-01-bio-maths-high-yield',
+      order: 5,
+      title: 'Biology (NEET) & Calculus/Algebra (JEE) High-Yield Kickoff',
+      moduleTitle: 'Module 2: High-Yield Starter Formulas',
+      type: 'article',
+      durationMinutes: 20,
+      isPreview: false,
+      contentMarkdown: `## For NEET Aspirants (High-Weightage NCERT Units)
+- **Cell Biology & Genetics** (DNA replication, Transcription, Mendel's laws)
+- **Human Physiology** (Neural control, Chemical coordination, Breathing & Circulation)
+- **Ecology & Biotechnology** (fast, high-scoring factual chapters)
+
+## For JEE Main Aspirants (High-Weightage Units)
+- **Vectors & 3D Geometry**, **Matrices & Determinants**, **Sequences & Series**
+- **Limits, Derivatives & Definite Integration** (practice standard substitutions daily)`,
+      quizQuestions: [
+        {
+          id: 'q-nj-5-1',
+          question: "Which organelle is known as the 'powerhouse of the cell'?",
+          options: ['Ribosome', 'Golgi apparatus', 'Mitochondria', 'Lysosome'],
+          correctIndex: 2,
+          explanation: 'Mitochondria produce ATP through cellular respiration, powering the cell.'
+        }
+      ]
+    },
+
+    // =========================================================
+    // MODULE 3: MOCK TEST ANALYSIS
+    // =========================================================
+    {
+      id: 'strat-01-mock-analysis-sheet',
+      order: 6,
+      title: 'How to Analyze Mock Tests & Cut Negative Marks',
+      moduleTitle: 'Module 3: Mock Analysis & Mindset',
+      type: 'article',
+      durationMinutes: 20,
+      isPreview: false,
+      contentMarkdown: `## The 3-Bucket Error Method
+After every mock test, tag every wrong/skipped question into one bucket:
+1. **Bucket A — Concept Gap:** Re-read that exact NCERT/note topic today.
+2. **Bucket B — Silly Mistake:** Unit error, sign error, or misread *"NOT / INCORRECT"*. Fix by underlining keywords.
+3. **Bucket C — Time Pressure:** Skip questions taking > 90 seconds on Round 1; return on Round 2.
+
+## Next Step
+Explore full subject-wise preparation and roadmaps anytime at \`/roadmap\` and \`/courses\`.`,
+      quizQuestions: [
+        {
+          id: 'q-nj-6-1',
+          question: 'If a Physics question in Round 1 is taking more than 90 seconds with no clear path, what should you do?',
+          options: [
+            'Spend 6 more minutes until solved',
+            'Guess blindly without eliminating options',
+            'Mark it for review and move on to easier questions',
+            'Leave the exam hall'
+          ],
+          correctIndex: 2,
+          explanation: 'Skipping tough questions in Round 1 secures all easy marks first and keeps stress low.'
+        }
+      ]
     }
   ]
 };
