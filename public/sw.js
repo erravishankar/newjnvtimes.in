@@ -1,5 +1,5 @@
 /* ==========================================================================
-   JNV Times Service Worker — jnvtimes-sw-v2 (Next.js App Router + Spark Plan)
+   JNV Times Service Worker — jnvtimes-sw-v11 (Next.js App Router + Spark Plan)
    - Cache-First: /_next/static/**, /assets/**, fonts, icons, images
    - Network-First (with cache fallback): HTML page navigations (deploys appear immediately)
    - Stale-While-Revalidate: bundled JSON datasets
@@ -102,7 +102,6 @@ function isCoreSvrPath(pathname) {
     pathname.startsWith('/partners/dakshana/') ||
     pathname === '/products' ||
     pathname === '/services' ||
-    pathname === '/careers' ||
     pathname === '/courses' ||
     pathname.startsWith('/courses/') ||
     pathname === '/notes' ||
@@ -113,7 +112,6 @@ function isCoreSvrPath(pathname) {
     pathname === '/campus-life' ||
     pathname === '/tracker' ||
     pathname === '/quiz' ||
-    pathname === '/alumni' ||
     pathname === '/updates' ||
     pathname.startsWith('/updates/') ||
     pathname.endsWith('.json')
