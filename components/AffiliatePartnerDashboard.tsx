@@ -3,19 +3,27 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { collection, getDocs, limit, orderBy, query, where } from 'firebase/firestore';
-import { Check, Copy, Lock, ShieldCheck, Sparkles, Wallet } from 'lucide-react';
+import { AlertTriangle, Check, Copy, Lock, ShieldCheck, Sparkles, Wallet } from 'lucide-react';
 import { useLanguage } from '../app/components/LanguageProvider';
 import { useAuth } from './AuthProvider';
 import { db, isFirebaseReady } from '../lib/firebase';
+import { computeNetPayoutPreview, sortClawbacksFifo } from '../lib/payout-preview';
 import type {
   AffiliateDashboardData,
   ConversionRecord,
+  OpenClawbackItem,
   PayoutRecord
 } from '../types/affiliate';
 
 const DEFAULT_MIN_THRESHOLD = 500;
 
-export function AffiliatePartnerDashboard() {
+interface AffiliatePartnerDashboardProps {
+  initialOpenClawbacks?: OpenClawbackItem[];
+}
+
+export function AffiliatePartnerDashboard({
+  initialOpenClawbacks = []
+}: AffiliatePartnerDashboardProps) {
   const { lang } = useLanguage();
   const { user, openModal } = useAuth();
   const isHi = lang === 'hi';
@@ -68,10 +76,17 @@ export function AffiliatePartnerDashboard() {
           orderBy('requestedAt', 'desc'),
           limit(20)
         );
+        const clawQ = query(
+          collection(db!, 'affiliateClawbacks'),
+          where('affiliateUserId', '==', user.uid),
+          where('status', '==', 'open'),
+          limit(50)
+        );
 
-        const [commSnap, payoutSnap] = await Promise.all([
+        const [commSnap, payoutSnap, clawSnap] = await Promise.all([
           getDocs(commQ).catch(() => null),
-          getDocs(payoutQ).catch(() => null)
+          getDocs(payoutQ).catch(() => null),
+          getDocs(clawQ).catch(() => null)
         ]);
 
         if (cancelled) return;
@@ -116,6 +131,27 @@ export function AffiliatePartnerDashboard() {
           .filter((c) => c.status === 'approved' && !c.payoutId)
           .reduce((s, c) => s + c.commissionAmount, 0);
 
+        const openClawbacks: OpenClawbackItem[] = clawSnap
+          ? sortClawbacksFifo(
+              clawSnap.docs.map((doc) => {
+                const cd = doc.data() as Record<string, unknown>;
+                return {
+                  id: doc.id,
+                  amount: Number(cd.amount || 0),
+                  remainingAmount:
+                    cd.remainingAmount !== undefined
+                      ? Number(cd.remainingAmount || 0)
+                      : undefined,
+                  reason: typeof cd.reason === 'string' ? cd.reason : undefined,
+                  payoutId: typeof cd.payoutId === 'string' ? cd.payoutId : null,
+                  commissionId: typeof cd.commissionId === 'string' ? cd.commissionId : null,
+                  createdAt: String(cd.createdAt || ''),
+                  status: 'open' as const
+                };
+              })
+            )
+          : sortClawbacksFifo(initialOpenClawbacks);
+
         setData({
           code,
           shareUrl: `https://jnvtimes.in/courses/jnvst-prep?ref=${encodeURIComponent(code)}`,
@@ -128,7 +164,8 @@ export function AffiliatePartnerDashboard() {
           minPayoutThreshold: Number(affDoc.minPayoutThreshold || DEFAULT_MIN_THRESHOLD),
           referenceMasked: String(affDoc.upiOrPayoutRefMasked || '****'),
           payouts,
-          conversions
+          conversions,
+          openClawbacks
         });
       } catch {
         setData(null);
@@ -140,7 +177,7 @@ export function AffiliatePartnerDashboard() {
     return () => {
       cancelled = true;
     };
-  }, [user]);
+  }, [user, initialOpenClawbacks]);
 
   if (!user) {
     return (
@@ -169,7 +206,9 @@ export function AffiliatePartnerDashboard() {
   const shareUrl = data?.shareUrl || 'https://jnvtimes.in/courses/jnvst-prep?ref=YOURCODE';
   const minThreshold = data?.minPayoutThreshold ?? DEFAULT_MIN_THRESHOLD;
   const approvedBal = data?.approvedBalance ?? 0;
-  const canRequestPayout = approvedBal >= minThreshold && payoutState !== 'submitting';
+  const openClawbacks = data?.openClawbacks ?? initialOpenClawbacks;
+  const preview = computeNetPayoutPreview(approvedBal, openClawbacks, minThreshold);
+  const canRequestPayout = preview.meetsThreshold && payoutState !== 'submitting';
 
   const handleCopy = async () => {
     try {
@@ -216,8 +255,8 @@ export function AffiliatePartnerDashboard() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-      {/* 2x2 KPI Grid */}
-      <section className="grid gap-3 sm:grid-cols-2">
+      {/* KPI Grid */}
+      <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <div className="panel-card glass">
           <span className="text-xs" style={{ color: 'var(--text-muted)' }}>
             {isHi ? 'क्लिक (30 दिन)' : 'Clicks (30d)'}
@@ -252,6 +291,105 @@ export function AffiliatePartnerDashboard() {
             {isHi ? `दर: ${data?.commissionRatePct ?? 15}%` : `Commission rate: ${data?.commissionRatePct ?? 15}%`}
           </span>
         </div>
+        <div className="panel-card glass">
+          <span className="text-xs" style={{ color: 'var(--text-muted)' }}>
+            {isHi ? 'खुले क्लॉबैक (रिफ़ंड समायोजन)' : 'Open Clawbacks'}
+          </span>
+          <strong
+            className="text-2xl"
+            style={{ color: preview.openClawbacksTotal > 0 ? '#f59e0b' : 'inherit' }}
+          >
+            ₹{loading ? '…' : preview.openClawbacksTotal.toFixed(2)}
+          </strong>
+          <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+            {isHi
+              ? `${openClawbacks.length} खुली मदें (FIFO कटौती)`
+              : `${openClawbacks.length} open item(s) · FIFO deduction`}
+          </span>
+        </div>
+      </section>
+
+      {/* Net Payout Preview Card */}
+      <section className="panel-card glass">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-base font-bold">
+            {isHi ? 'शुद्ध भुगतान पूर्वावलोकन (Net Payout Preview)' : 'Net Payout Preview'}
+          </h2>
+          <span
+            className={`badge text-[10px] ${
+              preview.meetsThreshold ? 'badge-verified' : 'badge-amber'
+            }`}
+          >
+            {preview.meetsThreshold
+              ? isHi
+                ? `पात्र (≥ ₹${minThreshold})`
+                : `Eligible (≥ ₹${minThreshold})`
+              : isHi
+                ? `सीमा से नीचे (< ₹${minThreshold})`
+                : `Below Threshold (< ₹${minThreshold})`}
+          </span>
+        </div>
+
+        <div className="grid gap-3 text-sm sm:grid-cols-3">
+          <div
+            className="rounded-xl p-3"
+            style={{ border: '1px solid var(--border)', background: 'rgba(255,255,255,0.02)' }}
+          >
+            <span className="block text-[11px]" style={{ color: 'var(--text-muted)' }}>
+              {isHi ? 'स्वीकृत सकल राशि (Approved Gross)' : 'Approved Gross'}
+            </span>
+            <strong className="text-lg">₹{preview.grossApproved.toFixed(2)}</strong>
+          </div>
+          <div
+            className="rounded-xl p-3"
+            style={{ border: '1px solid var(--border)', background: 'rgba(255,255,255,0.02)' }}
+          >
+            <span className="block text-[11px]" style={{ color: 'var(--text-muted)' }}>
+              {isHi ? 'क्लॉबैक कटौती (Clawback Deduction)' : 'Clawback Deduction'}
+            </span>
+            <strong className="text-lg" style={{ color: preview.estimatedDeduction > 0 ? '#f59e0b' : 'inherit' }}>
+              -₹{preview.estimatedDeduction.toFixed(2)}
+            </strong>
+          </div>
+          <div
+            className="rounded-xl p-3"
+            style={{ border: '1px solid var(--border)', background: 'rgba(255,255,255,0.02)' }}
+          >
+            <span className="block text-[11px]" style={{ color: 'var(--text-muted)' }}>
+              {isHi ? 'अनुमानित शुद्ध भुगतान (Estimated Net)' : 'Estimated Net'}
+            </span>
+            <strong
+              className="text-lg"
+              style={{ color: preview.meetsThreshold ? '#10b981' : 'inherit' }}
+            >
+              ₹{preview.estimatedNetPayout.toFixed(2)}
+            </strong>
+          </div>
+        </div>
+
+        {preview.deferredClawbacksTotal > 0 && (
+          <p
+            className="flex items-start gap-2 rounded-xl p-3 text-xs"
+            style={{
+              background: 'var(--amber-soft)',
+              color: 'var(--amber-text)',
+              border: '1px solid var(--border-amber)'
+            }}
+          >
+            <AlertTriangle size={14} style={{ flexShrink: 0, marginTop: 1 }} />
+            <span>
+              {isHi
+                ? `₹${preview.deferredClawbacksTotal.toFixed(2)} की शेष क्लॉबैक राशि अगले स्वीकृत भुगतान चक्र में आगे (carry-forward) समायोजित की जाएगी।`
+                : `₹${preview.deferredClawbacksTotal.toFixed(2)} in remaining open clawbacks will carry forward and be deducted from future approved payouts.`}
+            </span>
+          </p>
+        )}
+
+        <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+          {isHi
+            ? 'यह अनुमान FIFO क्रम पर आधारित है; अंतिम कटौती सर्वर-साइड अनुरोध पर लागू होती है।'
+            : 'Estimate follows FIFO carry-forward order; server-side createAffiliatePayoutRequest remains the final authority.'}
+        </p>
       </section>
 
       {/* Referral Link & Request Payout CTA */}
@@ -335,6 +473,48 @@ export function AffiliatePartnerDashboard() {
                 </div>
               </div>
             ))}
+          </div>
+        )}
+      </section>
+
+      {/* Open Clawbacks (Refund Adjustments) — Zero Buyer PII */}
+      <section className="panel-card glass">
+        <h2 className="text-base font-bold">
+          {isHi ? 'खुले क्लॉबैक (रिफ़ंड समायोजन)' : 'Open Clawbacks (Refund Adjustments)'}
+        </h2>
+        {openClawbacks.length === 0 ? (
+          <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+            {isHi
+              ? 'कोई खुला क्लॉबैक या रिफ़ंड समायोजन लंबित नहीं है।'
+              : 'No open clawbacks or carry-forward refund adjustments.'}
+          </p>
+        ) : (
+          <div className="grid gap-2 text-xs">
+            {openClawbacks.map((cb) => {
+              const effAmt = cb.remainingAmount ?? cb.amount;
+              return (
+                <div
+                  key={cb.id}
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl p-3"
+                  style={{ border: '1px solid var(--border)', background: 'rgba(255,255,255,0.02)' }}
+                >
+                  <div>
+                    <strong>{cb.id}</strong>
+                    {cb.payoutId ? ` · ${cb.payoutId}` : ''}
+                    <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                      {isHi ? 'दिनांक:' : 'Created:'} {cb.createdAt || '—'}
+                      {cb.commissionId ? ` · ${cb.commissionId}` : ''}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <strong style={{ color: '#f59e0b' }}>-₹{effAmt.toFixed(2)}</strong>
+                    <span className="badge badge-amber uppercase text-[10px]">
+                      {isHi ? 'खुला' : cb.status}
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         )}
       </section>

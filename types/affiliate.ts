@@ -27,6 +27,17 @@ export interface ConversionRecord {
   payoutId?: string;
 }
 
+export interface OpenClawbackItem {
+  id: string;
+  amount: number;
+  remainingAmount?: number;
+  reason?: string;
+  payoutId?: string | null;
+  commissionId?: string | null;
+  createdAt: string;
+  status: 'open';
+}
+
 export interface AffiliateDashboardData {
   code: string;
   shareUrl: string;
@@ -40,4 +51,5 @@ export interface AffiliateDashboardData {
   referenceMasked: string;
   payouts: PayoutRecord[];
   conversions: ConversionRecord[];
+  openClawbacks: OpenClawbackItem[];
 }

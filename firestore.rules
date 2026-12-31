@@ -175,6 +175,16 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // Immutable payout batch CSV export audit logs (Admin SDK / server only)
+    match /payoutExportLogs/{logId} {
+      allow read, write: if false;
+    }
+
+    // Immutable settled payout CSV import audit logs (Admin SDK / server only)
+    match /payoutImportLogs/{logId} {
+      allow read, write: if false;
+    }
+
     // Immutable daily commission approval logs (Admin SDK / server only)
     match /approvalLogs/{logId} {
       allow read, write: if false;
@@ -185,10 +195,21 @@ service cloud.firestore {
       allow read, write: if isAdmin();
     }
 
-    // Carry-forward affiliate clawback debit ledger (owner read-only, admin/server write-only)
+    // Carry-forward affiliate clawback debit ledger (owner read-only, server/Admin SDK write-only)
     match /affiliateClawbacks/{clawbackId} {
       allow read: if isAdmin() || isOwner(resource.data.affiliateUserId);
-      allow create, update, delete: if isAdmin();
+      allow create, update, delete: if false;
+    }
+
+    // Affiliate applications (owner/admin read-only; Server Action / Admin SDK write-only)
+    match /affiliateApplications/{appId} {
+      allow read: if isAdmin() || isOwner(resource.data.userId);
+      allow create, update, delete: if false;
+    }
+
+    // Unique affiliate code lock index (Server Action / Admin SDK only)
+    match /affiliateCodes/{code} {
+      allow read, write: if false;
     }
 
     // Default deny everything else

@@ -23,3 +23,7 @@ yarn-error.log*
 Thumbs.db
 .vercel
 .env*
+
+# Settled Bank Payout CSVs & Archives (NEVER commit)
+*.csv
+payouts-archive/

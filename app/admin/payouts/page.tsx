@@ -67,10 +67,24 @@ export default async function AdminPayoutsPage() {
     <main className="page-shell">
       <div className="container" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
         <header className="page-hero" style={{ marginBottom: 0 }}>
-          <span className="badge badge-new w-fit">Admin Only · Network-Only</span>
-          <h1 className="page-title">Affiliate Payout Settlement Queue</h1>
-          <p className="page-subtitle">
-            Review pending UPI/bank payout requests, check unresolved clawback alerts, and record immutable UTR settlements.
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <span className="badge badge-new w-fit">Admin Only · Network-Only</span>
+              <h1 className="page-title">Affiliate Payout Settlement Queue</h1>
+              <p className="page-subtitle">
+                Review pending UPI/bank payout requests, check unresolved clawback alerts, and record immutable UTR settlements.
+              </p>
+            </div>
+            <a
+              href="/admin/payouts/export"
+              download
+              className="btn btn-primary btn-sm"
+            >
+              Download Batch CSV
+            </a>
+          </div>
+          <p className="text-xs" style={{ color: 'var(--text-muted)', marginTop: 8 }}>
+            Exports contain only masked payout references (<code>referenceMasked</code>) and IFSC — never raw UPI IDs, bank account numbers, or buyer PII. Store bank-portal credentials outside shared drives.
           </p>
         </header>
         <AdminPayoutQueue rows={rows} />
