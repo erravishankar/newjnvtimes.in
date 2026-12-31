@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { DakshanaChecklistClient } from '../../../../components/DakshanaChecklistClient';
 
 export const metadata: Metadata = {
-  title: 'Dakshana Document & Readiness Checklist (Printable A4) | JNV Times',
+  title: 'Dakshana Document & Readiness Checklist (Printable A4)',
   description:
     'Checkable, localStorage-persisted, printable A4 document readiness checklist for Dakshana JDST/NCST scholarship applicants.',
   alternates: { canonical: 'https://jnvtimes.in/partners/dakshana/checklist' },

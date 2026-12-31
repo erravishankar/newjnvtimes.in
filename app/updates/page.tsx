@@ -6,7 +6,7 @@ import { fetchNotices } from '../../lib/firestore';
 export const revalidate = 300;
 
 export const metadata: Metadata = {
-  title: 'Latest JNVST Updates, Results & Circulars | JNV Times',
+  title: 'Latest JNVST Updates, Results & Circulars',
   description:
     'Browse categorized JNVST admission updates, lateral entry notices, CBSE results, admit card alerts, scholarships, and campus news on jnvtimes.in.',
   alternates: { canonical: 'https://jnvtimes.in/updates' },

@@ -17,7 +17,7 @@ export async function generateMetadata({
   if (!course) return { title: 'Course Not Found | JNV Times' };
 
   return {
-    title: `${course.titleEn} | JNV Times Courses`,
+    title: `${course.titleEn} — Courses`,
     description: course.subtitleEn,
     alternates: { canonical: `https://jnvtimes.in/courses/${course.slug}` },
     openGraph: {

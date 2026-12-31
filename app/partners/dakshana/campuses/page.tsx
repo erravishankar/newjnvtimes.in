@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { DakshanaCampusesClient } from '../../../../components/DakshanaCampusesClient';
 
 export const metadata: Metadata = {
-  title: 'Dakshana Campuses, COEs & 6/12-Month NCERT Roadmap | JNV Times',
+  title: 'Dakshana Campuses, COEs & 6/12-Month NCERT Roadmap',
   description:
     'Overview of Dakshana Valley Pune, JNV Bengaluru Urban COE, JNV Pune COE, and a structured 6/12-month NCERT + PYQ study roadmap.',
   alternates: { canonical: 'https://jnvtimes.in/partners/dakshana/campuses' },

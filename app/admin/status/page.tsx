@@ -9,6 +9,7 @@ import { auth, isFirebaseReady } from '../../../lib/firebase';
 import { fetchNotices, fetchResources, fetchSchools, fetchSubmissions } from '../../../lib/firestore';
 import { readEjnvStats, resetLocalEjnvStats, type EjnvAnalyticsState } from '../../../lib/ejnvAnalytics';
 import { useLanguage } from '../../../app/components/LanguageProvider';
+import { ModerationPackCard } from '../../../components/ModerationPackCard';
 
 export default function AdminStatusPage() {
   const { lang } = useLanguage();
@@ -183,6 +184,8 @@ export default function AdminStatusPage() {
             ) : null}
           </div>
         </section>
+
+        <ModerationPackCard />
       </div>
     </main>
   );

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { DakshanaMatrixClient } from '../../../../components/DakshanaMatrixClient';
 
 export const metadata: Metadata = {
-  title: 'NCST vs JDST Matrix — Dakshana Ecosystem Guide | JNV Times',
+  title: 'NCST vs JDST Matrix — Dakshana Ecosystem Guide',
   description:
     'Side-by-side comparison of Dakshana JDST and NCST selection pathways, target classes, streams, and official verification portals.',
   alternates: { canonical: 'https://jnvtimes.in/partners/dakshana/ncst-vs-jdst' },

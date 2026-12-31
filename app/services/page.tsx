@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { ServicesClient } from '../../components/ServicesClient';
 
 export const metadata: Metadata = {
-  title: 'Services — Study Sheets, Dakshana Guide, FAQ & RSS | JNV Times',
+  title: 'Services — Study Sheets, Dakshana Guide, FAQ & RSS',
   description:
     'Free community services on jnvtimes.in: printable syllabus & study sheets, independent Dakshana ecosystem guide, bilingual FAQ hub, cache diagnostics, moderated alumni notes, and RSS feed.',
   alternates: { canonical: 'https://jnvtimes.in/services' },

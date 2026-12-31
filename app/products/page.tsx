@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { ProductsClient } from '../../components/ProductsClient';
 
 export const metadata: Metadata = {
-  title: 'Products — Navo AI, JNVST Prep, OMR & Directory | JNV Times',
+  title: 'Products — Navo AI, JNVST Prep, OMR & Directory',
   description:
     'Explore all free bilingual digital products on jnvtimes.in: Navo AI study companion, JNVST Prep Hub, OMR Practice & Mistake Notebook, 652-school Directory, Tracker, and Daily Quiz.',
   alternates: { canonical: 'https://jnvtimes.in/products' },

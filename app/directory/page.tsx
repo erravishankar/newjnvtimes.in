@@ -6,14 +6,14 @@ import { getAllDirectorySchools, getDirectoryRegionSummaries } from '../../lib/j
 export const revalidate = 300;
 
 export const metadata: Metadata = {
-  title: 'Navodaya Explorer — 650+ JNV Schools Directory | JNV Times',
+  title: 'Navodaya Explorer — 650+ JNV Schools Directory',
   description:
     'Search and filter all 650 Jawahar Navodaya Vidyalayas across India by NVS Region, State, and District. Fast, mobile-first directory with verified NVS links.',
   alternates: { canonical: 'https://jnvtimes.in/directory' },
   openGraph: {
     type: 'website',
     url: 'https://jnvtimes.in/directory',
-    title: 'Navodaya Explorer — 650+ JNV Schools Directory | JNV Times',
+    title: 'Navodaya Explorer — 650+ JNV Schools Directory',
     description:
       'Browse all 650 Jawahar Navodaya Vidyalayas across 8 NVS Regions with instant filtering and official reference links.',
     siteName: 'JNV Times',

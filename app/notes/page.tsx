@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { NotesClient } from '../../components/NotesClient';
 
 export const metadata: Metadata = {
-  title: 'Handwritten Complete & Short Notes Storefront | JNV Times',
+  title: 'Handwritten Complete & Short Notes Storefront',
   description:
     'Printable handwritten complete notes and short-note revision packs across JNVST, JEE, NEET, CAT, CLAT, UPSC/State PCS, SSC, Banking, Railways, CTET/GATE & Defence exams.',
   alternates: { canonical: 'https://jnvtimes.in/notes' },
