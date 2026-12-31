@@ -1,19 +1,61 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useTransition } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, CheckCircle2, Heart, Printer, Sparkles } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { ArrowLeft, CheckCircle2, Heart, Printer, ShoppingBag, Sparkles, Zap } from 'lucide-react';
 import { useLanguage } from '../app/components/LanguageProvider';
+import { enrollFreeCourseAction } from '../app/courses/actions';
 import { getTrackLabel, type CourseItem } from '../data/courses-catalog';
+import { useAuth } from './AuthProvider';
+import { useCart } from './CartProvider';
 
 const RECENT_KEY = 'jnvtimes-courses-recent-v1';
 const WISHLIST_KEY = 'jnvtimes-courses-wishlist-v1';
 const MAX_LOCAL = 20;
 
 export function CourseDetailClient({ course }: { course: CourseItem }) {
+  const router = useRouter();
   const { lang } = useLanguage();
   const isHi = lang === 'hi';
+  const { user, openModal } = useAuth();
+  const { addItem } = useCart();
   const [wished, setWished] = useState(false);
+  const [enrolled, setEnrolled] = useState(false);
+  const [enrollErr, setEnrollErr] = useState<string | null>(null);
+  const [isPending, startTransition] = useTransition();
+
+  useEffect(() => {
+    if (!user) {
+      setEnrolled(false);
+      return;
+    }
+    fetch('/api/enrollments')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json) => {
+        if (json?.ok && Array.isArray(json.courseIds)) {
+          setEnrolled(json.courseIds.includes(course.slug));
+        }
+      })
+      .catch(() => undefined);
+  }, [user, course.slug]);
+
+  const handleEnrollFree = () => {
+    if (!user) {
+      openModal('signin');
+      return;
+    }
+    setEnrollErr(null);
+    startTransition(async () => {
+      const res = await enrollFreeCourseAction(course.slug);
+      if (!res.ok) {
+        setEnrollErr(res.error || 'Unable to enroll.');
+        return;
+      }
+      setEnrolled(true);
+      router.refresh();
+    });
+  };
 
   useEffect(() => {
     try {
@@ -91,15 +133,62 @@ export function CourseDetailClient({ course }: { course: CourseItem }) {
                 {discount > 0 ? `(${discount}% off)` : ''}
               </span>
             ) : null}
-            <div className="no-print flex flex-wrap gap-2 pt-1">
-              <button type="button" onClick={toggleWish} className="btn btn-ghost btn-sm">
-                <Heart size={13} fill={wished ? 'currentColor' : 'none'} />
-                {wished ? (isHi ? 'सेव किया' : 'Saved') : (isHi ? 'सेव करें' : 'Wishlist')}
-              </button>
-              <button type="button" onClick={() => window.print()} className="btn btn-ghost btn-sm">
-                <Printer size={13} />
-                {isHi ? 'प्रिंट' : 'Print'}
-              </button>
+            <div className="no-print flex flex-col gap-2 pt-1">
+              {enrolled ? (
+                <Link href="/student" className="btn btn-primary btn-sm justify-center">
+                  <CheckCircle2 size={14} />
+                  {isHi ? 'कोर्स खोलें (Go to Course)' : 'Go to Course'}
+                </Link>
+              ) : course.priceInr === 0 ? (
+                <button
+                  type="button"
+                  disabled={isPending}
+                  onClick={handleEnrollFree}
+                  className="btn btn-primary btn-sm justify-center"
+                >
+                  <Zap size={14} />
+                  {isPending
+                    ? isHi
+                      ? 'नामांकन हो रहा है...'
+                      : 'Enrolling...'
+                    : isHi
+                      ? 'मुफ़्त नामांकन करें (Enroll Free)'
+                      : 'Enroll Free'}
+                </button>
+              ) : (
+                <div className="flex flex-wrap gap-2">
+                  <Link
+                    href={`/checkout/${encodeURIComponent(course.slug)}`}
+                    className="btn btn-primary btn-sm flex-1 justify-center"
+                  >
+                    <Zap size={14} />
+                    {isHi ? 'अभी खरीदें (Buy Now)' : 'Buy Now'}
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => addItem(course.slug, 'course', 1)}
+                    className="btn btn-ghost btn-sm flex-1 justify-center"
+                  >
+                    <ShoppingBag size={14} />
+                    {isHi ? 'कार्ट में जोड़ें' : 'Add to Cart'}
+                  </button>
+                </div>
+              )}
+              {enrollErr ? (
+                <span className="text-[11px]" style={{ color: '#f87171' }}>
+                  {enrollErr}
+                </span>
+              ) : null}
+              <div className="flex flex-wrap gap-2">
+                <button type="button" onClick={toggleWish} className="btn btn-ghost btn-sm">
+                  <Heart size={13} fill={wished ? 'currentColor' : 'none'} />
+                  {wished ? (isHi ? 'सेव किया' : 'Saved') : (isHi ? 'सेव करें' : 'Wishlist')}
+                </button>
+                <button type="button" onClick={() => window.print()} className="btn btn-ghost btn-sm">
+                  <Printer size={13} />
+                  {isHi ? 'प्रिंट' : 'Print'}
+                </button>
+              </div>
             </div>
           </div>
         </div>

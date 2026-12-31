@@ -148,6 +148,32 @@ export async function processPayUEventTransaction(
         { merge: true }
       );
 
+      // Revoke course enrollments on full refund
+      if (isFullRefund && buyerUserId) {
+        const orderItems = Array.isArray(orderData.items) ? orderData.items : [];
+        const courseIdsToRevoke =
+          orderItems.length > 0
+            ? orderItems
+                .filter((x) => x && typeof x === 'object' && (x as Record<string, unknown>).itemType !== 'product')
+                .map((x) => String((x as Record<string, unknown>).itemId || ''))
+                .filter(Boolean)
+            : courseId
+              ? [courseId]
+              : [];
+        for (const cid of courseIdsToRevoke) {
+          tx.set(
+            db.collection('enrollments').doc(`${buyerUserId}_${cid}`),
+            {
+              status: 'revoked',
+              revokedAt: nowIso,
+              refundId,
+              updatedAt: nowIso
+            },
+            { merge: true }
+          );
+        }
+      }
+
       if (!commSnap.exists) {
         return {
           ok: true as const,
@@ -322,7 +348,36 @@ export async function processPayUEventTransaction(
               { merge: true }
             );
           }
+        } else if (buyerUserId && typeof itemObj.itemId === 'string' && itemObj.itemId) {
+          tx.set(
+            db.collection('enrollments').doc(`${buyerUserId}_${itemObj.itemId}`),
+            {
+              userId: buyerUserId,
+              courseId: itemObj.itemId,
+              status: 'active',
+              source: 'payu',
+              txnid,
+              enrolledAt: nowIso,
+              updatedAt: nowIso
+            },
+            { merge: true }
+          );
         }
+      }
+      if (orderItems.length === 0 && buyerUserId && courseId) {
+        tx.set(
+          db.collection('enrollments').doc(`${buyerUserId}_${courseId}`),
+          {
+            userId: buyerUserId,
+            courseId,
+            status: 'active',
+            source: 'payu',
+            txnid,
+            enrolledAt: nowIso,
+            updatedAt: nowIso
+          },
+          { merge: true }
+        );
       }
       if (buyerUserId) {
         tx.set(

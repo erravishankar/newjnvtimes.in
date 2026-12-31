@@ -1,19 +1,23 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useTransition } from 'react';
 import Link from 'next/link';
 import {
   ArrowRight,
   Bookmark,
   Check,
+  CheckCircle2,
   GraduationCap,
   Heart,
   Printer,
   Search,
+  ShoppingBag,
   Sparkles,
-  X
+  X,
+  Zap
 } from 'lucide-react';
 import { useLanguage } from '../app/components/LanguageProvider';
+import { enrollFreeCourseAction } from '../app/courses/actions';
 import {
   COURSES_CATALOG,
   COURSE_CATEGORIES,
@@ -22,6 +26,8 @@ import {
   type CourseItem,
   type CourseTrack
 } from '../data/courses-catalog';
+import { useAuth } from './AuthProvider';
+import { useCart } from './CartProvider';
 import { IndianExamsIndex } from './IndianExamsIndex';
 
 const WISHLIST_KEY = 'jnvtimes-courses-wishlist-v1';
@@ -32,6 +38,38 @@ const MAX_LOCAL = 20;
 export function CoursesClient() {
   const { lang } = useLanguage();
   const isHi = lang === 'hi';
+  const { user, openModal } = useAuth();
+  const { addItem } = useCart();
+  const [, startTransition] = useTransition();
+  const [enrolledIds, setEnrolledIds] = useState<string[]>([]);
+
+  useEffect(() => {
+    if (!user) {
+      setEnrolledIds([]);
+      return;
+    }
+    fetch('/api/enrollments')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json) => {
+        if (json?.ok && Array.isArray(json.courseIds)) {
+          setEnrolledIds(json.courseIds);
+        }
+      })
+      .catch(() => undefined);
+  }, [user]);
+
+  const handleEnrollFree = (slug: string) => {
+    if (!user) {
+      openModal('signin');
+      return;
+    }
+    startTransition(async () => {
+      const res = await enrollFreeCourseAction(slug);
+      if (res.ok) {
+        setEnrolledIds((prev) => Array.from(new Set([...prev, slug])));
+      }
+    });
+  };
 
   const [track, setTrack] = useState<'all' | 'exams' | CourseTrack>('all');
   const [category, setCategory] = useState<'all' | CourseCategory>('all');
@@ -282,13 +320,39 @@ export function CoursesClient() {
                   </div>
 
                   <div className="no-print flex flex-wrap gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setSelected(c)}
-                      className="btn btn-primary btn-sm"
-                    >
-                      {c.priceInr === 0 ? (isHi ? 'मुफ़्त जुड़ें' : 'Start Free') : (isHi ? 'नामांकन / पूछताछ' : 'Enroll / Inquire')}
-                    </button>
+                    {enrolledIds.includes(c.slug) ? (
+                      <Link href="/student" className="btn btn-primary btn-sm">
+                        <CheckCircle2 size={13} />
+                        {isHi ? 'कोर्स खोलें' : 'Go to Course'}
+                      </Link>
+                    ) : c.priceInr === 0 ? (
+                      <button
+                        type="button"
+                        onClick={() => handleEnrollFree(c.slug)}
+                        className="btn btn-primary btn-sm"
+                      >
+                        <Zap size={13} />
+                        {isHi ? 'मुफ़्त जुड़ें' : 'Enroll Free'}
+                      </button>
+                    ) : (
+                      <>
+                        <Link
+                          href={`/checkout/${encodeURIComponent(c.slug)}`}
+                          className="btn btn-primary btn-sm"
+                        >
+                          <Zap size={13} />
+                          {isHi ? 'खरीदें' : 'Buy Now'}
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={() => addItem(c.slug, 'course', 1)}
+                          className="btn btn-ghost btn-sm"
+                        >
+                          <ShoppingBag size={13} />
+                          {isHi ? 'कार्ट' : 'Add to Cart'}
+                        </button>
+                      </>
+                    )}
                     <Link href={`/courses/${c.slug}`} className="btn btn-ghost btn-sm">
                       {isHi ? 'विवरण' : 'Details'} <ArrowRight size={13} />
                     </Link>
