@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { ChevronDown, MessageCircle, Send, Sparkles } from 'lucide-react';
 import { useLanguage } from '../app/components/LanguageProvider';
+import { COMMUNITY_MODULE_LIST } from '../data/communityModules';
 import { EXAM_ROADMAPS, EXAM_ROADMAP_CATEGORIES } from '../data/examRoadmaps';
 import { TELEGRAM_CHANNEL_URL, WHATSAPP_CHANNEL_URL } from '../lib/constants';
 import { FooterAffiliateModule } from './FooterAffiliateModule';
@@ -344,6 +345,63 @@ export function Footer() {
                 </div>
               );
             })}
+          </div>
+        </section>
+
+        {/* Community Portals: Student, Teacher, Alumni */}
+        <section
+          aria-label={isHi ? 'कम्युनिटी पोर्टल' : 'Community Portals'}
+          className="border-t pt-6"
+          style={{ borderColor: 'var(--border-subtle)' }}
+        >
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-extrabold" style={{ color: 'var(--text-primary)' }}>
+                {isHi ? 'कम्युनिटी पोर्टल (Student · Teacher · Alumni)' : 'Community Portals'}
+              </h2>
+              <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                {isHi
+                  ? 'छात्रों, शिक्षकों और पूर्व छात्रों के लिए समर्पित कार्यक्षेत्र'
+                  : 'Dedicated portals for Students, Teachers, and JNV Alumni'}
+              </p>
+            </div>
+          </div>
+
+          <div className="grid gap-4 md:grid-cols-3">
+            {COMMUNITY_MODULE_LIST.map((mod) => (
+              <div
+                key={mod.slug}
+                className="rounded-xl border p-4 flex flex-col gap-2"
+                style={{ borderColor: 'var(--border-subtle)', background: 'rgba(255,255,255,0.02)' }}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <Link
+                    href={`/${mod.slug}`}
+                    className="text-xs font-extrabold hover:underline"
+                    style={{ color: mod.accentColor }}
+                  >
+                    {mod.title}
+                  </Link>
+                  <Link
+                    href={`/${mod.slug}`}
+                    className="text-[11px] font-semibold hover:underline"
+                    style={{ color: 'var(--text-muted)' }}
+                  >
+                    Open →
+                  </Link>
+                </div>
+                <p className="text-[11px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+                  {mod.tagline}
+                </p>
+                <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] pt-1" style={{ color: 'var(--text-subtle)' }}>
+                  {mod.quickLinks.slice(0, 4).map((ql) => (
+                    <Link key={`${mod.slug}-${ql.href}`} href={ql.href} className="hover:underline">
+                      {ql.label}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            ))}
           </div>
         </section>
       </div>

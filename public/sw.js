@@ -1,12 +1,12 @@
 /* ==========================================================================
-   JNV Times Service Worker — jnvtimes-sw-v13 (Next.js App Router + Spark Plan)
+   JNV Times Service Worker — jnvtimes-sw-v14 (Next.js App Router + Spark Plan)
    - Cache-First: /_next/static/**, /assets/**, fonts, icons, images
    - Network-First (with cache fallback): HTML page navigations (deploys appear immediately)
    - Stale-While-Revalidate: bundled JSON datasets
    - Network-Only: /api/** (incl. /api/ejnv-tutor), /admin*, Firebase Auth/Firestore
    ========================================================================== */
 
-const CACHE_VERSION = 'jnvtimes-sw-v13';
+const CACHE_VERSION = 'jnvtimes-sw-v14';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const PAGES_CACHE = `${CACHE_VERSION}-pages`;
 
@@ -97,6 +97,8 @@ function isCoreSvrPath(pathname) {
     pathname === '/notices' ||
     pathname === '/community' ||
     pathname === '/alerts' ||
+    pathname === '/student' ||
+    pathname === '/teacher' ||
     pathname.startsWith('/alumni') ||
     pathname.startsWith('/careers') ||
     pathname.startsWith('/resources/') ||
