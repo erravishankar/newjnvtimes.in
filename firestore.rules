@@ -112,6 +112,21 @@ service cloud.firestore {
         );
     }
 
+    // Public alerts catalog (read-only for clients; admin-only writes)
+    match /alerts/{alertId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Guest topic-based FCM alert subscriptions (create-only; admin-only read/manage)
+    match /alertSubscriptions/{subId} {
+      allow read, update, delete: if isAdmin();
+      allow create: if request.resource.data.keys().hasAll(['topics', 'locale', 'updatedAt'])
+        && request.resource.data.topics is list
+        && request.resource.data.topics.size() <= 20
+        && request.resource.data.locale in ['en', 'hi'];
+    }
+
     // Default deny everything else
     match /{document=**} {
       allow read, write: if false;

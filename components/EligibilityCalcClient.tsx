@@ -2,9 +2,10 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, CalendarCheck, MapPin, Sparkles } from 'lucide-react';
+import { ArrowLeft, CalendarCheck, MapPin, MessageCircle, Sparkles } from 'lucide-react';
 import { useLanguage } from '../app/components/LanguageProvider';
 import { getAllJnvSchools } from '../data/jnv-schools';
+import { WHATSAPP_CHANNEL_URL } from '../lib/constants';
 
 export function EligibilityCalcClient() {
   const { lang } = useLanguage();
@@ -126,6 +127,10 @@ export function EligibilityCalcClient() {
 
         <div className="flex flex-wrap gap-2">
           <Link href="/resources/admission-documents" className="btn btn-primary btn-sm">{isHi ? 'दस्तावेज़ चेकलिस्ट' : 'Document Checklist'}</Link>
+          <a href={WHATSAPP_CHANNEL_URL} target="_blank" rel="noopener noreferrer" className="btn btn-whatsapp btn-sm">
+            <MessageCircle size={13} /> {isHi ? 'WhatsApp अलर्ट' : 'WhatsApp Alerts'}
+          </a>
+          <Link href="/alerts" className="btn btn-ghost btn-sm">{isHi ? 'सभी अलर्ट' : 'All Alerts'}</Link>
           <Link href="/e-jnv?q=Explain%20JNVST%20eligibility%20and%20rural%20quota" className="btn btn-ghost btn-sm">
             <Sparkles size={13} /> {isHi ? 'नवो से पूछें' : 'Ask Navo'}
           </Link>

@@ -13,6 +13,7 @@ import {
   ExternalLink,
   FileCheck2,
   MapPin,
+  MessageCircle,
   Printer,
   ShieldAlert,
   Sparkles,
@@ -25,6 +26,7 @@ import {
   type JnvSchoolDoc
 } from '../data/jnv-schools';
 import { getNvsRegionMeta } from '../data/nvs-regions';
+import { WHATSAPP_CHANNEL_URL } from '../lib/constants';
 
 interface JnvDistrictViewProps {
   school: JnvSchoolDoc;
@@ -341,6 +343,15 @@ export function JnvDistrictView({
           <Link href="/jnvst-prep/alerts" className="btn btn-ghost btn-sm">
             {isHi ? 'फॉर्म व एडमिट कार्ड अलर्ट' : 'Form & Admit Card Alerts'}
           </Link>
+          <a
+            href={WHATSAPP_CHANNEL_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-whatsapp btn-sm"
+          >
+            <MessageCircle size={13} />
+            {isHi ? 'WhatsApp अलर्ट' : 'WhatsApp Alerts'}
+          </a>
         </div>
       </section>
 
