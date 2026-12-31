@@ -11,8 +11,11 @@ import {
   isIndexableSchool
 } from '../../../../data/jnv-schools';
 import { getSchoolProfileOverride } from '../../../../data/jnv-supaul';
-import { getBiharDistrictMeta } from '../../../../data/bihar-jnv-districts';
 import { buildJnvJsonLd, serializeSafeJsonLd } from '../../../../lib/jnv-schema';
+import {
+  getStaticBiharDistrictLinks,
+  resolveNearbyDistricts
+} from '../../../../lib/nearby-districts';
 
 export const revalidate = 86400;
 
@@ -70,14 +73,11 @@ export default async function DistrictJnvPage({
   if (!school) notFound();
 
   const siblings = getJnvSchoolsByDistrict(school.stateSlug, school.districtSlug);
-  const biharMeta =
-    school.stateSlug === 'bihar' ? getBiharDistrictMeta(school.districtSlug) : null;
-  const fallbackNearby = getNearbyDistrictSchools(school, 6);
-  const nearbyDistricts = biharMeta
-    ? biharMeta.nearbySlugs
-        .map((slug) => getJnvSchoolByPath('bihar', slug))
-        .filter((s): s is NonNullable<typeof s> => Boolean(s))
-    : fallbackNearby;
+  const nearbyBiharCards =
+    school.stateSlug === 'bihar'
+      ? resolveNearbyDistricts(getStaticBiharDistrictLinks(), school.districtSlug, { limit: 6 })
+      : undefined;
+  const nearbyDistricts = nearbyBiharCards ? [] : getNearbyDistrictSchools(school, 6);
   const canonicalPath = `/jnv/${school.stateSlug}/${school.districtSlug}`;
   const canonical = `https://jnvtimes.in${canonicalPath}`;
   const profile = getSchoolProfileOverride(school.stateSlug, school.districtSlug);
@@ -120,6 +120,7 @@ export default async function DistrictJnvPage({
           school={school}
           siblings={siblings}
           nearbyDistricts={nearbyDistricts}
+          nearbyBiharCards={nearbyBiharCards}
           canonicalPath={canonicalPath}
           profile={profile}
         />

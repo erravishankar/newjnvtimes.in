@@ -32,3 +32,14 @@ export interface JnvSchemaSchool {
   lastVerifiedAt: string;
   faqs: JnvSchemaFaq[];
 }
+
+export interface JnvDistrictLinkDoc {
+  id: string;
+  stateSlug: string;
+  districtSlug: string;
+  districtName: string;
+  division: string;
+  borderSlugs?: string[];
+  verificationStatus?: 'verified' | 'needs-review' | 'pending-verification';
+  lastVerifiedAt?: string;
+}

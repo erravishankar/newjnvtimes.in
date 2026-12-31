@@ -31,11 +31,14 @@ import { getNvsRegionMeta } from '../data/nvs-regions';
 import { WHATSAPP_CHANNEL_URL } from '../lib/constants';
 import { JnvEligibilityCalculator } from './JnvEligibilityCalculator';
 import { SupaulSubNav } from './SupaulSubNav';
+import { NearbyDistrictsCard } from './NearbyDistrictsCard';
+import type { JnvDistrictLinkDoc } from '../types/jnv';
 
 interface JnvDistrictViewProps {
   school: JnvSchoolDoc;
   siblings: JnvSchoolDoc[];
   nearbyDistricts: JnvSchoolDoc[];
+  nearbyBiharCards?: JnvDistrictLinkDoc[];
   canonicalPath: string;
   profile?: JnvSchoolProfile | null;
 }
@@ -62,6 +65,7 @@ export function JnvDistrictView({
   school,
   siblings,
   nearbyDistricts,
+  nearbyBiharCards,
   canonicalPath,
   profile
 }: JnvDistrictViewProps) {
@@ -645,7 +649,12 @@ export function JnvDistrictView({
       </section>
 
       {/* Nearby Districts Internal Linking Loop */}
-      {nearbyDistricts.length > 0 && (
+      {nearbyBiharCards && nearbyBiharCards.length > 0 ? (
+        <NearbyDistrictsCard
+          districts={nearbyBiharCards}
+          currentDistrictName={school.district}
+        />
+      ) : nearbyDistricts.length > 0 && (
         <section className="panel-card glass no-print" aria-labelledby="nearby-districts-heading">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 id="nearby-districts-heading" className="text-base font-bold">
