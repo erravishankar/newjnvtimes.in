@@ -30,6 +30,7 @@ import type { JnvSchoolProfile } from '../data/jnv-supaul';
 import { getNvsRegionMeta } from '../data/nvs-regions';
 import { WHATSAPP_CHANNEL_URL } from '../lib/constants';
 import { JnvEligibilityCalculator } from './JnvEligibilityCalculator';
+import { SupaulSubNav } from './SupaulSubNav';
 
 interface JnvDistrictViewProps {
   school: JnvSchoolDoc;
@@ -98,6 +99,9 @@ export function JnvDistrictView({
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
       {/* Breadcrumb & Quick Actions */}
+      {profile?.id === 'bihar-supaul' && (
+        <SupaulSubNav active="overview" verificationStatus={profile.verificationStatus} />
+      )}
       <nav aria-label="Breadcrumb" className="no-print flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2 text-xs" style={{ color: 'var(--text-muted)' }}>
           <Link href="/" className="hover:underline">{isHi ? 'होम' : 'Home'}</Link>
@@ -155,7 +159,7 @@ export function JnvDistrictView({
             {isHi ? 'नवो (e-JNV ट्यूटर) से पूछें' : 'Ask Navo (e-JNV Tutor)'}
           </Link>
           <a
-            href={profile?.officialWebsiteUrl ?? school.officialPortalUrl}
+            href={profile?.officialWebsiteUrl || school.officialPortalUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="btn btn-ghost btn-sm"

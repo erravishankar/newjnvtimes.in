@@ -5,6 +5,8 @@
    - Verify exact affiliation, UDISE & circular dates on official portals.
    ========================================================================== */
 
+import supaulSeed from './jnv-supaul.json';
+
 export interface JnvProfileHighlight {
   titleEn: string;
   titleHi: string;
@@ -56,25 +58,24 @@ export interface JnvSchoolProfile {
 }
 
 export const JNV_SUPAUL_PROFILE: JnvSchoolProfile = {
-  id: 'bihar-supaul',
-  stateSlug: 'bihar',
-  districtSlug: 'supaul',
-  region: 'Patna Region',
+  id: supaulSeed.id,
+  stateSlug: supaulSeed.stateSlug,
+  districtSlug: supaulSeed.districtSlug,
+  region: supaulSeed.region,
   regionHi: 'पटना रीजन',
-  affiliationNo: '~340016 (reported — verify on CBSE SARAS)',
-  establishedYear: 1987,
+  affiliationNo: supaulSeed.affiliationNo,
+  establishedYear: supaulSeed.establishedYear,
   mediumEn: 'Bilingual (Hindi & English, CBSE)',
   mediumHi: 'द्विभाषी (हिन्दी व अंग्रेज़ी, CBSE)',
-  pinCode: '852131',
-  addressDisplay: 'Pathra / Ward No. 05 / Kariho reference area, Supaul, Bihar — 852131',
-  addressDisplayHi: 'पथरा / वार्ड सं. 05 / करिहो संदर्भ क्षेत्र, सुपौल, बिहार — 852131',
-  mapsQuery: 'Jawahar Navodaya Vidyalaya Supaul Pathra Bihar 852131',
-  officialWebsiteUrl: 'https://navodaya.gov.in',
-  verificationStatus: 'needs-review',
-  lastVerifiedAt: '2026-12-30',
-  udiseNote: '10061014301 (reference — verify against official UDISE+ / NVS record)',
-  sourceNote:
-    'Community-verified baseline snapshot referencing public NVS Patna Region, CBSE (~340016), and UDISE (10061014301) records. No personal phone numbers, staff names, or unverified emails are published.',
+  pinCode: supaulSeed.pinCode,
+  addressDisplay: supaulSeed.addressDisplay,
+  addressDisplayHi: 'सुपौल, बिहार 852131',
+  mapsQuery: supaulSeed.mapsQuery,
+  officialWebsiteUrl: supaulSeed.officialWebsiteUrl,
+  verificationStatus: supaulSeed.verificationStatus as 'verified' | 'needs-review',
+  lastVerifiedAt: supaulSeed.lastVerifiedAt,
+  udiseNote: supaulSeed.udiseNote,
+  sourceNote: supaulSeed.sourceNote,
   highlights: [
     {
       titleEn: 'Residential Co-Ed Campus (Classes 6–12)',

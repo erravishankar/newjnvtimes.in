@@ -3,7 +3,6 @@ import { notFound } from 'next/navigation';
 import { JnvDistrictView } from '../../../../components/JnvDistrictView';
 import {
   CURRENT_SESSION_YEAR,
-  buildGoogleMapsUrl,
   getAllJnvSchools,
   getDistrictFaqs,
   getJnvSchoolByPath,
@@ -12,6 +11,7 @@ import {
   isIndexableSchool
 } from '../../../../data/jnv-schools';
 import { getSchoolProfileOverride } from '../../../../data/jnv-supaul';
+import { buildJnvJsonLd, serializeSafeJsonLd } from '../../../../lib/jnv-schema';
 
 export const revalidate = 86400;
 
@@ -74,55 +74,37 @@ export default async function DistrictJnvPage({
   const profile = getSchoolProfileOverride(school.stateSlug, school.districtSlug);
   const faqs = profile ? profile.faqs : getDistrictFaqs(school);
 
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@graph': [
-      {
-        '@type': ['School', 'EducationalOrganization'],
-        name: school.nameEn,
-        alternateName: school.nameHi,
-        url: canonical,
-        sameAs: [profile?.officialWebsiteUrl ?? school.officialPortalUrl, buildGoogleMapsUrl(school)],
-        address: {
-          '@type': 'PostalAddress',
-          ...(profile ? { streetAddress: profile.addressDisplay } : {}),
-          addressLocality: school.district,
-          addressRegion: school.state,
-          ...((profile?.pinCode ?? school.pincode) ? { postalCode: profile?.pinCode ?? school.pincode } : {}),
-          addressCountry: 'IN'
-        },
-        ...((profile?.establishedYear ?? school.establishmentYear)
-          ? { foundingDate: String(profile?.establishedYear ?? school.establishmentYear) }
-          : {}),
-        ...(school.coordinates
-          ? {
-              geo: {
-                '@type': 'GeoCoordinates',
-                latitude: school.coordinates.lat,
-                longitude: school.coordinates.lng
-              }
-            }
-          : {})
-      },
-      {
-        '@type': 'FAQPage',
-        mainEntity: faqs.map((f) => ({
-          '@type': 'Question',
-          name: f.qEn,
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: f.aEn
-          }
-        }))
-      }
-    ]
-  };
+  const [schoolSchema, faqSchema] = buildJnvJsonLd(
+    {
+      id: profile?.id ?? school.id,
+      nameEn: school.nameEn,
+      nameHi: school.nameHi,
+      state: school.state,
+      stateSlug: school.stateSlug,
+      district: school.district,
+      districtSlug: school.districtSlug,
+      region: profile?.region ?? school.nvsRegion,
+      affiliationNo: profile?.affiliationNo,
+      establishedYear: profile?.establishedYear ?? school.establishmentYear,
+      pinCode: profile?.pinCode ?? school.pincode,
+      addressDisplay: profile?.addressDisplay,
+      mapsQuery: profile?.mapsQuery ?? `Jawahar Navodaya Vidyalaya ${school.district} ${school.state}`,
+      officialWebsiteUrl: profile ? profile.officialWebsiteUrl : school.officialPortalUrl,
+      coordinates: school.coordinates,
+      verificationStatus: profile?.verificationStatus ?? (school.verificationStatus === 'official-verified' ? 'verified' : 'needs-review'),
+      lastVerifiedAt: profile?.lastVerifiedAt ?? school.lastVerified,
+      faqs
+    },
+    canonical
+  );
+
+  const jsonLdString = serializeSafeJsonLd([schoolSchema, faqSchema]);
 
   return (
     <main className="page-shell">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdString }}
       />
       <div className="container">
         <JnvDistrictView

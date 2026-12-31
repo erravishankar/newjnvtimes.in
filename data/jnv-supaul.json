@@ -1,0 +1,16 @@
+{
+  "id": "bihar-supaul",
+  "stateSlug": "bihar",
+  "districtSlug": "supaul",
+  "region": "Patna Region",
+  "affiliationNo": "340016",
+  "establishedYear": 1987,
+  "pinCode": "852131",
+  "addressDisplay": "Supaul, Bihar 852131",
+  "mapsQuery": "Jawahar Navodaya Vidyalaya Supaul Bihar",
+  "officialWebsiteUrl": "",
+  "udiseNote": "10061014301 (reference — verify against official UDISE+ / NVS record)",
+  "lastVerifiedAt": "2026-12-31",
+  "verificationStatus": "needs-review",
+  "sourceNote": "Baseline snapshot referencing NVS Patna Region, reported CBSE affiliation 340016, and UDISE 10061014301. officialWebsiteUrl stays empty until matched against official NVS/Patna RO disclosure; zero personal phone numbers or staff emails published."
+}
