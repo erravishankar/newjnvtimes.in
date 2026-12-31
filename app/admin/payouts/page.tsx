@@ -2,6 +2,10 @@ import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { AdminPayoutQueue, type AdminPayoutRow } from '../../../components/AdminPayoutQueue';
+import {
+  AdminCommissionsQueue,
+  type AdminCommissionRow
+} from '../../../components/AdminCommissionsQueue';
 import { getAdminAuth, getAdminDb } from '../../../lib/firebase-admin';
 
 export const dynamic = 'force-dynamic';
@@ -11,7 +15,21 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false }
 };
 
-export default async function AdminPayoutsPage() {
+type CommFilter = 'locked' | 'pending' | 'paid' | 'all';
+
+function normalizeCommFilter(raw?: string): CommFilter {
+  const v = (raw || '').trim().toLowerCase();
+  if (v === 'pending' || v === 'paid' || v === 'all') return v;
+  return 'locked';
+}
+
+export default async function AdminPayoutsPage({
+  searchParams
+}: {
+  searchParams: Promise<{ status?: string }>;
+}) {
+  const params = await searchParams;
+  const statusFilter = normalizeCommFilter(params?.status);
   const jar = await cookies();
   const sessionCookie = jar.get('__session')?.value || '';
   if (!sessionCookie) notFound();
@@ -28,7 +46,7 @@ export default async function AdminPayoutsPage() {
   }
   if (decoded.admin !== true) notFound();
 
-  const [payoutSnap, alertSnap] = await Promise.all([
+  const [payoutSnap, alertSnap, commSnap, allCommSnap, clawbackSnap] = await Promise.all([
     db
       .collection('payoutRequests')
       .where('status', '==', 'pending_review')
@@ -38,10 +56,76 @@ export default async function AdminPayoutsPage() {
     db
       .collection('payoutAlerts')
       .where('resolved', '==', false)
+      .orderBy('createdAt', 'desc')
+      .limit(200)
+      .get()
+      .catch(() => ({ docs: [] })),
+    (statusFilter === 'all'
+      ? db.collection('affiliateCommissions').orderBy('createdAt', 'desc').limit(100)
+      : db
+          .collection('affiliateCommissions')
+          .where('status', '==', statusFilter)
+          .orderBy('createdAt', 'desc')
+          .limit(100)
+    )
+      .get()
+      .catch(() => ({ docs: [] })),
+    db
+      .collection('affiliateCommissions')
+      .orderBy('createdAt', 'desc')
+      .limit(250)
+      .get()
+      .catch(() => ({ docs: [] })),
+    db
+      .collection('affiliateClawbacks')
+      .where('status', '==', 'pending')
+      .orderBy('createdAt', 'desc')
       .limit(200)
       .get()
       .catch(() => ({ docs: [] }))
   ]);
+
+  const clawbacksByUser = new Map<string, number>();
+  let clawbacksPendingTotal = 0;
+  for (const cb of clawbackSnap.docs) {
+    const d = cb.data() || {};
+    const amt = Number(d.clawbackAmount || 0);
+    const uid = String(d.affiliateUserId || '');
+    if (Number.isFinite(amt) && amt > 0) {
+      clawbacksPendingTotal += amt;
+      if (uid) clawbacksByUser.set(uid, (clawbacksByUser.get(uid) || 0) + amt);
+    }
+  }
+
+  let lockedTotal = 0;
+  let pendingTotal = 0;
+  let paidTotal = 0;
+  for (const c of allCommSnap.docs) {
+    const d = c.data() || {};
+    const amt = Number(d.commissionAmount || 0);
+    const st = String(d.status || '');
+    if (!Number.isFinite(amt)) continue;
+    if (st === 'locked') lockedTotal += amt;
+    else if (st === 'pending') pendingTotal += amt;
+    else if (st === 'paid') paidTotal += amt;
+  }
+
+  const commissions: AdminCommissionRow[] = commSnap.docs.map((doc) => {
+    const d = doc.data() || {};
+    const uid = String(d.affiliateUserId || '');
+    return {
+      txnid: doc.id,
+      affiliateUserId: uid,
+      refCode: String(d.refCode || '—'),
+      commissionAmount: Number(d.commissionAmount || 0),
+      pendingClawbackForAffiliate: clawbacksByUser.get(uid) || 0,
+      unlockAt: String(d.unlockAt || ''),
+      status: String(d.status || 'pending'),
+      payoutRef: String(d.payoutRef || ''),
+      paidAt: String(d.paidAt || ''),
+      createdAt: String(d.createdAt || '')
+    };
+  });
 
   const alertCounts = new Map<string, number>();
   for (const a of alertSnap.docs) {
@@ -88,6 +172,16 @@ export default async function AdminPayoutsPage() {
           </p>
         </header>
         <AdminPayoutQueue rows={rows} />
+        <AdminCommissionsQueue
+          commissions={commissions}
+          statusFilter={statusFilter}
+          kpis={{
+            lockedTotal,
+            pendingTotal,
+            clawbacksPendingTotal,
+            paidTotal
+          }}
+        />
       </div>
     </main>
   );

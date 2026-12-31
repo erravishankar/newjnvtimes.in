@@ -59,3 +59,58 @@ export async function approveAffiliateAction(input: {
 
   return result;
 }
+
+export async function toggleAffiliateActiveAction(input: {
+  affiliateId: string;
+  nextActive: boolean;
+}): Promise<{
+  ok: boolean;
+  reason?: string;
+  active?: boolean;
+}> {
+  const jar = await cookies();
+  const sessionCookie = jar.get('__session')?.value || '';
+  if (!sessionCookie) {
+    return { ok: false, reason: 'unauthorized' };
+  }
+
+  const adminAuth = await getAdminAuth();
+  const db = await getAdminDb();
+  if (!adminAuth || !db) {
+    return { ok: false, reason: 'admin_sdk_unconfigured' };
+  }
+
+  let decoded: { uid: string; admin?: boolean };
+  try {
+    decoded = await adminAuth.verifySessionCookie(sessionCookie, true);
+  } catch {
+    return { ok: false, reason: 'unauthorized' };
+  }
+
+  if (decoded.admin !== true) {
+    return { ok: false, reason: 'forbidden' };
+  }
+
+  const affiliateId = (input.affiliateId || '').trim();
+  if (!affiliateId || !/^[a-zA-Z0-9_-]{3,128}$/.test(affiliateId)) {
+    return { ok: false, reason: 'invalid_affiliate_id' };
+  }
+
+  const nowIso = new Date().toISOString();
+  await db
+    .collection('affiliates')
+    .doc(affiliateId)
+    .set(
+      {
+        active: Boolean(input.nextActive),
+        status: input.nextActive ? 'active' : 'suspended',
+        updatedAt: nowIso,
+        updatedBy: decoded.uid
+      },
+      { merge: true }
+    );
+
+  revalidatePath('/admin/affiliates');
+  revalidatePath('/affiliate/dashboard');
+  return { ok: true, active: Boolean(input.nextActive) };
+}

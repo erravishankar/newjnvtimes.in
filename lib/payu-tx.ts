@@ -362,6 +362,21 @@ export async function processPayUEventTransaction(
     const affRef = db.collection('affiliates').doc(affiliateId);
     const affSnap = await tx.get(affRef);
     const affData = affSnap.exists ? affSnap.data?.() || {} : {};
+    const affStatus = String(affData.status || '').trim().toLowerCase();
+    if (
+      affSnap.exists &&
+      (affData.active === false ||
+        (affStatus && affStatus !== 'active' && affStatus !== 'approved'))
+    ) {
+      return {
+        ok: true as const,
+        eventType: 'payment' as const,
+        effectiveStatus: 'paid' as const,
+        couponIncremented,
+        commissionAction: 'none' as const
+      };
+    }
+
     const rawRate = Number(affData.commissionRate ?? DEFAULT_COMMISSION_RATE);
     const commissionRate =
       Number.isFinite(rawRate) && rawRate >= 0 && rawRate <= 0.5
