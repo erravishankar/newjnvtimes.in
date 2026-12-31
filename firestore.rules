@@ -170,6 +170,11 @@ service cloud.firestore {
       allow create, update, delete: if isAdmin();
     }
 
+    // Immutable payout settlement audit logs (Admin SDK / server only)
+    match /payoutAuditLogs/{logId} {
+      allow read, write: if false;
+    }
+
     // Default deny everything else
     match /{document=**} {
       allow read, write: if false;
