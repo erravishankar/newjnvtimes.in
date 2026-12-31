@@ -831,45 +831,357 @@ export const sscCglFoundationCourse: CourseSeed = {
   title: 'SSC CGL Tier 1 + Tier 2 Foundation',
   category: 'ssc-cgl',
   price: 499,
-  mrp: 1499,
+  mrp: 1999,
   level: 'Intermediate',
   language: 'Hindi + English',
   summary:
-    'Complete Tier 1 & Tier 2 blueprint covering Quantitative Aptitude, Reasoning, English Comprehension, and General Awareness.',
+    'Complete SSC CGL Tier 1 & Tier 2 foundation course covering Quantitative Aptitude, General Intelligence & Reasoning, English Comprehension, General Awareness, and time-management blueprints.',
   outcomes: [
-    'Master Percentage, Ratio, Trigonometry & Geometry shortcuts for Tier 1 + 2',
-    'Improve Reasoning accuracy in Coding-Decoding, Syllogism & Number Series',
-    'Target 150+ normalized score with PYQ topic weighting'
+    'Build fast calculation speed with SSC-specific percentage, ratio, and geometry shortcuts',
+    'Solve Reasoning series, coding-decoding, syllogism, and analogy questions in under 35 seconds',
+    'Master high-frequency English grammar rules, error spotting, idioms, and cloze tests',
+    'Follow a balanced 60-minute Tier-1 attempt order minimizing negative marking'
   ],
-  thumbnailUrl: 'https://jnvtimes.in/assets/og-image.svg',
-  lessonsCount: 2,
-  durationMinutes: 55,
+  thumbnailUrl: 'https://jnvtimes.in/images/courses/ssc-cgl-foundation.jpg',
+  lessonsCount: 10,
+  durationMinutes: 265,
   active: true,
   lessons: [
+    // =========================================================
+    // MODULE 1: QUANTITATIVE APTITUDE
+    // =========================================================
     {
-      id: 'ssc-01-quant-blueprint',
+      id: 'quant-01-percentage-ratio-proportion',
       order: 1,
-      title: 'Quantitative Aptitude & Tier 1/2 PYQ Blueprint',
-      moduleTitle: 'Module 1: Quant & Strategy',
+      title: 'Percentage Fractions, Ratio & Proportion Shortcuts',
+      moduleTitle: 'Module 1: Quantitative Aptitude',
       type: 'article',
       durationMinutes: 30,
       isPreview: true,
-      contentMarkdown: `## High-Weightage Quant Topics
-- **Arithmetic:** Percentage, Ratio & Proportion, Profit & Loss, Time & Work, SI/CI.
-- **Advance Maths:** Geometry, Mensuration 2D/3D, Trigonometry identities, Algebra.`,
-      quizQuestions: []
+      contentMarkdown: `## Must-Memorize Fraction-to-Percentage Table
+- $1/2 = 50\\%$, $1/3 = 33.33\\%$, $1/4 = 25\\%$, $1/5 = 20\\%$
+- $1/6 = 16.67\\%$, $1/7 = 14.28\\%$, $1/8 = 12.5\\%$, $1/9 = 11.11\\%$
+- $1/11 = 9.09\\%$, $1/12 = 8.33\\%$, $3/8 = 37.5\\%$, $5/8 = 62.5\\%$
+
+## Successive Percentage Change
+$$\\text{Net Change \\%} = a + b + \\frac{ab}{100}$$
+
+## Ratio Linking Trick
+If $A:B = 2:3$ and $B:C = 4:5$, multiply to equalize $B$:
+- $A:B:C = (2 \\times 4) : (3 \\times 4) : (3 \\times 5) = 8:12:15$.`,
+      quizQuestions: [
+        {
+          id: 'q-ssc-quant-1-1',
+          question:
+            'A price is increased by 20% and then decreased by 20%. What is the net percentage change?',
+          options: ['0% (no change)', '4% increase', '4% decrease', '2% decrease'],
+          correctIndex: 2,
+          explanation: 'Net % = 20 + (−20) + (20 × −20)/100 = −4%, i.e., 4% decrease.'
+        },
+        {
+          id: 'q-ssc-quant-1-2',
+          question: 'If A : B = 3 : 4 and B : C = 2 : 5, what is A : B : C?',
+          options: ['3 : 4 : 5', '3 : 4 : 10', '6 : 8 : 15', '3 : 8 : 20'],
+          correctIndex: 1,
+          explanation: 'Multiply B : C by 2 to make B = 4 → B : C = 4 : 10. So A : B : C = 3 : 4 : 10.'
+        }
+      ]
     },
     {
-      id: 'ssc-02-reasoning-english-ga',
+      id: 'quant-02-profit-loss-time-work',
       order: 2,
-      title: 'Reasoning, English Comprehension & Static GK Plan',
-      moduleTitle: 'Module 2: Reasoning, English & GA',
+      title: 'Profit & Loss, Time & Work, and Pipes & Cisterns',
+      moduleTitle: 'Module 1: Quantitative Aptitude',
+      type: 'article',
+      durationMinutes: 30,
+      isPreview: true,
+      contentMarkdown: `## Profit, Loss & Marked Price Relation
+$$\\frac{\\text{CP}}{\\text{MP}} = \\frac{100 - \\text{Discount \\%}}{100 + \\text{Profit \\%}}$$
+
+## Time & Work (LCM Efficiency Method)
+1. Assume Total Work = **LCM of days**.
+2. Efficiency = $\\text{Total Work} \\div \\text{Days}$.
+3. Combined Days = $\\text{Total Work} \\div (E_A + E_B)$.
+
+*Pipes emptying a tank carry **negative efficiency**.*`,
+      quizQuestions: [
+        {
+          id: 'q-ssc-quant-2-1',
+          question:
+            'A can finish a job in 12 days and B in 24 days. Working together, in how many days will they finish it?',
+          options: ['6 days', '8 days', '9 days', '10 days'],
+          correctIndex: 1,
+          explanation: 'LCM(12, 24) = 24 units. Efficiency: A = 2, B = 1. Together = 24 ÷ (2 + 1) = 8 days.'
+        },
+        {
+          id: 'q-ssc-quant-2-2',
+          question:
+            'A shopkeeper marks goods above CP and offers a 10% discount to still make a 26% profit. What is CP : MP?',
+          options: ['5 : 7', '4 : 5', '3 : 4', '9 : 14'],
+          correctIndex: 0,
+          explanation: 'CP / MP = (100 − 10) / (100 + 26) = 90 / 126 = 5 / 7.'
+        }
+      ]
+    },
+    {
+      id: 'quant-03-geometry-trigonometry-algebra',
+      order: 3,
+      title: 'Advance Maths: Algebra, Trigonometry & Geometry Essentials',
+      moduleTitle: 'Module 1: Quantitative Aptitude',
+      type: 'article',
+      durationMinutes: 35,
+      isPreview: false,
+      contentMarkdown: `## Algebra Quick Identities
+- If $x + \\frac{1}{x} = k$, then:
+  - $x^2 + \\frac{1}{x^2} = k^2 - 2$
+  - $x^3 + \\frac{1}{x^3} = k^3 - 3k$
+
+## Trigonometry Identities
+- $\\sin^2\\theta + \\cos^2\\theta = 1$
+- $1 + \\tan^2\\theta = \\sec^2\\theta$
+- $1 + \\cot^2\\theta = \\csc^2\\theta$
+
+## Geometry High-Frequency Theorems
+- Angle subtended by an arc at the **centre** is **double** the angle at the remaining circle.
+- Tangents drawn from an external point to a circle are **equal in length**.`,
+      quizQuestions: [
+        {
+          id: 'q-ssc-quant-3-1',
+          question: 'If x + 1/x = 4, find the value of x² + 1/x².',
+          options: ['12', '14', '16', '18'],
+          correctIndex: 1,
+          explanation: 'x² + 1/x² = k² − 2 = 4² − 2 = 16 − 2 = 14.'
+        },
+        {
+          id: 'q-ssc-quant-3-2',
+          question:
+            'What is the angle in a semicircle (subtended by a diameter)?',
+          options: ['45°', '60°', '90°', '180°'],
+          correctIndex: 2,
+          explanation: 'The angle subtended by a diameter at any point on the circumference is always 90°.'
+        }
+      ]
+    },
+
+    // =========================================================
+    // MODULE 2: GENERAL INTELLIGENCE & REASONING
+    // =========================================================
+    {
+      id: 'reas-01-series-coding-decoding',
+      order: 4,
+      title: 'Number Series, Alphabet Positions & Coding-Decoding',
+      moduleTitle: 'Module 2: General Intelligence & Reasoning',
       type: 'article',
       durationMinutes: 25,
       isPreview: false,
-      contentMarkdown: `## Daily 3-Hour Split
-- 60 min Quant + 45 min English (Cloze Test, Idioms, Error Spotting) + 45 min Reasoning + 30 min Lucent/NCERT GK.`,
-      quizQuestions: []
+      contentMarkdown: `## Alphabet Position Shortcut: EJOTY
+- **E = 5, J = 10, O = 15, T = 20, Y = 25**
+- Opposite letter pair rule: sum of positions = **27** (e.g., A(1) ↔ Z(26), B(2) ↔ Y(25), M(13) ↔ N(14)).
+
+## Number Series Attack Order
+1. Check **difference** (and difference of difference).
+2. Check **multiplication/division** (if numbers jump rapidly).
+3. Check **squares/cubes ± n** ($n^2 + 1$, $n^3 - 1$).
+4. Check **alternate series** (odd vs even terms).`,
+      quizQuestions: [
+        {
+          id: 'q-ssc-reas-1-1',
+          question: 'Find the next number in the series: 2, 6, 12, 20, 30, ?',
+          options: ['38', '40', '42', '44'],
+          correctIndex: 2,
+          explanation: 'Differences are +4, +6, +8, +10, so next is +12 → 30 + 12 = 42 (or n² + n for n=6).'
+        },
+        {
+          id: 'q-ssc-reas-1-2',
+          question: "Which letter is opposite to 'D' (position 4) in the English alphabet?",
+          options: ['V', 'W', 'X', 'Y'],
+          correctIndex: 1,
+          explanation: '27 − 4 = 23, and the 23rd letter is W.'
+        }
+      ]
+    },
+    {
+      id: 'reas-02-syllogism-blood-relations',
+      order: 5,
+      title: 'Syllogism (Venn Diagrams) & Blood Relations',
+      moduleTitle: 'Module 2: General Intelligence & Reasoning',
+      type: 'article',
+      durationMinutes: 25,
+      isPreview: false,
+      contentMarkdown: `## Syllogism Rules
+- Draw the **minimum overlapping Venn diagram** first.
+- A **definite conclusion** must hold true in **all** possible diagrams.
+- **Either-Or pair:** Complementary statements (*Some + No* or *Some + Some Not*) with the same subject & predicate when both are individually false.
+
+## Blood Relations Diagram Symbols
+- Use \`+\` for male, \`−\` for female.
+- Use \`=\` for married couple, horizontal \`—\` for siblings, vertical \`|\` for generation gap.`,
+      quizQuestions: [
+        {
+          id: 'q-ssc-reas-2-1',
+          question:
+            'Statements: All A are B. All B are C. Conclusion: All A are C.',
+          options: [
+            'Definitely True',
+            'Definitely False',
+            'Uncertain',
+            'Cannot be determined'
+          ],
+          correctIndex: 0,
+          explanation: 'Since circle A lies entirely inside B, and B lies inside C, all A must be C.'
+        }
+      ]
+    },
+    {
+      id: 'reas-03-analogy-nonverbal',
+      order: 6,
+      title: 'Analogy, Odd-One-Out & Mirror/Dice Reasoning',
+      moduleTitle: 'Module 2: General Intelligence & Reasoning',
+      type: 'article',
+      durationMinutes: 20,
+      isPreview: false,
+      contentMarkdown: `## Dice Shortcut Rule
+- **One Common Face Rule:** Rotate clockwise from the common face in both views; matching positions are opposite each other.
+- **Two Common Faces Rule:** The remaining two unshared faces are opposite each other.
+
+## Standard vs General Dice
+- **Standard Dice:** Opposite faces always sum to **7** (1↔6, 2↔5, 3↔4).`,
+      quizQuestions: [
+        {
+          id: 'q-ssc-reas-3-1',
+          question: 'In a standard die, which number is opposite to 3?',
+          options: ['1', '2', '4', '5'],
+          correctIndex: 2,
+          explanation: 'In a standard die, opposite faces sum to 7: 7 − 3 = 4.'
+        }
+      ]
+    },
+
+    // =========================================================
+    // MODULE 3: ENGLISH COMPREHENSION
+    // =========================================================
+    {
+      id: 'eng-01-subject-verb-error-spotting',
+      order: 7,
+      title: 'Subject-Verb Agreement & Top Error Spotting Rules',
+      moduleTitle: 'Module 3: English Comprehension',
+      type: 'article',
+      durationMinutes: 25,
+      isPreview: false,
+      contentMarkdown: `## High-Frequency Subject-Verb Agreement Rules
+- **Either / Neither / Each / Everyone** take a **singular** verb (e.g., *Each of the boys **has** a pen*).
+- With **Neither...nor / Either...or / Not only...but also**, the verb agrees with the **nearest** subject.
+- **As well as / Along with / Together with:** The verb agrees with the **first** subject.
+- **A number of** + plural noun → **plural** verb; **The number of** + plural noun → **singular** verb.
+
+## Preposition & Tense Traps
+- \`Scarcely / Hardly\` is followed by **when**; \`No sooner\` is followed by **than**.
+- \`Since\` takes a point of time (2020, Monday); \`For\` takes a duration (5 years, 2 hours).`,
+      quizQuestions: [
+        {
+          id: 'q-ssc-eng-1-1',
+          question: 'Neither the teacher nor the students ____ present in the hall.',
+          options: ['was', 'were', 'is', 'has been'],
+          correctIndex: 1,
+          explanation: 'With neither...nor, the verb agrees with the nearest subject ("students", plural) → were.'
+        },
+        {
+          id: 'q-ssc-eng-1-2',
+          question: 'No sooner did the bell ring ____ the students rushed out.',
+          options: ['when', 'then', 'than', 'that'],
+          correctIndex: 2,
+          explanation: '"No sooner" always pairs with "than".'
+        }
+      ]
+    },
+    {
+      id: 'eng-02-idioms-cloze-comprehension',
+      order: 8,
+      title: 'Idioms, One-Word Substitution & Cloze Test Strategy',
+      moduleTitle: 'Module 3: English Comprehension',
+      type: 'article',
+      durationMinutes: 25,
+      isPreview: false,
+      contentMarkdown: `## Cloze Test 3-Step Method
+1. **Skim the entire passage** once without filling blanks to catch the tone (positive, critical, historical).
+2. Check **collocations & fixed prepositions** right after the blank (*comply with*, *abide by*, *adept at*).
+3. Eliminate options that break **tense consistency** or **part-of-speech** fit.
+
+## High-Yield SSC Idioms
+- **At the eleventh hour:** At the very last moment.
+- **Burn the midnight oil:** Work or study late into the night.
+- **Hit the nail on the head:** Say or do something exactly right.`,
+      quizQuestions: [
+        {
+          id: 'q-ssc-eng-2-1',
+          question: 'What does the idiom "at the eleventh hour" mean?',
+          options: [
+            'Early in the morning',
+            'At the last possible moment',
+            'Without any planning',
+            'After the deadline'
+          ],
+          correctIndex: 1,
+          explanation: '"At the eleventh hour" means right before it is too late (at the last moment).'
+        }
+      ]
+    },
+
+    // =========================================================
+    // MODULE 4: GENERAL AWARENESS & EXAM STRATEGY
+    // =========================================================
+    {
+      id: 'ga-01-polity-history-static-gk',
+      order: 9,
+      title: 'Polity Articles, Modern History & Static GK Must-Knows',
+      moduleTitle: 'Module 4: General Awareness & Strategy',
+      type: 'article',
+      durationMinutes: 25,
+      isPreview: false,
+      contentMarkdown: `## Indian Polity High-Frequency Articles
+- **Art. 14–18:** Right to Equality (Art. 17 = Abolition of Untouchability)
+- **Art. 21:** Protection of Life & Personal Liberty; **Art. 21A:** Right to Education
+- **Art. 32:** Constitutional Remedies (Dr. Ambedkar: *"Heart and soul of the Constitution"*)
+- **Art. 51A:** Fundamental Duties (42nd Amendment, 1976)
+
+## Static GK Quick Hits
+- Classical Dances (8): Bharatanatyam (TN), Kathak (UP), Kathakali & Mohiniyattam (Kerala), Kuchipudi (AP), Odissi (Odisha), Manipuri, Sattriya (Assam).
+- **Five-Year Plans, RBI Governors, Census 2011 & Padma/Sports Awards** appear in nearly every SSC shift.`,
+      quizQuestions: [
+        {
+          id: 'q-ssc-ga-1-1',
+          question: 'Which Article of the Indian Constitution abolishes Untouchability?',
+          options: ['Article 14', 'Article 17', 'Article 21', 'Article 32'],
+          correctIndex: 1,
+          explanation: 'Article 17 abolishes untouchability and forbids its practice in any form.'
+        }
+      ]
+    },
+    {
+      id: 'strat-01-tier1-tier2-attempt-blueprint',
+      order: 10,
+      title: '60-Minute Tier-1 Attempt Order & Negative Marking Control',
+      moduleTitle: 'Module 4: General Awareness & Strategy',
+      type: 'article',
+      durationMinutes: 25,
+      isPreview: false,
+      contentMarkdown: `## Ideal 60-Minute Tier-1 Attempt Order (100 Qs | 200 Marks)
+- **1. General Awareness (25 Qs):** **6–7 minutes** (pure recall; do not overthink).
+- **2. English Comprehension (25 Qs):** **10–12 minutes** (bank quick marks in vocab & grammar).
+- **3. General Intelligence & Reasoning (25 Qs):** **16–18 minutes** (skip any 45+ sec puzzle on first pass).
+- **4. Quantitative Aptitude (25 Qs):** **23–25 minutes** (solve Arithmetic/Algebra one-liners first, DI & heavy Geometry last).
+
+## Negative Marking Rule (−0.50 per wrong answer)
+- Never blind-guess in GA or Quant; use **50-50 elimination** only when you have ruled out 2 options confidently.`,
+      quizQuestions: [
+        {
+          id: 'q-ssc-strat-1-1',
+          question: 'What is the negative marking penalty per wrong answer in SSC CGL Tier-1?',
+          options: ['0.25 marks', '0.50 marks', '1.00 mark', 'No negative marking'],
+          correctIndex: 1,
+          explanation: 'Each correct answer carries +2 marks and each wrong answer deducts 0.50 marks (1/4th).'
+        }
+      ]
     }
   ]
 };
