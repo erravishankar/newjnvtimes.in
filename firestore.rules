@@ -175,6 +175,11 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // Immutable daily commission approval logs (Admin SDK / server only)
+    match /approvalLogs/{logId} {
+      allow read, write: if false;
+    }
+
     // Default deny everything else
     match /{document=**} {
       allow read, write: if false;
