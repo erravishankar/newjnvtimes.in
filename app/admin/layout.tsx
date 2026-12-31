@@ -27,8 +27,8 @@ export default async function AdminLayout({
   const jar = await cookies();
   const sessionCookie = jar.get('__session')?.value || '';
   if (!sessionCookie) {
-    const nextPath = pathname.startsWith('/admin') ? pathname : '/admin/orders';
-    redirect(`/login?next=${encodeURIComponent(nextPath)}`);
+    const nextPath = pathname.startsWith('/admin') ? pathname : '/admin';
+    redirect(`/admin/login?next=${encodeURIComponent(nextPath)}`);
   }
 
   const adminAuth = await getAdminAuth();
@@ -57,8 +57,8 @@ export default async function AdminLayout({
   try {
     decoded = await adminAuth.verifySessionCookie(sessionCookie, true);
   } catch {
-    const nextPath = pathname.startsWith('/admin') ? pathname : '/admin/orders';
-    redirect(`/login?next=${encodeURIComponent(nextPath)}`);
+    const nextPath = pathname.startsWith('/admin') ? pathname : '/admin';
+    redirect(`/admin/login?next=${encodeURIComponent(nextPath)}`);
   }
 
   if (decoded.admin !== true) {

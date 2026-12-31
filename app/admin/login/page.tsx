@@ -21,13 +21,34 @@ function AdminLoginForm() {
   const [info, setInfo] = useState('');
   const [busy, setBusy] = useState(false);
 
-  const syncSessionAndRedirect = async (getToken: () => Promise<string>) => {
-    const idToken = await getToken();
-    await fetch('/api/auth/session', {
+  const syncSessionAndRedirect = async (
+    getToken: () => Promise<string>,
+    getClaims: () => Promise<Record<string, unknown>>
+  ) => {
+    const [idToken, claims] = await Promise.all([getToken(), getClaims()]);
+    if (claims.admin !== true) {
+      setError(
+        isHi
+          ? 'इस खाते में एडमिन अनुमति (admin: true) नहीं है।'
+          : 'This account does not have admin privileges (admin: true claim required).'
+      );
+      setBusy(false);
+      return;
+    }
+    const res = await fetch('/api/auth/session', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ idToken })
     });
+    if (!res.ok) {
+      setError(
+        isHi
+          ? 'सेशन बनाने में त्रुटि हुई। कृपया पुनः प्रयास करें।'
+          : 'Failed to create admin session. Please try again.'
+      );
+      setBusy(false);
+      return;
+    }
     router.replace(safeNext);
     router.refresh();
   };
@@ -39,7 +60,10 @@ function AdminLoginForm() {
     setBusy(true);
     try {
       const cred = await signInWithEmail(email, password);
-      await syncSessionAndRedirect(() => cred.user.getIdToken());
+      await syncSessionAndRedirect(
+        () => cred.user.getIdToken(),
+        async () => (await cred.user.getIdTokenResult()).claims
+      );
     } catch (err) {
       setError(formatAuthError(err, lang));
       setBusy(false);
@@ -52,7 +76,10 @@ function AdminLoginForm() {
     setBusy(true);
     try {
       const cred = await signInWithGoogle();
-      await syncSessionAndRedirect(() => cred.user.getIdToken());
+      await syncSessionAndRedirect(
+        () => cred.user.getIdToken(),
+        async () => (await cred.user.getIdTokenResult()).claims
+      );
     } catch (err) {
       setError(formatAuthError(err, lang));
       setBusy(false);
