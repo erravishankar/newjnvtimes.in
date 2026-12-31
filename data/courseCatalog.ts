@@ -435,66 +435,392 @@ Speed = Distance / Time
 export const jnvstClass9Course: CourseSeed = {
   id: 'jnvst-class-9',
   slug: 'jnvst-class-9',
-  title: 'JNVST Class 9 Lateral Entry',
+  title: 'JNVST Class 9 Lateral Entry Mastery',
   category: 'jnvst',
-  price: 349,
-  mrp: 1199,
+  price: 399,
+  mrp: 1299,
   level: 'Exam Ready',
   language: 'Hindi + English',
   summary:
-    'Focused Class 9 Lateral Entry Selection Test (LEST) preparation covering Class 8 NCERT Mathematics, General Science, English, and Hindi.',
+    'Complete JNVST Class 9 Lateral Entry preparation covering Class 8 NCERT Mathematics (35 marks), General Science (35 marks), English (15 marks), Hindi (15 marks), and OMR strategy.',
   outcomes: [
-    'Master Rational Numbers, Exponents, Algebraic Identities & Mensuration',
-    'Revise high-yield Class 8 NCERT Science chapters (Force, Light, Electricity, Cell)',
-    'Build speed for 100 objective questions in 150 minutes'
+    'Master high-weightage Class 8 NCERT Mathematics formulas and algebraic identities',
+    'Cover Physics, Chemistry, and Biology concepts asked in the 35-mark Science section',
+    'Boost accuracy in English & Hindi grammar, idioms, and comprehension passages',
+    'Execute a 150-minute zero-negative-marking OMR strategy on exam day'
   ],
-  thumbnailUrl: 'https://jnvtimes.in/assets/og-image.svg',
-  lessonsCount: 3,
-  durationMinutes: 85,
+  thumbnailUrl: 'https://jnvtimes.in/images/courses/jnvst-class-9.jpg',
+  lessonsCount: 10,
+  durationMinutes: 255,
   active: true,
   lessons: [
+    // =========================================================
+    // MODULE 1: MATHEMATICS — 35 Qs | 35 Marks
+    // =========================================================
     {
-      id: 'c9-math-01-algebra-mensuration',
+      id: 'math-01-rational-exponents-squares',
       order: 1,
-      title: 'Rational Numbers, Exponents & Algebraic Identities',
+      title: 'Rational Numbers, Exponents, Squares & Cubes',
       moduleTitle: 'Module 1: Mathematics (35 Marks)',
       type: 'article',
       durationMinutes: 30,
       isPreview: true,
-      contentMarkdown: `## Core Identities
-- (a + b)² = a² + 2ab + b²
-- (a − b)² = a² − 2ab + b²
-- a² − b² = (a + b)(a − b)
-- Laws of Exponents: a^m × a^n = a^(m+n), (a^m)^n = a^(mn), a^0 = 1.`,
-      quizQuestions: []
+      contentMarkdown: `## Rational Numbers
+A number of the form $p/q$ where $p, q$ are integers and $q \\neq 0$.
+- **Additive Inverse** of $a/b$ is $-a/b$.
+- **Multiplicative Inverse (Reciprocal)** of $a/b$ is $b/a$.
+
+## Laws of Exponents
+- $a^m \\times a^n = a^{m+n}$
+- $a^m \\div a^n = a^{m-n}$
+- $(a^m)^n = a^{mn}$
+- $a^0 = 1$ (for $a \\neq 0$)
+- $a^{-m} = \\frac{1}{a^m}$
+
+## Squares & Cubes Tips
+- A perfect square never ends in **2, 3, 7, or 8**.
+- Cube root of a negative number is always negative (e.g., $\\sqrt[3]{-27} = -3$).`,
+      quizQuestions: [
+        {
+          id: 'q-c9-math-1-1',
+          question: 'What is the value of (5⁰ + 3⁻¹) × 3²?',
+          options: ['9', '12', '15', '18'],
+          correctIndex: 1,
+          explanation: '5⁰ = 1 and 3⁻¹ = 1/3. So (1 + 1/3) × 9 = (4/3) × 9 = 12.'
+        },
+        {
+          id: 'q-c9-math-1-2',
+          question:
+            'Which digit can NEVER be at the units place of a perfect square number?',
+          options: ['1', '4', '6', '7'],
+          correctIndex: 3,
+          explanation:
+            'Perfect squares only end in 0, 1, 4, 5, 6, or 9—never in 2, 3, 7, or 8.'
+        }
+      ]
     },
     {
-      id: 'c9-sci-01-force-light-electricity',
+      id: 'math-02-algebra-linear-equations',
       order: 2,
-      title: 'Force, Friction, Light, Electricity & Cell Structure',
-      moduleTitle: 'Module 2: General Science (35 Marks)',
+      title: 'Algebraic Identities, Factorisation & Linear Equations',
+      moduleTitle: 'Module 1: Mathematics (35 Marks)',
+      type: 'article',
+      durationMinutes: 30,
+      isPreview: true,
+      contentMarkdown: `## Must-Know Algebraic Identities
+- $(a + b)^2 = a^2 + 2ab + b^2$
+- $(a - b)^2 = a^2 - 2ab + b^2$
+- $a^2 - b^2 = (a + b)(a - b)$
+- $(x + a)(x + b) = x^2 + (a + b)x + ab$
+
+## Linear Equations in One Variable
+Keep variable terms on the LHS and constants on the RHS. Always reverse the sign when transposing across \`=\`.
+
+## Direct & Inverse Proportion
+- **Direct:** $x_1 / y_1 = x_2 / y_2$ (e.g., more goods → more cost)
+- **Inverse:** $x_1 \\times y_1 = x_2 \\times y_2$ (e.g., more workers → fewer days)`,
+      quizQuestions: [
+        {
+          id: 'q-c9-math-2-1',
+          question: 'Evaluate using identity: 99² − 1²',
+          options: ['9700', '9800', '9802', '9900'],
+          correctIndex: 1,
+          explanation: 'a² − b² = (a + b)(a − b) = (99 + 1)(99 − 1) = 100 × 98 = 9800.'
+        },
+        {
+          id: 'q-c9-math-2-2',
+          question:
+            'If 12 workers can finish a wall in 10 days, how many days will 15 workers take?',
+          options: ['6 days', '8 days', '9 days', '12.5 days'],
+          correctIndex: 1,
+          explanation: 'Inverse proportion: 12 × 10 = 15 × d → d = 120 ÷ 15 = 8 days.'
+        }
+      ]
+    },
+    {
+      id: 'math-03-comparing-quantities-mensuration',
+      order: 3,
+      title: 'Compound Interest, Discount & 3D Mensuration',
+      moduleTitle: 'Module 1: Mathematics (35 Marks)',
       type: 'article',
       durationMinutes: 30,
       isPreview: false,
-      contentMarkdown: `## High-Yield Class 8 NCERT Science
-- **Pressure** = Force / Area (SI Unit: Pascal)
-- **Laws of Reflection:** Angle of incidence = Angle of reflection
-- **Electroplating & Chemical Effects:** Current passes through conducting electrolytes
-- **Cell Organelles:** Mitochondria (powerhouse), Nucleus (control center), Plastids (plants only).`,
-      quizQuestions: []
+      contentMarkdown: `## Comparing Quantities
+- **Discount** = Marked Price (MP) − Selling Price (SP)
+- **Compound Interest Amount:** $A = P\\left(1 + \\frac{R}{100}\\right)^n$, $\\text{CI} = A - P$
+
+## 3D Mensuration Formulas
+- **Cube:** TSA = $6a^2$, Volume = $a^3$
+- **Cuboid:** TSA = $2(lb + bh + hl)$, Volume = $l \\times b \\times h$
+- **Cylinder:** CSA = $2\\pi rh$, TSA = $2\\pi r(r + h)$, Volume = $\\pi r^2 h$`,
+      quizQuestions: [
+        {
+          id: 'q-c9-math-3-1',
+          question:
+            'Find the volume of a cube whose side length is 5 cm.',
+          options: ['25 cm³', '100 cm³', '125 cm³', '150 cm³'],
+          correctIndex: 2,
+          explanation: 'Volume of cube = a³ = 5³ = 125 cm³.'
+        },
+        {
+          id: 'q-c9-math-3-2',
+          question:
+            'An item with Marked Price ₹500 is sold at a 20% discount. What is the Selling Price?',
+          options: ['₹350', '₹400', '₹420', '₹480'],
+          correctIndex: 1,
+          explanation: 'Discount = 20% of ₹500 = ₹100. SP = ₹500 − ₹100 = ₹400.'
+        }
+      ]
     },
     {
-      id: 'c9-lang-01-english-hindi',
-      order: 3,
-      title: 'English & Hindi Comprehension + Grammar Drills',
-      moduleTitle: 'Module 3: English (15) & Hindi (15)',
+      id: 'math-04-quadrilaterals-data-handling',
+      order: 4,
+      title: 'Quadrilaterals, Angles & Data Handling (Probability)',
+      moduleTitle: 'Module 1: Mathematics (35 Marks)',
       type: 'article',
       durationMinutes: 25,
       isPreview: false,
-      contentMarkdown: `## Grammar Essentials
-- **English:** Tenses, Active/Passive Voice, Direct/Indirect Speech, Prepositions, Unseen Passage.
-- **Hindi:** Sandhi, Samas, Tatsam-Tadbhav, Muhavare, Paryayvachi, Vilom.`,
-      quizQuestions: []
+      contentMarkdown: `## Polygon Angle Rules
+- Sum of interior angles of an $n$-sided polygon = $(n - 2) \\times 180^\\circ$.
+- Sum of **exterior angles** of **any** convex polygon = **$360^\\circ$**.
+- In a parallelogram, opposite sides and opposite angles are equal; diagonals bisect each other.
+
+## Data Handling & Probability
+$$\\text{Probability} = \\frac{\\text{Number of favourable outcomes}}{\\text{Total possible outcomes}}$$
+- Range of probability: $0 \\le P(E) \\le 1$.`,
+      quizQuestions: [
+        {
+          id: 'q-c9-math-4-1',
+          question: 'What is the sum of interior angles of a pentagon (5 sides)?',
+          options: ['360°', '450°', '540°', '720°'],
+          correctIndex: 2,
+          explanation: '(n − 2) × 180° = (5 − 2) × 180° = 3 × 180° = 540°.'
+        },
+        {
+          id: 'q-c9-math-4-2',
+          question: 'A fair die is rolled once. What is the probability of getting an even number?',
+          options: ['1/6', '1/3', '1/2', '2/3'],
+          correctIndex: 2,
+          explanation: 'Even outcomes are {2, 4, 6} = 3 out of 6 total outcomes → 3/6 = 1/2.'
+        }
+      ]
+    },
+
+    // =========================================================
+    // MODULE 2: GENERAL SCIENCE — 35 Qs | 35 Marks
+    // =========================================================
+    {
+      id: 'sci-01-crop-microorganisms',
+      order: 5,
+      title: 'Crop Production & Microorganisms (Biology)',
+      moduleTitle: 'Module 2: General Science (35 Marks)',
+      type: 'article',
+      durationMinutes: 25,
+      isPreview: false,
+      contentMarkdown: `## Crop Production & Management
+- **Kharif Crops (Rainy season, June–Sept):** Paddy, Maize, Cotton, Soyabean.
+- **Rabi Crops (Winter season, Oct–March):** Wheat, Gram, Pea, Mustard.
+
+## Microorganisms: Friend & Foe
+- **Rhizobium** bacteria fix atmospheric nitrogen in root nodules of leguminous plants.
+- **Yeast** is used in baking and alcohol fermentation.
+- **Antibiotics** (e.g., Penicillin) kill bacteria—**not** viruses.
+- **Vectors:** Female *Anopheles* mosquito spreads **Malaria**; Female *Aedes* mosquito spreads **Dengue**.`,
+      quizQuestions: [
+        {
+          id: 'q-c9-sci-1-1',
+          question: 'Which of the following is a Rabi crop?',
+          options: ['Paddy', 'Maize', 'Wheat', 'Cotton'],
+          correctIndex: 2,
+          explanation: 'Wheat is sown in winter (October–March), making it a Rabi crop.'
+        },
+        {
+          id: 'q-c9-sci-1-2',
+          question: 'Which mosquito acts as a carrier for Malaria?',
+          options: [
+            'Male Anopheles',
+            'Female Anopheles',
+            'Female Aedes',
+            'Housefly'
+          ],
+          correctIndex: 1,
+          explanation: 'The female Anopheles mosquito carries the protozoan Plasmodium causing Malaria.'
+        }
+      ]
+    },
+    {
+      id: 'sci-02-force-pressure-friction-sound',
+      order: 6,
+      title: 'Force, Pressure, Friction & Sound (Physics)',
+      moduleTitle: 'Module 2: General Science (35 Marks)',
+      type: 'article',
+      durationMinutes: 25,
+      isPreview: false,
+      contentMarkdown: `## Force & Pressure
+$$\\text{Pressure} = \\frac{\\text{Force}}{\\text{Area}}$$
+- SI unit of Force: **Newton (N)** | SI unit of Pressure: **Pascal (Pa)**.
+- Smaller contact area → higher pressure (why knife edges are sharp).
+
+## Friction & Sound
+- **Rolling friction < Sliding friction < Static friction**.
+- Sound needs a **medium** to travel (cannot travel through vacuum).
+- Audible human range: **20 Hz to 20,000 Hz** (20 kHz).`,
+      quizQuestions: [
+        {
+          id: 'q-c9-sci-2-1',
+          question: 'Through which medium can sound NOT travel?',
+          options: ['Solid', 'Liquid', 'Gas', 'Vacuum'],
+          correctIndex: 3,
+          explanation: 'Sound is a mechanical wave and requires particles of a medium; it cannot travel in vacuum.'
+        },
+        {
+          id: 'q-c9-sci-2-2',
+          question: 'Which type of friction is the smallest?',
+          options: ['Static friction', 'Sliding friction', 'Rolling friction', 'Fluid friction'],
+          correctIndex: 2,
+          explanation: 'Rolling friction is much smaller than sliding or static friction, which is why wheels are used.'
+        }
+      ]
+    },
+    {
+      id: 'sci-03-light-electricity-combustion',
+      order: 7,
+      title: 'Light, Chemical Effects of Current & Combustion',
+      moduleTitle: 'Module 2: General Science (35 Marks)',
+      type: 'article',
+      durationMinutes: 25,
+      isPreview: false,
+      contentMarkdown: `## Light & Reflection
+- **Laws of Reflection:** Angle of incidence ($i$) = Angle of reflection ($r$).
+- A plane mirror forms a **virtual, erect, laterally inverted** image of the same size.
+- **Electroplating:** Depositing a thin layer of a desired metal (like Chromium) using electric current.
+
+## Combustion & Flame
+- Essential conditions for fire: **Fuel + Oxygen + Ignition Temperature**.
+- **Outer zone (blue):** Hottest, complete combustion.
+- **Innermost zone (black):** Least hot, unburnt wax vapours.`,
+      quizQuestions: [
+        {
+          id: 'q-c9-sci-3-1',
+          question: 'Which zone of a candle flame is the hottest?',
+          options: [
+            'Innermost black zone',
+            'Middle yellow zone',
+            'Outer non-luminous blue zone',
+            'Base near the wick'
+          ],
+          correctIndex: 2,
+          explanation: 'The outermost blue zone receives full oxygen for complete combustion and is the hottest.'
+        },
+        {
+          id: 'q-c9-sci-3-2',
+          question:
+            'If the angle of incidence on a plane mirror is 35°, what is the angle of reflection?',
+          options: ['35°', '55°', '70°', '90°'],
+          correctIndex: 0,
+          explanation: 'By the law of reflection, angle of incidence equals angle of reflection (35°).'
+        }
+      ]
+    },
+
+    // =========================================================
+    // MODULE 3: ENGLISH & HINDI — 30 Qs | 30 Marks
+    // =========================================================
+    {
+      id: 'eng-01-grammar-tenses-voice',
+      order: 8,
+      title: 'English: Tenses, Active-Passive Voice & Indirect Speech',
+      moduleTitle: 'Module 3: English & Hindi (30 Marks)',
+      type: 'article',
+      durationMinutes: 25,
+      isPreview: false,
+      contentMarkdown: `## Active to Passive Voice Shortcuts
+- **Present Simple:** \`writes\` → \`is/are written\`
+- **Past Simple:** \`wrote\` → \`was/were written\`
+- **Future Simple:** \`will write\` → \`will be written\`
+
+## Direct to Indirect Speech Rules
+- Remove quotation marks; use **that** for statements.
+- Shift present tense to corresponding past tense (*is → was*, *can → could*, *will → would*).
+- *today → that day*, *tomorrow → the next day*, *yesterday → the previous day*.`,
+      quizQuestions: [
+        {
+          id: 'q-c9-eng-1-1',
+          question: "Choose the passive voice of: 'She writes a letter.'",
+          options: [
+            'A letter was written by her.',
+            'A letter is written by her.',
+            'A letter is being written by her.',
+            'A letter has been written by her.'
+          ],
+          correctIndex: 1,
+          explanation: "Simple present active ('writes') becomes 'is/are + past participle' ('is written')."
+        }
+      ]
+    },
+    {
+      id: 'hin-01-vyakaran-muhavare-sandhi',
+      order: 9,
+      title: 'Hindi Vyakaran: Sandhi, Samas, Muhavare & Shuddh Vartani',
+      moduleTitle: 'Module 3: English & Hindi (30 Marks)',
+      type: 'article',
+      durationMinutes: 25,
+      isPreview: false,
+      contentMarkdown: `## Sandhi (संधि) Quick Types
+- **Swar Sandhi:** स्वर + स्वर (e.g., *विद्या + आलय = विद्यालय*).
+- **Vyanjan Sandhi:** व्यंजन + स्वर/व्यंजन (e.g., *सत् + जन = सज्जन*).
+- **Visarg Sandhi:** विसर्ग (\`:\`) + स्वर/व्यंजन (e.g., *निः + बल = निर्बल*).
+
+## Important Exam Areas
+- **Paryayvachi & Vilom Shabd** (Synonyms & Antonyms)
+- **Muhavare & Lokoktiyan** (Idioms in sentence context)
+- **Anek Shabdon ke liye Ek Shabd** (One-word substitution)`,
+      quizQuestions: [
+        {
+          id: 'q-c9-hin-1-1',
+          question: '‘विद्यालय’ शब्द का सही संधि-विच्छेद क्या है?',
+          options: [
+            'विद्य + आलय',
+            'विद्या + आलय',
+            'विद + यालय',
+            'विद्या + लय'
+          ],
+          correctIndex: 1,
+          explanation: 'दीर्घ स्वर संधि के अनुसार ‘विद्या + आलय = विद्यालय’ होता है।'
+        }
+      ]
+    },
+
+    // =========================================================
+    // MODULE 4: EXAM STRATEGY & OMR MASTERY
+    // =========================================================
+    {
+      id: 'strat-01-c9-omr-time-plan',
+      order: 10,
+      title: '150-Minute Time Split & Zero-Error OMR Strategy',
+      moduleTitle: 'Module 4: Mock Strategy & OMR Tips',
+      type: 'article',
+      durationMinutes: 15,
+      isPreview: false,
+      contentMarkdown: `## Ideal 150-Minute Time Split (100 Questions | 100 Marks)
+- **English (15 Qs):** 15 minutes
+- **Hindi (15 Qs):** 15 minutes
+- **General Science (35 Qs):** 40 minutes
+- **Mathematics (35 Qs):** 65 minutes
+- **OMR Double-Check & Unattempted Sweep:** 15 minutes
+
+## Key Exam-Day Rules
+- **No negative marking:** Attempt all 100 questions.
+- Solve **Language + Science first** to bank 65 easy marks quickly and keep a calm mind for Mathematics calculations.`,
+      quizQuestions: [
+        {
+          id: 'q-c9-strat-1-1',
+          question: 'What is the total duration of the JNVST Class 9 Lateral Entry exam?',
+          options: ['90 minutes', '120 minutes', '150 minutes', '180 minutes'],
+          correctIndex: 2,
+          explanation: 'JNVST Class 9 is a 2.5-hour (150-minute) exam with 100 questions for 100 marks.'
+        }
+      ]
     }
   ]
 };
