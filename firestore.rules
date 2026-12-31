@@ -222,6 +222,11 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    match /partnerProducts/{productId} {
+      allow read: if isAdmin() || resource.data.active == true;
+      allow write: if false;
+    }
+
     match /affiliateClawbacks/{clawbackId} {
       allow read: if isAdmin() || (isSignedIn() && resource.data.affiliateUserId == request.auth.uid);
       allow write: if false;

@@ -16,7 +16,8 @@ const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
     links: [
       { href: '/admin/orders', label: 'Orders' },
       { href: '/admin/courses', label: 'Courses' },
-      { href: '/admin/coupons', label: 'Coupons' }
+      { href: '/admin/coupons', label: 'Coupons' },
+      { href: '/admin/store', label: 'Partner Store' }
     ]
   },
   {
