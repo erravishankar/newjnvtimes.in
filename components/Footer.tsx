@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { ChevronDown, MessageCircle, Send, Sparkles } from 'lucide-react';
 import { useLanguage } from '../app/components/LanguageProvider';
+import { EXAM_ROADMAPS, EXAM_ROADMAP_CATEGORIES } from '../data/examRoadmaps';
 import { TELEGRAM_CHANNEL_URL, WHATSAPP_CHANNEL_URL } from '../lib/constants';
 import { FooterAffiliateModule } from './FooterAffiliateModule';
 
@@ -133,6 +134,7 @@ export function Footer() {
         { href: '/privacy-policy', labelEn: 'Privacy Policy', labelHi: 'गोपनीयता नीति' },
         { href: '/disclaimer', labelEn: 'Disclaimer', labelHi: 'अस्वीकरण' },
         { href: '/terms', labelEn: 'Terms', labelHi: 'नियम व शर्तें' },
+        { href: '/orders', labelEn: 'My Orders', labelHi: 'मेरे ऑर्डर' },
         { href: '/feed.xml', labelEn: 'RSS Feed', labelHi: 'RSS फ़ीड', external: true },
         { href: TELEGRAM_CHANNEL_URL, labelEn: 'Telegram Channel ↗', labelHi: 'Telegram चैनल ↗', external: true }
       ]
@@ -266,6 +268,84 @@ export function Footer() {
           );
         })}
         </div>
+
+        {/* Exam Preparation Roadmaps Mega-Grid (Mobile collapsible, Desktop 6-col grid) */}
+        <section
+          aria-label={isHi ? 'परीक्षा तैयारी रोडमैप' : 'Exam Preparation Roadmaps'}
+          className="border-t pt-6"
+          style={{ borderColor: 'var(--border-subtle)' }}
+        >
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-extrabold" style={{ color: 'var(--text-primary)' }}>
+                {isHi ? 'प्रतियोगी परीक्षा तैयारी रोडमैप' : 'Exam Preparation Roadmaps'}
+              </h2>
+              <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                {isHi
+                  ? '27 परीक्षाओं के लिए चरण-दर-चरण तैयारी मार्गदर्शिका'
+                  : 'Stage-by-stage preparation guides across 27 Indian competitive exams'}
+              </p>
+            </div>
+            <Link href="/roadmap" className="text-xs font-bold hover:underline" style={{ color: 'var(--cyan-text)' }}>
+              {isHi ? 'सभी रोडमैप देखें →' : 'View All Roadmaps →'}
+            </Link>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+            {EXAM_ROADMAP_CATEGORIES.map((category) => {
+              const catKey = `roadmap-${category}`;
+              const isOpen = !!openGroups[catKey];
+              const panelId = `footer-panel-${category.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+              const items = EXAM_ROADMAPS.filter((ex) => ex.category === category);
+
+              return (
+                <div
+                  key={category}
+                  className="border-b pb-2 lg:border-none lg:pb-0"
+                  style={{ borderColor: 'var(--border-subtle)' }}
+                >
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    aria-controls={panelId}
+                    onClick={() => toggle(catKey)}
+                    className="flex w-full items-center justify-between gap-2 py-1 text-left text-xs font-bold lg:hidden"
+                    style={{ color: 'var(--text-primary)' }}
+                  >
+                    <span>{category}</span>
+                    <ChevronDown
+                      size={14}
+                      style={{
+                        transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+                        transition: 'transform 0.2s ease'
+                      }}
+                    />
+                  </button>
+
+                  <div className="mb-2 hidden text-xs font-bold lg:block" style={{ color: 'var(--text-primary)' }}>
+                    {category}
+                  </div>
+
+                  <div
+                    id={panelId}
+                    className={`${isOpen ? 'flex' : 'hidden'} mt-1.5 flex-col gap-1 text-xs lg:mt-0 lg:flex`}
+                    style={{ color: 'var(--text-muted)' }}
+                  >
+                    {items.map((exam) => (
+                      <Link
+                        key={exam.slug}
+                        href={`/roadmap/${exam.slug}`}
+                        className="hover:underline truncate"
+                      >
+                        {exam.name}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
       </div>
 
       <FooterAffiliateModule />

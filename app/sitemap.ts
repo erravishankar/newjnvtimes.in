@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next';
 import { fetchNotices } from '../lib/firestore';
 import { getAllJnvSchools, getAllJnvStates, isIndexableSchool } from '../data/jnv-schools';
 import { COURSES_CATALOG } from '../data/courses-catalog';
+import { EXAM_ROADMAPS } from '../data/examRoadmaps';
 
 const SITE_URL = 'https://jnvtimes.in';
 const STATIC_LAST_MOD = new Date('2026-12-30');
@@ -37,6 +38,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/services`, lastModified: STATIC_LAST_MOD, changeFrequency: 'monthly', priority: 0.85 },
     { url: `${SITE_URL}/careers`, lastModified: STATIC_LAST_MOD, changeFrequency: 'monthly', priority: 0.8 },
     { url: `${SITE_URL}/courses`, lastModified: STATIC_LAST_MOD, changeFrequency: 'weekly', priority: 0.9 },
+    { url: `${SITE_URL}/roadmap`, lastModified: STATIC_LAST_MOD, changeFrequency: 'weekly', priority: 0.9 },
+    ...EXAM_ROADMAPS.map((exam) => ({
+      url: `${SITE_URL}/roadmap/${exam.slug}`,
+      lastModified: STATIC_LAST_MOD,
+      changeFrequency: 'monthly' as const,
+      priority: 0.8
+    })),
     { url: `${SITE_URL}/affiliate`, lastModified: STATIC_LAST_MOD, changeFrequency: 'monthly', priority: 0.75 },
     { url: `${SITE_URL}/affiliate/terms`, lastModified: STATIC_LAST_MOD, changeFrequency: 'monthly', priority: 0.5 },
     { url: `${SITE_URL}/notes`, lastModified: STATIC_LAST_MOD, changeFrequency: 'weekly', priority: 0.9 },
