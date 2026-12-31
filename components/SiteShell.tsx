@@ -1,14 +1,17 @@
 'use client';
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import {
+  Award,
   Bell,
   BookOpen,
   Bookmark,
+  ChevronDown,
   Compass,
+  GraduationCap,
   Home,
   LogIn,
   MapPin,
@@ -16,6 +19,7 @@ import {
   Moon,
   Search,
   Sun,
+  Users,
   X
 } from 'lucide-react';
 import { useLanguage } from '../app/components/LanguageProvider';
@@ -52,6 +56,8 @@ export function SiteShell({ children }: { children: ReactNode }) {
   const { user, isAdmin, openModal } = useAuth();
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
   const [menuOpen, setMenuOpen] = useState(false);
+  const [communityOpen, setCommunityOpen] = useState(false);
+  const communityRef = useRef<HTMLDivElement>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [waDismissed, setWaDismissed] = useState(true);
   const [items, setItems] = useState<SavedBookmark[]>([]);
@@ -83,6 +89,33 @@ export function SiteShell({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [toggleLang]);
 
+  // Auto-close mobile drawer & Community dropdown on route navigation
+  useEffect(() => {
+    setMenuOpen(false);
+    setCommunityOpen(false);
+  }, [pathname]);
+
+  // Close Community dropdown on outside click or Escape key
+  useEffect(() => {
+    if (!communityOpen) return;
+    const onMouseDown = (e: MouseEvent) => {
+      if (communityRef.current && !communityRef.current.contains(e.target as Node)) {
+        setCommunityOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setCommunityOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onMouseDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onMouseDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [communityOpen]);
+
   const toggleTheme = () => {
     const next = theme === 'dark' ? 'light' : 'dark';
     setTheme(next);
@@ -113,8 +146,62 @@ export function SiteShell({ children }: { children: ReactNode }) {
     clear: () => persist([])
   };
 
-  const navLinks = [
+  const communityItems = [
+    {
+      href: '/student',
+      label: lang === 'hi' ? 'स्टूडेंट हब' : 'Student Hub',
+      mobileLabel: lang === 'hi' ? 'स्टूडेंट (Student)' : 'Student',
+      desc:
+        lang === 'hi'
+          ? 'प्रोग्रेस ट्रैकर, लक्ष्य और स्टडी टूल्स'
+          : 'Progress tracker, targets & study tools',
+      Icon: GraduationCap
+    },
+    {
+      href: '/teacher',
+      label: lang === 'hi' ? 'टीचर हब' : 'Teacher Hub',
+      mobileLabel: lang === 'hi' ? 'टीचर (Teacher)' : 'Teacher',
+      desc:
+        lang === 'hi'
+          ? 'नोट्स, लेसन प्लान और PYQ लाइब्रेरी'
+          : 'Notes, lesson plans & PYQ library',
+      Icon: BookOpen
+    },
+    {
+      href: '/alumni',
+      label: lang === 'hi' ? 'एलुमनाई नेटवर्क' : 'Alumni Network',
+      mobileLabel: lang === 'hi' ? 'एलुमनाई (Alumni)' : 'Alumni',
+      desc:
+        lang === 'hi'
+          ? 'मेंटरशिप और बैच डायरेक्टरी'
+          : 'Mentorship & batch directory',
+      Icon: Award
+    }
+  ];
+
+  const isCommunityActive =
+    pathname.startsWith('/student') ||
+    pathname.startsWith('/teacher') ||
+    pathname.startsWith('/alumni');
+
+  const desktopLinks = [
+    { href: '/', label: t('nav.home', 'Home'), visibility: 'inline-flex' },
+    { href: '/roadmap', label: lang === 'hi' ? 'रोडमैप' : 'Roadmaps', visibility: 'inline-flex' },
+    { href: '/courses', label: lang === 'hi' ? 'कोर्सेस' : 'Courses', visibility: 'inline-flex' },
+    ...(user
+      ? [{ href: '/orders', label: lang === 'hi' ? 'ऑर्डर्स' : 'Orders', visibility: 'inline-flex' }]
+      : []),
+    { href: '/directory', label: t('nav.directory', 'Directory'), visibility: 'inline-flex' },
+    { href: '/updates', label: t('nav.updates', 'Updates'), visibility: 'hidden lg:inline-flex' },
+    { href: '/resources', label: t('nav.resources', 'Resources'), visibility: 'hidden lg:inline-flex' },
+    { href: '/faq', label: t('nav.faq', 'FAQ'), visibility: 'hidden xl:inline-flex' }
+  ];
+
+  const mobileLinks = [
     { href: '/', label: t('nav.home', 'Home') },
+    { href: '/roadmap', label: lang === 'hi' ? 'रोडमैप (Roadmaps)' : 'Roadmaps' },
+    { href: '/courses', label: lang === 'hi' ? 'कोर्सेस (Courses)' : 'Courses' },
+    ...(user ? [{ href: '/orders', label: lang === 'hi' ? 'मेरे ऑर्डर्स (Orders)' : 'Orders' }] : []),
     { href: '/updates', label: t('nav.updates', 'Updates') },
     { href: '/resources', label: t('nav.resources', 'Resources') },
     { href: '/directory', label: t('nav.directory', 'Directory') },
@@ -130,7 +217,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
         className="no-print sticky top-0 z-50 border-b backdrop-blur-xl"
         style={{ background: 'var(--bg-nav)', borderColor: 'var(--border-subtle)' }}
       >
-        <div className="container flex h-[68px] items-center justify-between gap-3">
+        <div className="container flex h-[68px] items-center justify-between gap-2 lg:gap-3">
           <Link href="/" className="flex shrink-0 items-center gap-2.5">
             <Image src="/assets/favicon.svg" alt="" width={34} height={34} className="rounded-lg" priority />
             <span className="leading-none">
@@ -141,14 +228,111 @@ export function SiteShell({ children }: { children: ReactNode }) {
             </span>
           </Link>
 
-          <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
-            {navLinks.map((link) => {
+          <nav className="hidden min-w-0 items-center gap-0.5 md:flex lg:gap-1" aria-label="Primary">
+            {desktopLinks.slice(0, 3).map((link) => {
               const active = link.href === '/' ? pathname === '/' : pathname.startsWith(link.href);
               return (
                 <Link
                   key={link.href}
                   href={link.href}
-                  className="rounded-full px-3 py-1.5 text-sm font-medium transition"
+                  className={`${link.visibility} shrink-0 whitespace-nowrap rounded-full px-2.5 py-1.5 text-xs font-medium transition lg:px-3 lg:text-sm`}
+                  style={{
+                    background: active ? 'var(--cyan-soft)' : 'transparent',
+                    color: active ? 'var(--cyan-text)' : 'var(--text-muted)'
+                  }}
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
+
+            {/* Community Dropdown (hover + click accessible) */}
+            <div
+              ref={communityRef}
+              className="relative shrink-0"
+              onMouseEnter={() => setCommunityOpen(true)}
+              onMouseLeave={() => setCommunityOpen(false)}
+            >
+              <button
+                type="button"
+                onClick={() => setCommunityOpen((v) => !v)}
+                aria-expanded={communityOpen}
+                aria-haspopup="menu"
+                className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1.5 text-xs font-medium transition lg:px-3 lg:text-sm"
+                style={{
+                  background: isCommunityActive || communityOpen ? 'var(--cyan-soft)' : 'transparent',
+                  color: isCommunityActive || communityOpen ? 'var(--cyan-text)' : 'var(--text-muted)'
+                }}
+              >
+                <Users size={14} className="hidden lg:inline" />
+                <span>{lang === 'hi' ? 'कम्युनिटी' : 'Community'}</span>
+                <ChevronDown
+                  size={14}
+                  className={`transition-transform duration-150 ${communityOpen ? 'rotate-180' : ''}`}
+                />
+              </button>
+
+              {communityOpen ? (
+                <div
+                  role="menu"
+                  aria-label="Community Portals"
+                  className="absolute left-0 top-full z-50 pt-1.5"
+                >
+                  <div
+                    className="w-72 rounded-2xl border p-2 shadow-2xl backdrop-blur-xl"
+                    style={{
+                      background: 'var(--bg-modal)',
+                      borderColor: 'var(--border-glow)'
+                    }}
+                  >
+                    {communityItems.map(({ href, label, desc, Icon }) => {
+                      const active = pathname.startsWith(href);
+                      return (
+                        <Link
+                          key={href}
+                          href={href}
+                          role="menuitem"
+                          onClick={() => setCommunityOpen(false)}
+                          className="flex items-start gap-3 rounded-xl px-3 py-2.5 transition hover:brightness-110"
+                          style={{
+                            background: active ? 'var(--cyan-soft)' : 'transparent'
+                          }}
+                        >
+                          <span
+                            className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg"
+                            style={{
+                              background: active ? 'var(--cyan)' : 'var(--bg-chip)',
+                              color: active ? '#061018' : 'var(--cyan-text)'
+                            }}
+                          >
+                            <Icon size={16} />
+                          </span>
+                          <span className="min-w-0">
+                            <span
+                              className="block text-sm font-semibold"
+                              style={{ color: active ? 'var(--cyan-text)' : 'var(--text-main)' }}
+                            >
+                              {label}
+                            </span>
+                            <span className="block text-xs" style={{ color: 'var(--text-muted)' }}>
+                              {desc}
+                            </span>
+                          </span>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                </div>
+              ) : null}
+            </div>
+
+            {desktopLinks.slice(3).map((link) => {
+              const active = link.href === '/' ? pathname === '/' : pathname.startsWith(link.href);
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className={`${link.visibility} shrink-0 whitespace-nowrap rounded-full px-2.5 py-1.5 text-xs font-medium transition lg:px-3 lg:text-sm`}
                   style={{
                     background: active ? 'var(--cyan-soft)' : 'transparent',
                     color: active ? 'var(--cyan-text)' : 'var(--text-muted)'
@@ -164,7 +348,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
             <button
               type="button"
               onClick={() => window.dispatchEvent(new Event('jnvtimes:open-palette'))}
-              className="hidden h-10 items-center gap-2 rounded-full border px-3 text-xs font-medium sm:inline-flex"
+              className="hidden h-10 items-center gap-2 rounded-full border px-3 text-xs font-medium xl:inline-flex"
               style={{
                 borderColor: 'var(--border-subtle)',
                 background: 'var(--bg-chip)',
@@ -261,9 +445,10 @@ export function SiteShell({ children }: { children: ReactNode }) {
             <button
               type="button"
               onClick={() => setMenuOpen((v) => !v)}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full border lg:hidden"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full border md:hidden"
               style={{ borderColor: 'var(--border-subtle)', background: 'var(--bg-chip)' }}
               aria-label="Toggle menu"
+              aria-expanded={menuOpen}
             >
               {menuOpen ? <X size={18} /> : <Menu size={18} />}
             </button>
@@ -272,19 +457,64 @@ export function SiteShell({ children }: { children: ReactNode }) {
 
         {menuOpen ? (
           <nav
-            className="flex flex-col gap-1 border-t px-4 py-3 lg:hidden"
+            className="flex max-h-[80vh] flex-col gap-1 overflow-y-auto border-t px-4 py-3 md:hidden"
             style={{ background: 'var(--bg-modal)', borderColor: 'var(--border-subtle)' }}
+            aria-label="Mobile Navigation"
           >
-            {navLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                onClick={() => setMenuOpen(false)}
-                className="rounded-xl px-4 py-3 text-sm font-semibold"
+            {mobileLinks.map((link) => {
+              const active = link.href === '/' ? pathname === '/' : pathname.startsWith(link.href);
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setMenuOpen(false)}
+                  className="w-full rounded-xl px-4 py-3 text-sm font-semibold transition"
+                  style={{
+                    background: active ? 'var(--cyan-soft)' : 'transparent',
+                    color: active ? 'var(--cyan-text)' : 'var(--text-main)'
+                  }}
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
+
+            <div
+              className="mt-2 border-t pt-3"
+              style={{ borderColor: 'var(--border-subtle)' }}
+            >
+              <div
+                className="px-4 pb-1.5 text-[11px] font-bold uppercase tracking-wider"
+                style={{ color: 'var(--cyan-text)' }}
               >
-                {link.label}
-              </Link>
-            ))}
+                {lang === 'hi' ? 'कम्युनिटी पोर्टल (Community Portals)' : 'Community Portals'}
+              </div>
+              <div className="flex flex-col gap-1">
+                {communityItems.map(({ href, mobileLabel, desc, Icon }) => {
+                  const active = pathname.startsWith(href);
+                  return (
+                    <Link
+                      key={href}
+                      href={href}
+                      onClick={() => setMenuOpen(false)}
+                      className="flex w-full items-center gap-3 rounded-xl px-4 py-3 transition"
+                      style={{
+                        background: active ? 'var(--cyan-soft)' : 'transparent',
+                        color: active ? 'var(--cyan-text)' : 'var(--text-main)'
+                      }}
+                    >
+                      <Icon size={18} style={{ color: 'var(--cyan-text)' }} className="shrink-0" />
+                      <span className="min-w-0">
+                        <span className="block text-sm font-semibold">{mobileLabel}</span>
+                        <span className="block text-xs" style={{ color: 'var(--text-muted)' }}>
+                          {desc}
+                        </span>
+                      </span>
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
           </nav>
         ) : null}
       </header>
