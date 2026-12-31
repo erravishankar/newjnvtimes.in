@@ -243,6 +243,12 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Verified alumni profiles (public when approved, owner/admin read-only; Admin SDK writes only)
+    match /alumniProfiles/{profileId} {
+      allow read: if resource.data.status == 'approved' || isAdmin() || (isSignedIn() && request.auth.uid == profileId);
+      allow write: if false;
+    }
+
     // Default deny everything else
     match /{document=**} {
       allow read, write: if false;
