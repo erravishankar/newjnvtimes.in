@@ -44,11 +44,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!nextUser) {
         setIsAdmin(false);
         setLoading(false);
+        void fetch('/api/auth/session', { method: 'DELETE' }).catch(() => undefined);
         return;
       }
       try {
-        const tokenResult = await nextUser.getIdTokenResult();
+        const [tokenResult, idToken] = await Promise.all([
+          nextUser.getIdTokenResult(),
+          nextUser.getIdToken()
+        ]);
         setIsAdmin(isAdminUser(nextUser, tokenResult));
+        await fetch('/api/auth/session', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ idToken })
+        }).catch(() => undefined);
       } catch {
         setIsAdmin(isAdminUser(nextUser, null));
       } finally {

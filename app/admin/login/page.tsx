@@ -1,14 +1,19 @@
 'use client';
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { Suspense, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useLanguage } from '../../components/LanguageProvider';
 import { formatAuthError, resetPassword, signInWithEmail, signInWithGoogle } from '../../../lib/auth';
 
-export default function AdminLoginPage() {
+function AdminLoginForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { lang } = useLanguage();
   const isHi = lang === 'hi';
+
+  const rawNext = searchParams.get('next') || '';
+  const safeNext =
+    rawNext.startsWith('/admin') && !rawNext.startsWith('//') ? rawNext : '/admin';
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -16,17 +21,27 @@ export default function AdminLoginPage() {
   const [info, setInfo] = useState('');
   const [busy, setBusy] = useState(false);
 
+  const syncSessionAndRedirect = async (getToken: () => Promise<string>) => {
+    const idToken = await getToken();
+    await fetch('/api/auth/session', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ idToken })
+    });
+    router.replace(safeNext);
+    router.refresh();
+  };
+
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     setInfo('');
     setBusy(true);
     try {
-      await signInWithEmail(email, password);
-      router.push('/admin');
+      const cred = await signInWithEmail(email, password);
+      await syncSessionAndRedirect(() => cred.user.getIdToken());
     } catch (err) {
       setError(formatAuthError(err, lang));
-    } finally {
       setBusy(false);
     }
   };
@@ -36,11 +51,10 @@ export default function AdminLoginPage() {
     setInfo('');
     setBusy(true);
     try {
-      await signInWithGoogle();
-      router.push('/admin');
+      const cred = await signInWithGoogle();
+      await syncSessionAndRedirect(() => cred.user.getIdToken());
     } catch (err) {
       setError(formatAuthError(err, lang));
-    } finally {
       setBusy(false);
     }
   };
@@ -94,7 +108,13 @@ export default function AdminLoginPage() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
-          <button type="button" onClick={onReset} disabled={busy} className="self-end text-xs font-medium" style={{ color: 'var(--cyan-text)' }}>
+          <button
+            type="button"
+            onClick={onReset}
+            disabled={busy}
+            className="self-end text-xs font-medium"
+            style={{ color: 'var(--cyan-text)' }}
+          >
             {isHi ? 'पासवर्ड भूल गए?' : 'Forgot password?'}
           </button>
           <button type="submit" className="btn btn-primary" disabled={busy}>
@@ -105,5 +125,13 @@ export default function AdminLoginPage() {
         </form>
       </div>
     </main>
+  );
+}
+
+export default function AdminLoginPage() {
+  return (
+    <Suspense fallback={<main className="page-shell"><div className="container max-w-md" /></main>}>
+      <AdminLoginForm />
+    </Suspense>
   );
 }

@@ -7,6 +7,7 @@
 interface AdminAuthLike {
   verifyIdToken: (token: string) => Promise<{ uid: string; admin?: boolean }>;
   verifySessionCookie: (cookie: string, checkRevoked?: boolean) => Promise<{ uid: string; admin?: boolean }>;
+  createSessionCookie?: (idToken: string, opts: { expiresIn: number }) => Promise<string>;
 }
 
 interface AdminDocSnapshot {
