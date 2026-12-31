@@ -146,6 +146,22 @@ service cloud.firestore {
         && request.resource.data.question.size() <= 600;
     }
 
+    // Course Affiliate Program (owner read-only; server/admin write-only)
+    match /affiliates/{affiliateId} {
+      allow read: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow write: if isAdmin();
+    }
+
+    match /referralClicks/{clickId} {
+      allow read, write: if false;
+    }
+
+    match /affiliateCommissions/{commId} {
+      allow read: if isSignedIn()
+        && (resource.data.affiliateUserId == request.auth.uid || resource.data.affiliateId == request.auth.uid);
+      allow write: if false;
+    }
+
     // Default deny everything else
     match /{document=**} {
       allow read, write: if false;

@@ -104,6 +104,8 @@ function isCoreSvrPath(pathname) {
     pathname === '/services' ||
     pathname === '/courses' ||
     pathname.startsWith('/courses/') ||
+    pathname === '/affiliate' ||
+    pathname.startsWith('/affiliate/') ||
     pathname === '/notes' ||
     pathname === '/directory' ||
     pathname.startsWith('/directory/') ||

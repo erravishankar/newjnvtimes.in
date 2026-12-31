@@ -1,0 +1,50 @@
+import { NextResponse, type NextRequest } from 'next/server';
+
+const REF_COOKIE = 'jnv_ref';
+const REF_MAX_AGE = 60 * 60 * 24 * 30; // 30-day last-click attribution
+const VALID_REF_RE = /^[A-Z0-9_-]{3,24}$/;
+
+async function sha256Hex(input: string): Promise<string> {
+  const bytes = new TextEncoder().encode(input);
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+export async function middleware(request: NextRequest) {
+  const rawRef = request.nextUrl.searchParams.get('ref');
+  if (!rawRef) return NextResponse.next();
+
+  const normalized = rawRef.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+  if (!VALID_REF_RE.test(normalized)) {
+    return NextResponse.next();
+  }
+
+  const response = NextResponse.next();
+  const isHttps = request.nextUrl.protocol === 'https:' || process.env.NODE_ENV === 'production';
+
+  response.cookies.set(REF_COOKIE, normalized, {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: isHttps,
+    path: '/',
+    maxAge: REF_MAX_AGE
+  });
+
+  // Privacy-safe hashed click signature (never stores raw IP or PII)
+  try {
+    const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
+    const salt = process.env.AFFILIATE_CLICK_SALT || 'jnvtimes-ref-v1';
+    const ipHash = (await sha256Hex(`${salt}:${ip}`)).slice(0, 24);
+    response.headers.set('x-jnv-ref-hash', ipHash);
+  } catch {
+    // Non-blocking: never fail navigation on click hashing
+  }
+
+  return response;
+}
+
+export const config = {
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|sw.js|firebase-messaging-sw.js|api/).*)']
+};

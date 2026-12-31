@@ -37,6 +37,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/services`, lastModified: STATIC_LAST_MOD, changeFrequency: 'monthly', priority: 0.85 },
     { url: `${SITE_URL}/careers`, lastModified: STATIC_LAST_MOD, changeFrequency: 'monthly', priority: 0.8 },
     { url: `${SITE_URL}/courses`, lastModified: STATIC_LAST_MOD, changeFrequency: 'weekly', priority: 0.9 },
+    { url: `${SITE_URL}/affiliate`, lastModified: STATIC_LAST_MOD, changeFrequency: 'monthly', priority: 0.75 },
+    { url: `${SITE_URL}/affiliate/terms`, lastModified: STATIC_LAST_MOD, changeFrequency: 'monthly', priority: 0.5 },
     { url: `${SITE_URL}/notes`, lastModified: STATIC_LAST_MOD, changeFrequency: 'weekly', priority: 0.9 },
     { url: `${SITE_URL}/quiz`, lastModified: STATIC_LAST_MOD, changeFrequency: 'daily', priority: 0.9 },
     { url: `${SITE_URL}/alumni`, lastModified: STATIC_LAST_MOD, changeFrequency: 'weekly', priority: 0.85 },

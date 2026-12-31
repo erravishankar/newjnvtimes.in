@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ChevronDown, MessageCircle, Send, Sparkles } from 'lucide-react';
 import { useLanguage } from '../app/components/LanguageProvider';
 import { TELEGRAM_CHANNEL_URL, WHATSAPP_CHANNEL_URL } from '../lib/constants';
+import { FooterAffiliateModule } from './FooterAffiliateModule';
 
 interface FooterGroup {
   id: string;
@@ -266,6 +267,8 @@ export function Footer() {
         })}
         </div>
       </div>
+
+      <FooterAffiliateModule />
 
       <div
         className="container mt-8 border-t pt-5 text-xs"
