@@ -67,24 +67,63 @@ interface AdminModuleLike {
 let cachedApp: unknown | null = null;
 let cachedAdmin: AdminModuleLike | null = null;
 
+function parseServiceAccount(rawCred: string): Record<string, unknown> | null {
+  const trimmed = rawCred.trim();
+  if (!trimmed) return null;
+
+  // Support base64-encoded JSON or raw JSON (with or without literal newlines in private_key)
+  const candidates = [trimmed];
+  if (!trimmed.startsWith('{')) {
+    try {
+      candidates.push(Buffer.from(trimmed, 'base64').toString('utf8'));
+    } catch {
+      // ignore base64 decode failure
+    }
+  }
+
+  for (const cand of candidates) {
+    try {
+      return JSON.parse(cand) as Record<string, unknown>;
+    } catch {
+      try {
+        return JSON.parse(cand.replace(/\r?\n/g, '\\n')) as Record<string, unknown>;
+      } catch {
+        // continue
+      }
+    }
+  }
+  return null;
+}
+
 export async function getAdminApp(): Promise<unknown | null> {
   const rawCred = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
   if (!rawCred) return null;
   if (cachedApp) return cachedApp;
 
-  const modName = 'firebase-admin';
-  const admin = (await import(/* webpackIgnore: true */ modName)).default as AdminModuleLike;
-  cachedAdmin = admin;
+  try {
+    const mod = await import('firebase-admin');
+    const admin = (mod.default || mod) as unknown as AdminModuleLike;
+    cachedAdmin = admin;
 
-  if (admin.apps.length > 0) {
-    cachedApp = admin.apps[0];
+    if (admin.apps && admin.apps.length > 0) {
+      cachedApp = admin.apps[0];
+      return cachedApp;
+    }
+
+    const parsed = parseServiceAccount(rawCred);
+    if (!parsed) {
+      console.error('[firebase-admin] Invalid FIREBASE_SERVICE_ACCOUNT_JSON format');
+      return null;
+    }
+
+    cachedApp = admin.initializeApp({
+      credential: admin.credential.cert(parsed)
+    });
     return cachedApp;
+  } catch (err) {
+    console.error('[firebase-admin] Initialization error:', err);
+    return null;
   }
-
-  cachedApp = admin.initializeApp({
-    credential: admin.credential.cert(JSON.parse(rawCred))
-  });
-  return cachedApp;
 }
 
 export async function getAdminAuth(): Promise<AdminAuthLike | null> {
