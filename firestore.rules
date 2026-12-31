@@ -3,19 +3,52 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
     // Strict admin-only check:
-    // Blocks standard Google Sign-In / Email Sign-Up users from admin CRUD.
-    // Grant either custom claim `admin: true` OR add verified admin email below.
+    // Custom claim `admin: true` (primary) OR verified owner email allowlist.
+    // Standard Google / Email Sign-In users NEVER get admin access.
     function isAdmin() {
-      return request.auth != null
-        && request.auth.token.email_verified == true
+      return isSignedIn()
         && (
           request.auth.token.admin == true
-          || request.auth.token.email in ['admin@jnvtimes.in']
+          || (
+            request.auth.token.email_verified == true
+            && request.auth.token.email in ['admin@jnvtimes.in']
+          )
         );
     }
 
-    // Public read, strict admin-only write collections
+    // Public reference collections (read-only for clients; admin-only writes)
+    match /jnvSchools/{schoolId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /eligibilityRules/{ruleId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /exams/{examId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Questions WITHOUT correctIndex or explanation (safe for public read)
+    match /questions/{questionId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Server-only answer keys & explanations (Admin SDK / server API routes ONLY)
+    match /questionSolutions/{questionId} {
+      allow read, write: if false;
+    }
+
+    // Legacy/existing public content collections (admin-only writes)
     match /notices/{noticeId} {
       allow read: if true;
       allow write: if isAdmin();
@@ -57,25 +90,26 @@ service cloud.firestore {
         && request.resource.data.message.size() <= 2000;
     }
 
-    // Spark-safe static/console-controlled exam catalog & owner-only immutable attempts
-    match /exams/{examId} {
-      allow read: if true;
-      allow write: if false;
-    }
-
-    match /questions/{questionId} {
-      allow read: if true;
-      allow write: if false;
-    }
-
+    // Owner-scoped exam attempts (computed via /api/omr/submit; update/delete admin-only)
+    // Note: once Admin SDK service account is attached, set `allow create: if false;` to block direct client writes.
     match /attempts/{attemptId} {
-      allow read: if request.auth != null && request.auth.uid == resource.data.userId;
-      allow create: if request.auth != null
-        && request.auth.uid == request.resource.data.userId
+      allow read: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn()
+        && request.resource.data.userId == request.auth.uid
         && request.resource.data.keys().hasAll(['userId', 'examId', 'score', 'timeTaken', 'submittedAt'])
         && request.resource.data.score is number
         && request.resource.data.timeTaken is number;
-      allow update, delete: if false;
+      allow update, delete: if isAdmin();
+    }
+
+    // Owner-scoped saved alerts
+    match /userAlerts/{alertId} {
+      allow read, write: if isSignedIn()
+        && (
+          resource == null
+            ? request.resource.data.userId == request.auth.uid
+            : resource.data.userId == request.auth.uid
+        );
     }
 
     // Default deny everything else

@@ -19,6 +19,7 @@ import {
   XCircle
 } from 'lucide-react';
 import { useLanguage } from '../app/components/LanguageProvider';
+import { useAuth } from './AuthProvider';
 import { JNVST_CLASS6_QUESTIONS, type JnvstPrepQuestion } from '../data/jnvst-prep';
 import {
   BUBBLE_CHOICES,
@@ -65,7 +66,9 @@ function formatClock(sec: number): string {
 
 export function OmrWorkspace() {
   const { lang } = useLanguage();
+  const { user } = useAuth();
   const isHi = lang === 'hi';
+  const [serverVerified, setServerVerified] = useState<'idle' | 'saved' | 'local'>('idle');
 
   const [state, setState] = useState<OmrState>(() => createFreshState());
   const [hydrated, setHydrated] = useState(false);
@@ -215,6 +218,33 @@ export function OmrWorkspace() {
         return next;
       });
 
+      if (user) {
+        void (async () => {
+          try {
+            const idToken = await user.getIdToken();
+            const res = await fetch('/api/omr/submit', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${idToken}`
+              },
+              body: JSON.stringify({
+                attemptId: state.attemptId,
+                examId: 'jnvst-class6-omr',
+                startedAt: state.startedAt,
+                durationSec: state.durationSec,
+                answers: state.answers
+              })
+            });
+            setServerVerified(res.ok ? 'saved' : 'local');
+          } catch {
+            setServerVerified('local');
+          }
+        })();
+      } else {
+        setServerVerified('local');
+      }
+
       if (newMistakes.length > 0) {
         setMistakes((prev) => {
           const deduped = [
@@ -230,7 +260,7 @@ export function OmrWorkspace() {
         });
       }
     },
-    [isHi, questionMap, state]
+    [isHi, questionMap, state, user]
   );
 
   // Tick timer every second & trigger clean auto-submit on expiry
@@ -320,6 +350,7 @@ export function OmrWorkspace() {
     setNowMs(Date.now());
     setSubmitted(false);
     setAutoSubmitted(false);
+    setServerVerified('idle');
     setConfirmOpen(false);
     setActiveQ(1);
     try {
@@ -474,6 +505,16 @@ export function OmrWorkspace() {
                 {autoSubmitted
                   ? isHi ? 'समय समाप्त — OMR ऑटो-सबमिट हुई!' : 'Time Up — OMR Auto-Submitted!'
                   : isHi ? 'OMR समीक्षा मोड सक्रिय' : 'OMR Review Mode Active'}
+                {serverVerified === 'saved' && (
+                  <span className="badge badge-verified text-[10px]">
+                    {isHi ? 'सर्वर सत्यापित' : 'Server Verified'}
+                  </span>
+                )}
+                {serverVerified === 'local' && (
+                  <span className="badge badge-neutral text-[10px]">
+                    {isHi ? 'लोकल गेस्ट मोड' : 'Local Guest Mode'}
+                  </span>
+                )}
               </strong>
               <p className="mt-1 text-xs" style={{ color: 'var(--text-muted)' }}>
                 {isHi

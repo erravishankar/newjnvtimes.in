@@ -45,6 +45,28 @@ export interface JnvSchoolDoc {
   sourceNote: string;
 }
 
+export const CURRENT_SESSION_YEAR = '2026';
+
+export function isIndexableSchool(school: JnvSchoolDoc): boolean {
+  const hasCoreData = Boolean(
+    school.nameEn &&
+      school.district &&
+      school.state &&
+      school.nvsRegion &&
+      school.officialPortalUrl
+  );
+  if (!hasCoreData) return false;
+  // Soft-404 guard: exclude pending-verification stubs lacking both portal & location identity
+  if (
+    school.verificationStatus === 'pending-verification' &&
+    !school.pincode &&
+    !school.officialPortalUrl.includes('navodaya.gov.in')
+  ) {
+    return false;
+  }
+  return true;
+}
+
 export function slugifyGeoPart(input: string): string {
   return input
     .toLowerCase()
@@ -108,7 +130,7 @@ function toSchoolDoc(geo: JnvGeoEntry): JnvSchoolDoc {
     famousForHi: geo.famousForHi,
     highlightsTags: geo.highlightsTags,
     verificationStatus: geo.sourceType,
-    lastVerified: '2026',
+    lastVerified: geo.lastVerified || '2026-12-30',
     sourceNote: geo.sourceNote
   };
 }

@@ -9,7 +9,10 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ['/admin', '/admin/login', '/api/']
       }
     ],
-    sitemap: 'https://jnvtimes.in/sitemap.xml',
+    sitemap: [
+      'https://jnvtimes.in/sitemap.xml',
+      'https://jnvtimes.in/jnv/sitemap/core.xml'
+    ],
     host: 'https://jnvtimes.in'
   };
 }

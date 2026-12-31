@@ -1,7 +1,11 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { JnvStateHubClient } from '../../../components/JnvStateHubClient';
-import { getAllJnvStates, getJnvSchoolsByState } from '../../../data/jnv-schools';
+import {
+  CURRENT_SESSION_YEAR,
+  getAllJnvStates,
+  getJnvSchoolsByState
+} from '../../../data/jnv-schools';
 
 export const revalidate = 86400;
 
@@ -19,8 +23,8 @@ export async function generateMetadata({
   if (!stateSummary) return { title: 'JNV State Hub Not Found' };
 
   const canonical = `https://jnvtimes.in/jnv/${stateSummary.stateSlug}`;
-  const title = `JNV Schools in ${stateSummary.stateName} – District List, Admission & Cutoff | JNVTimes`;
-  const description = `Browse all ${stateSummary.count} Jawahar Navodaya Vidyalayas (JNVs) in ${stateSummary.stateName} (${stateSummary.regions.join(', ')} RO). Bilingual EN/HI guides for admission eligibility, cutoff context, and documents.`;
+  const title = `JNV Schools in ${stateSummary.stateName} (${CURRENT_SESSION_YEAR}) – Eligibility & Cutoff | JNVTimes`;
+  const description = `Browse all ${stateSummary.count} Jawahar Navodaya Vidyalayas (JNVs) in ${stateSummary.stateName} (${stateSummary.regions.join(', ')} RO). ${CURRENT_SESSION_YEAR} Eligibility & Cutoff guides, maps & documents.`;
 
   return {
     title: { absolute: title },

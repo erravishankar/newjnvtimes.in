@@ -4,10 +4,12 @@ import Link from 'next/link';
 import { BookOpen, Compass, MapPin } from 'lucide-react';
 import { useLanguage } from '../app/components/LanguageProvider';
 import { NVS_REGIONS_META } from '../data/nvs-regions';
+import { getAllJnvStates } from '../data/jnv-schools';
 
 export function NvsRegionsStrip() {
   const { lang } = useLanguage();
   const isHi = lang === 'hi';
+  const allStates = getAllJnvStates();
 
   return (
     <section className="panel-card glass">
@@ -55,6 +57,25 @@ export function NvsRegionsStrip() {
             </span>
           </Link>
         ))}
+      </div>
+
+      {/* Direct Home → State Hub links (ensures ≤ 3-click depth to all 648 districts) */}
+      <div className="pt-2" style={{ borderTop: '1px solid var(--border)' }}>
+        <div className="mb-2 text-xs font-semibold" style={{ color: 'var(--text-muted)' }}>
+          {isHi ? 'राज्यवार JNV हब (सभी 35 राज्य / UT)' : 'Browse JNV State Hubs (All 35 States & UTs)'}
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          {allStates.map((st) => (
+            <Link
+              key={st.stateSlug}
+              href={`/jnv/${st.stateSlug}`}
+              className="btn btn-ghost btn-sm"
+              style={{ fontSize: '0.74rem', padding: '5px 10px' }}
+            >
+              {isHi ? st.stateNameHi : st.stateName} ({st.count})
+            </Link>
+          ))}
+        </div>
       </div>
     </section>
   );

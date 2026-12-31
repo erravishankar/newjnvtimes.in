@@ -43,6 +43,7 @@ export interface JnvGeoEntry {
   fameCategory: FameCategory;
   highlightsTags: string[];
   sourceType: SourceVerificationType;
+  lastVerified: string;
 }
 
 export const FAME_CATEGORY_META: Record<
@@ -120,7 +121,8 @@ function enrichSchool(school: JnvDirectoryEntry): JnvGeoEntry {
       `${school.region} NVS रीजन (${school.state}) का आवासीय विद्यालय — विशिष्ट उपलब्धियाँ पूर्व छात्र सत्यापन हेतु लंबित हैं।`,
     fameCategory: override?.fameCategory ?? 'regional-hub',
     highlightsTags: override?.highlightsTags ?? [school.region, 'CBSE Residential'],
-    sourceType: override?.sourceType ?? 'pending-verification'
+    sourceType: override?.sourceType ?? 'pending-verification',
+    lastVerified: school.lastVerified || '2026-12-30'
   };
 }
 

@@ -2,12 +2,14 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { JnvDistrictView } from '../../../../components/JnvDistrictView';
 import {
+  CURRENT_SESSION_YEAR,
   buildGoogleMapsUrl,
   getAllJnvSchools,
   getDistrictFaqs,
   getJnvSchoolByPath,
   getJnvSchoolsByDistrict,
-  getNearbyDistrictSchools
+  getNearbyDistrictSchools,
+  isIndexableSchool
 } from '../../../../data/jnv-schools';
 
 export const revalidate = 86400;
@@ -34,13 +36,15 @@ export async function generateMetadata({
   if (!school) return { title: 'JNV District Not Found' };
 
   const canonical = `https://jnvtimes.in/jnv/${school.stateSlug}/${school.districtSlug}`;
-  const title = `JNV ${school.district}, ${school.state} – Admission, Cutoff, Address & Contact | JNVTimes`;
-  const description = `${school.nameEn} (${school.nameHi}) under ${school.nvsRegion} NVS Region — JNVST admission eligibility, cutoff context, address/map card, document checklist & official NVS links.`;
+  const title = `JNV ${school.district}, ${school.state} (${CURRENT_SESSION_YEAR}) – Eligibility & Cutoff, Address | JNVTimes`;
+  const description = `${school.nameEn} (${school.nameHi}) under ${school.nvsRegion} NVS Region — ${CURRENT_SESSION_YEAR} Eligibility & Cutoff context, address/map card, document checklist & official NVS links.`;
+  const indexable = isIndexableSchool(school);
 
   return {
     title: { absolute: title },
     description,
     alternates: { canonical },
+    robots: indexable ? { index: true, follow: true } : { index: false, follow: true },
     openGraph: {
       type: 'website',
       url: canonical,
