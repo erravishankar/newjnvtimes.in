@@ -18,7 +18,7 @@ export default function CartPage() {
             Review your courses and study kits, apply a coupon code, and complete payment securely via PayU.
           </p>
         </header>
-        <CartPageClient />
+        <CartPageClient mode="cart" />
       </div>
     </main>
   );

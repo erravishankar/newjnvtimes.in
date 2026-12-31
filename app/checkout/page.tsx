@@ -40,7 +40,7 @@ export default async function MultiItemCheckoutPage() {
             Review your items, enter contact &amp; shipping details (if physical), and pay securely via PayU.
           </p>
         </header>
-        <CartPageClient />
+        <CartPageClient mode="checkout" />
       </div>
     </main>
   );

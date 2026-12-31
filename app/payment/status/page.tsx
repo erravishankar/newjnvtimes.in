@@ -12,10 +12,23 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false }
 };
 
+interface OrderItemSnapshot {
+  itemId: string;
+  itemType: 'course' | 'product';
+  title: string;
+  unitPrice: number;
+  quantity: number;
+  lineTotal: number;
+}
+
 interface OrderReceiptView {
   txnid: string;
   payuMihpayid: string;
   itemTitle: string;
+  items: OrderItemSnapshot[];
+  originalAmount: number;
+  discountAmount: number;
+  couponCode: string | null;
   amount: number;
   paymentMode: string;
   status: 'paid' | 'pending' | 'failed' | 'refunded' | 'partially_refunded';
@@ -72,11 +85,34 @@ export default async function PaymentStatusPage({
             rawStatus === 'partially_refunded'
               ? rawStatus
               : 'pending';
+          const rawItems = Array.isArray(d.items) ? d.items : [];
+          const parsedItems: OrderItemSnapshot[] = rawItems
+            .filter((x) => x && typeof x === 'object')
+            .map((x) => {
+              const r = x as Record<string, unknown>;
+              const unitPrice = Number(r.unitPrice ?? r.price ?? 0);
+              const quantity = Math.max(1, Math.floor(Number(r.quantity || 1)));
+              const lineTotal = Number(r.lineTotal ?? unitPrice * quantity);
+              return {
+                itemId: String(r.itemId || ''),
+                itemType: r.itemType === 'product' ? 'product' : 'course',
+                title: String(r.title || r.itemId || 'Item'),
+                unitPrice: Number.isFinite(unitPrice) ? unitPrice : 0,
+                quantity,
+                lineTotal: Number.isFinite(lineTotal) ? lineTotal : 0
+              };
+            });
+          const amount = Number(d.amount || 0);
+          const originalAmount = Number(d.originalAmount ?? amount);
           order = {
             txnid: snap.id,
             payuMihpayid: String(d.payuMihpayid || ''),
             itemTitle: String(d.itemTitle || d.itemId || 'JNV Times Order'),
-            amount: Number(d.amount || 0),
+            items: parsedItems,
+            originalAmount: Number.isFinite(originalAmount) ? originalAmount : amount,
+            discountAmount: Number(d.discountAmount || 0),
+            couponCode: typeof d.couponCode === 'string' && d.couponCode ? d.couponCode : null,
+            amount: Number.isFinite(amount) ? amount : 0,
             paymentMode: String(d.paymentMode || ''),
             status: normalizedStatus,
             date: String(d.updatedAt || d.createdAt || '')
@@ -162,6 +198,32 @@ export default async function PaymentStatusPage({
                 </span>
                 <strong>{order.date || '—'}</strong>
               </div>
+              {order.items.length > 0 ? (
+                <div
+                  className="rounded-xl p-3 sm:col-span-2"
+                  style={{ border: '1px solid var(--border)' }}
+                >
+                  <span className="mb-1.5 block text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                    Itemized Breakdown
+                  </span>
+                  <div className="flex flex-col gap-1 text-xs">
+                    {order.items.map((it, idx) => (
+                      <div key={`${it.itemId}-${idx}`} className="flex items-center justify-between gap-2">
+                        <span>
+                          {it.title} × {it.quantity} (₹{it.unitPrice.toFixed(2)})
+                        </span>
+                        <strong>₹{it.lineTotal.toFixed(2)}</strong>
+                      </div>
+                    ))}
+                    {order.discountAmount > 0 ? (
+                      <div className="flex items-center justify-between gap-2" style={{ color: 'var(--verified)' }}>
+                        <span>Discount {order.couponCode ? `(${order.couponCode})` : ''}</span>
+                        <strong>−₹{order.discountAmount.toFixed(2)}</strong>
+                      </div>
+                    ) : null}
+                  </div>
+                </div>
+              ) : null}
             </div>
           )}
 

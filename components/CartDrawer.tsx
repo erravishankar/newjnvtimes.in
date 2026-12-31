@@ -13,22 +13,26 @@ export function CartDrawer() {
     setDrawerOpen,
     updateQuantity,
     removeItem,
-    clearCart
+    clearCart,
+    refreshCart,
+    isHydrating
   } = useCart();
 
   if (!drawerOpen) return null;
 
-  const displayList =
-    resolvedItems.length > 0
-      ? resolvedItems
-      : items.map((x) => ({
-          ...x,
-          title: x.itemId,
-          price: 0,
-          stock: null,
-          active: true,
-          image: ''
-        }));
+  const hasResolved = resolvedItems.length > 0;
+  const displayList = hasResolved
+    ? resolvedItems
+    : items.map((x) => ({
+        ...x,
+        title: x.itemId,
+        unitPrice: 0,
+        price: 0,
+        lineTotal: 0,
+        stock: null,
+        active: true,
+        image: ''
+      }));
 
   return (
     <div
@@ -88,8 +92,10 @@ export function CartDrawer() {
                       <div>
                         <strong className="text-sm">{item.title}</strong>
                         <div className="text-xs" style={{ color: 'var(--text-muted)' }}>
-                          {item.itemType === 'product' ? 'Physical Product' : 'Digital Course'} · ₹
-                          {item.price.toFixed(2)}
+                          {item.itemType === 'product' ? 'Physical Product' : 'Digital Course'} ·{' '}
+                          {!hasResolved && isHydrating
+                            ? 'Loading price...'
+                            : `₹${(item.unitPrice ?? item.price).toFixed(2)}`}
                         </div>
                       </div>
                       <button
@@ -134,7 +140,9 @@ export function CartDrawer() {
                         </button>
                       </div>
                       <strong className="text-sm">
-                        ₹{(item.price * item.quantity).toFixed(2)}
+                        {!hasResolved && isHydrating
+                          ? '—'
+                          : `₹${((item.unitPrice ?? item.price) * item.quantity).toFixed(2)}`}
                       </strong>
                     </div>
                   </div>
@@ -145,12 +153,17 @@ export function CartDrawer() {
             <div className="border-t pt-4" style={{ borderColor: 'var(--border-subtle)' }}>
               <div className="mb-3 flex items-center justify-between text-sm font-bold">
                 <span>Estimated Subtotal</span>
-                <span style={{ color: 'var(--cyan-text)' }}>₹{subtotal.toFixed(2)}</span>
+                <span style={{ color: 'var(--cyan-text)' }}>
+                  {!hasResolved && isHydrating ? 'Calculating...' : `₹${subtotal.toFixed(2)}`}
+                </span>
               </div>
               <div className="flex flex-col gap-2">
                 <Link
                   href="/cart"
-                  onClick={() => setDrawerOpen(false)}
+                  onClick={() => {
+                    void refreshCart();
+                    setDrawerOpen(false);
+                  }}
                   className="btn btn-primary w-full justify-center"
                 >
                   Review Cart &amp; Checkout

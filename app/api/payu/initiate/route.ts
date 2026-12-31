@@ -1,9 +1,9 @@
 import crypto from 'node:crypto';
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
-import { getCourseBySlug } from '../../../../data/courses-catalog';
 import { hashVisitorSignal } from '../../../../lib/attributionGuard';
 import { getAdminAuth, getAdminDb } from '../../../../lib/firebase-admin';
+import { resolveCatalogItem } from '../../../../lib/resolveCatalogItem';
 import {
   CANONICAL_SITE_URL,
   createPayURequestHash,
@@ -159,45 +159,50 @@ export async function POST(req: Request) {
   }[] = [];
 
   for (const reqItem of requestedItems) {
-    const col = reqItem.itemType === 'product' ? 'products' : 'courses';
-    const snap = await db.collection(col).doc(reqItem.itemId).get();
-    const staticCourse =
-      !snap.exists && reqItem.itemType === 'course'
-        ? getCourseBySlug(reqItem.itemId)
-        : undefined;
-    if (!snap.exists && !staticCourse) {
+    let resolvedItem = null;
+    try {
+      resolvedItem = await resolveCatalogItem(db, {
+        itemId: reqItem.itemId,
+        itemType: reqItem.itemType
+      });
+    } catch {
+      return NextResponse.json(
+        { ok: false, error: `Invalid price configured for ${reqItem.itemId}` },
+        { status: 400, headers: { 'Cache-Control': 'no-store' } }
+      );
+    }
+
+    if (!resolvedItem) {
       return NextResponse.json(
         { ok: false, error: 'item_not_found' },
         { status: 404, headers: { 'Cache-Control': 'no-store' } }
       );
     }
-    const itemData = snap.exists
-      ? snap.data() || {}
-      : { title: staticCourse?.titleEn, price: staticCourse?.priceInr, active: true };
-    const unitPrice = Number(itemData.price ?? 0);
-    if (itemData.active === false || !Number.isFinite(unitPrice) || unitPrice <= 0) {
+
+    if (!resolvedItem.active || resolvedItem.unitPrice <= 0) {
       return NextResponse.json(
         { ok: false, error: 'item_unavailable' },
         { status: 400, headers: { 'Cache-Control': 'no-store' } }
       );
     }
-    if (reqItem.itemType === 'product') {
-      const stock = Number(itemData.stock ?? 0);
-      if (!Number.isFinite(stock) || stock < reqItem.quantity) {
+
+    if (resolvedItem.itemType === 'product' && resolvedItem.stock !== null) {
+      if (resolvedItem.stock < reqItem.quantity) {
         return NextResponse.json(
-          { ok: false, error: `Insufficient stock for ${String(itemData.title || reqItem.itemId)}` },
+          { ok: false, error: `Insufficient stock for ${resolvedItem.title}` },
           { status: 400, headers: { 'Cache-Control': 'no-store' } }
         );
       }
     }
-    const title = String(itemData.title || reqItem.itemId).trim().slice(0, 100);
+
+    const title = resolvedItem.title.slice(0, 100);
     resolvedOrderItems.push({
-      itemId: reqItem.itemId,
-      itemType: reqItem.itemType,
+      itemId: resolvedItem.itemId,
+      itemType: resolvedItem.itemType,
       title,
-      unitPrice: Number(unitPrice.toFixed(2)),
+      unitPrice: resolvedItem.unitPrice,
       quantity: reqItem.quantity,
-      lineTotal: Number((unitPrice * reqItem.quantity).toFixed(2))
+      lineTotal: Number((resolvedItem.unitPrice * reqItem.quantity).toFixed(2))
     });
   }
 
@@ -256,6 +261,12 @@ export async function POST(req: Request) {
   }
 
   const appliedCoupon = priceBreakdown.couponCode ?? '';
+  if (!Number.isFinite(priceBreakdown.finalAmount) || priceBreakdown.finalAmount < 1) {
+    return NextResponse.json(
+      { ok: false, error: 'Payable order total must be at least ₹1.00 for PayU checkout.' },
+      { status: 400, headers: { 'Cache-Control': 'no-store' } }
+    );
+  }
   const amountStr = formatPayUAmount(priceBreakdown.finalAmount);
 
   // 5. Read HttpOnly `jnv_ref` affiliate attribution cookie server-side

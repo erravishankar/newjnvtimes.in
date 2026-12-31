@@ -1,7 +1,7 @@
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
-import { getCourseBySlug } from '../../../data/courses-catalog';
-import { getAdminAuth, getAdminDb } from '../../../lib/firebase-admin';
+import { getAdminAuth, getAdminDb, type AdminFirestoreLike } from '../../../lib/firebase-admin';
+import { resolveCatalogItem } from '../../../lib/resolveCatalogItem';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,11 +12,22 @@ export interface CartItemRef {
 }
 
 export interface ResolvedCartItem extends CartItemRef {
+  slug: string;
   title: string;
+  unitPrice: number;
   price: number;
+  lineTotal: number;
+  mrp: number;
   stock: number | null;
   active: boolean;
+  imageUrl: string;
   image: string;
+}
+
+export interface UnavailableCartItem {
+  itemId: string;
+  itemType: 'course' | 'product';
+  reason: string;
 }
 
 const MAX_CART_ITEMS = 20;
@@ -59,51 +70,113 @@ function mergeItems(remote: CartItemRef[], local: CartItemRef[]): CartItemRef[] 
   return Array.from(map.values());
 }
 
-async function resolveCartItems(
-  db: NonNullable<Awaited<ReturnType<typeof getAdminDb>>>,
+async function hydrateCartItems(
+  db: AdminFirestoreLike | null,
   items: CartItemRef[]
-): Promise<ResolvedCartItem[]> {
-  if (items.length === 0) return [];
-  const snaps = await Promise.all(
-    items.map((item) => {
-      const col = item.itemType === 'product' ? 'products' : 'courses';
-      return db
-        .collection(col)
-        .doc(item.itemId)
-        .get()
-        .catch(() => null);
+): Promise<{
+  activeItems: CartItemRef[];
+  resolved: ResolvedCartItem[];
+  unavailableItems: UnavailableCartItem[];
+  subtotal: number;
+  itemCount: number;
+  hasPhysicalItems: boolean;
+}> {
+  if (items.length === 0) {
+    return {
+      activeItems: [],
+      resolved: [],
+      unavailableItems: [],
+      subtotal: 0,
+      itemCount: 0,
+      hasPhysicalItems: false
+    };
+  }
+
+  const settled = await Promise.all(
+    items.map(async (item) => {
+      try {
+        const catalogItem = await resolveCatalogItem(db, {
+          itemId: item.itemId,
+          itemType: item.itemType
+        });
+        return { item, catalogItem, error: null as string | null };
+      } catch (err) {
+        return {
+          item,
+          catalogItem: null,
+          error: err instanceof Error ? err.message : 'invalid_price'
+        };
+      }
     })
   );
 
-  return items.map((item, idx) => {
-    const snap = snaps[idx];
-    const staticCourse =
-      (!snap || !snap.exists) && item.itemType === 'course'
-        ? getCourseBySlug(item.itemId)
-        : undefined;
-    const d =
-      snap && snap.exists
-        ? snap.data?.() || {}
-        : staticCourse
-          ? { title: staticCourse.titleEn, price: staticCourse.priceInr, active: true }
-          : {};
-    const price = Number(d.price ?? 0);
-    const stock =
-      item.itemType === 'product' && d.stock !== undefined && d.stock !== null
-        ? Math.max(0, Math.floor(Number(d.stock)))
-        : null;
-    const active = Boolean(((snap && snap.exists) || staticCourse) && d.active !== false && price > 0);
-    return {
-      itemId: item.itemId,
-      itemType: item.itemType,
-      quantity: stock !== null ? Math.min(item.quantity, Math.max(1, stock)) : item.quantity,
-      title: String(d.title || item.itemId),
-      price: Number.isFinite(price) && price > 0 ? Number(price.toFixed(2)) : 0,
-      stock,
-      active,
-      image: typeof d.image === 'string' ? d.image : ''
-    };
-  });
+  const activeItems: CartItemRef[] = [];
+  const resolved: ResolvedCartItem[] = [];
+  const unavailableItems: UnavailableCartItem[] = [];
+
+  for (const entry of settled) {
+    const { item, catalogItem, error } = entry;
+    if (error || !catalogItem) {
+      unavailableItems.push({
+        itemId: item.itemId,
+        itemType: item.itemType,
+        reason: error ? 'invalid_price' : 'not_found'
+      });
+      continue;
+    }
+
+    if (!catalogItem.active) {
+      unavailableItems.push({
+        itemId: item.itemId,
+        itemType: item.itemType,
+        reason: catalogItem.stock === 0 ? 'out_of_stock' : 'inactive'
+      });
+      continue;
+    }
+
+    const quantity =
+      catalogItem.stock !== null
+        ? Math.min(item.quantity, Math.max(1, catalogItem.stock))
+        : item.quantity;
+    const lineTotal = Number((catalogItem.unitPrice * quantity).toFixed(2));
+
+    activeItems.push({
+      itemId: catalogItem.itemId,
+      itemType: catalogItem.itemType,
+      quantity
+    });
+
+    resolved.push({
+      itemId: catalogItem.itemId,
+      itemType: catalogItem.itemType,
+      quantity,
+      slug: catalogItem.slug,
+      title: catalogItem.title,
+      unitPrice: catalogItem.unitPrice,
+      price: catalogItem.unitPrice,
+      lineTotal,
+      mrp: catalogItem.mrp,
+      stock: catalogItem.stock,
+      active: true,
+      imageUrl: catalogItem.imageUrl,
+      image: catalogItem.imageUrl
+    });
+  }
+
+  const subtotal = Number(
+    resolved.reduce((sum, x) => sum + x.lineTotal, 0).toFixed(2)
+  );
+  const itemCount = resolved.reduce((sum, x) => sum + x.quantity, 0);
+  const hasPhysicalItems = resolved.some((x) => x.itemType === 'product');
+
+  return {
+    activeItems,
+    resolved,
+    unavailableItems,
+    subtotal,
+    itemCount,
+    hasPhysicalItems
+  };
 }
 
 async function getSignedInUid(): Promise<string | null> {
@@ -125,17 +198,35 @@ export async function GET() {
   const db = await getAdminDb();
   if (!uid || !db) {
     return NextResponse.json(
-      { ok: true, signedIn: Boolean(uid), items: [], resolved: [] },
+      {
+        ok: true,
+        signedIn: Boolean(uid),
+        items: [],
+        resolved: [],
+        unavailableItems: [],
+        subtotal: 0,
+        itemCount: 0,
+        hasPhysicalItems: false
+      },
       { status: 200, headers: { 'Cache-Control': 'no-store' } }
     );
   }
 
   const snap = await db.collection('carts').doc(uid).get().catch(() => null);
   const items = sanitizeItems(snap && snap.exists ? snap.data?.()?.items : []);
-  const resolved = await resolveCartItems(db, items);
+  const hydrated = await hydrateCartItems(db, items);
 
   return NextResponse.json(
-    { ok: true, signedIn: true, items, resolved },
+    {
+      ok: true,
+      signedIn: true,
+      items: hydrated.activeItems,
+      resolved: hydrated.resolved,
+      unavailableItems: hydrated.unavailableItems,
+      subtotal: hydrated.subtotal,
+      itemCount: hydrated.itemCount,
+      hasPhysicalItems: hydrated.hasPhysicalItems
+    },
     { status: 200, headers: { 'Cache-Control': 'no-store' } }
   );
 }
@@ -149,15 +240,8 @@ export async function POST(req: Request) {
   const uid = await getSignedInUid();
   const db = await getAdminDb();
 
-  if (!db) {
-    return NextResponse.json(
-      { ok: true, signedIn: Boolean(uid), items: incoming, resolved: [] },
-      { status: 200, headers: { 'Cache-Control': 'no-store' } }
-    );
-  }
-
   let finalItems = incoming;
-  if (uid) {
+  if (uid && db) {
     const cartRef = db.collection('carts').doc(uid);
     if (body.merge) {
       const existingSnap = await cartRef.get().catch(() => null);
@@ -166,19 +250,35 @@ export async function POST(req: Request) {
       );
       finalItems = mergeItems(remoteItems, incoming);
     }
-    await cartRef.set(
-      {
-        userId: uid,
-        items: finalItems,
-        updatedAt: new Date().toISOString()
-      },
-      { merge: true }
-    );
   }
 
-  const resolved = await resolveCartItems(db, finalItems);
+  const hydrated = await hydrateCartItems(db, finalItems);
+
+  if (uid && db) {
+    await db
+      .collection('carts')
+      .doc(uid)
+      .set(
+        {
+          userId: uid,
+          items: hydrated.activeItems,
+          updatedAt: new Date().toISOString()
+        },
+        { merge: true }
+      );
+  }
+
   return NextResponse.json(
-    { ok: true, signedIn: Boolean(uid), items: finalItems, resolved },
+    {
+      ok: true,
+      signedIn: Boolean(uid),
+      items: hydrated.activeItems,
+      resolved: hydrated.resolved,
+      unavailableItems: hydrated.unavailableItems,
+      subtotal: hydrated.subtotal,
+      itemCount: hydrated.itemCount,
+      hasPhysicalItems: hydrated.hasPhysicalItems
+    },
     { status: 200, headers: { 'Cache-Control': 'no-store' } }
   );
 }

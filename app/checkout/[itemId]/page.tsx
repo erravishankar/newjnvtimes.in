@@ -3,21 +3,14 @@ import Link from 'next/link';
 import { cookies } from 'next/headers';
 import { notFound, redirect } from 'next/navigation';
 import { PayUCheckoutCard } from '../../../components/PayUCheckoutCard';
-import { getCourseBySlug } from '../../../data/courses-catalog';
 import { getAdminAuth, getAdminDb } from '../../../lib/firebase-admin';
+import { resolveCatalogItem } from '../../../lib/resolveCatalogItem';
 
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: { absolute: 'Checkout | JNV Times' },
   robots: { index: false, follow: false }
-};
-
-type CatalogItem = {
-  title?: string;
-  price?: number;
-  active?: boolean;
-  description?: string;
 };
 
 type Params = Promise<{
@@ -78,24 +71,22 @@ export default async function CheckoutPage({ params }: { params: Params }) {
     redirect(`/login?next=${encodeURIComponent(`/checkout/${cleanItemId}`)}`);
   }
 
-  // 2. Load authoritative item & price from Firestore `courses` collection (fallback to static catalog)
-  const itemSnap = await db.collection('courses').doc(cleanItemId).get();
-  const staticCourse = !itemSnap.exists ? getCourseBySlug(cleanItemId) : undefined;
-  if (!itemSnap.exists && !staticCourse) {
+  // 2. Load authoritative item & price via shared resolver
+  let item = null;
+  try {
+    item = await resolveCatalogItem(db, { itemId: cleanItemId });
+  } catch {
+    item = null;
+  }
+  if (!item) {
     notFound();
   }
 
-  const item = (itemSnap.exists
-    ? itemSnap.data() || {}
-    : {
-        title: staticCourse?.titleEn,
-        price: staticCourse?.priceInr,
-        active: true,
-        description: staticCourse?.subtitleEn
-      }) as CatalogItem;
-  const price = Number(item.price ?? 0);
+  if (item.unitPrice === 0 && item.itemType === 'course') {
+    redirect(`/courses/${encodeURIComponent(item.slug)}`);
+  }
 
-  if (item.active === false || Number.isNaN(price) || price <= 0) {
+  if (!item.active || item.unitPrice <= 0) {
     return (
       <main className="page-shell">
         <div className="container" style={{ maxWidth: 520 }}>
@@ -103,7 +94,7 @@ export default async function CheckoutPage({ params }: { params: Params }) {
             <span className="badge badge-amber w-fit">Item Unavailable</span>
             <h1 className="page-title">Not Available for Purchase</h1>
             <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
-              This item is currently unavailable for online checkout.
+              Price could not be loaded for this item. Please remove and re-add it from the catalog.
             </p>
             <Link href="/courses" className="btn btn-primary btn-sm w-fit">
               Back to Courses
@@ -130,9 +121,9 @@ export default async function CheckoutPage({ params }: { params: Params }) {
         </div>
 
         <PayUCheckoutCard
-          itemId={cleanItemId}
-          itemTitle={item.title ?? cleanItemId}
-          amount={price}
+          itemId={item.itemId}
+          itemTitle={item.title}
+          amount={item.unitPrice}
           buyerUserId={uid}
           defaultName={defaultName}
           defaultEmail={defaultEmail}

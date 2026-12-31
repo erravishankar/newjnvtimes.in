@@ -18,17 +18,30 @@ export interface CartItemRef {
 }
 
 export interface ResolvedCartItem extends CartItemRef {
+  slug?: string;
   title: string;
+  unitPrice: number;
   price: number;
+  lineTotal: number;
+  mrp?: number;
   stock: number | null;
   active: boolean;
+  imageUrl?: string;
   image: string;
+}
+
+export interface UnavailableCartItem {
+  itemId: string;
+  itemType: 'course' | 'product';
+  reason: string;
 }
 
 interface CartContextValue {
   items: CartItemRef[];
   resolvedItems: ResolvedCartItem[];
+  unavailableItems: UnavailableCartItem[];
   totalCount: number;
+  itemCount: number;
   subtotal: number;
   hasPhysicalItems: boolean;
   drawerOpen: boolean;
@@ -37,7 +50,9 @@ interface CartContextValue {
   updateQuantity: (itemId: string, itemType: 'course' | 'product', quantity: number) => void;
   removeItem: (itemId: string, itemType: 'course' | 'product') => void;
   clearCart: () => void;
+  refreshCart: () => Promise<ResolvedCartItem[]>;
   syncing: boolean;
+  isHydrating: boolean;
 }
 
 const CART_STORAGE_KEY = 'jnv_cart_v1';
@@ -74,7 +89,16 @@ function readLocalCart(): CartItemRef[] {
 function writeLocalCart(items: CartItemRef[]) {
   if (typeof window === 'undefined') return;
   try {
-    localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items.slice(0, MAX_ITEMS)));
+    localStorage.setItem(
+      CART_STORAGE_KEY,
+      JSON.stringify(
+        items.slice(0, MAX_ITEMS).map((x) => ({
+          itemId: x.itemId,
+          itemType: x.itemType,
+          quantity: x.quantity
+        }))
+      )
+    );
   } catch {
     // ignore quota errors
   }
@@ -84,44 +108,66 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   const [items, setItems] = useState<CartItemRef[]>([]);
   const [resolvedItems, setResolvedItems] = useState<ResolvedCartItem[]>([]);
+  const [unavailableItems, setUnavailableItems] = useState<UnavailableCartItem[]>([]);
+  const [serverSubtotal, setServerSubtotal] = useState<number | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [syncing, setSyncing] = useState(false);
+  const [isHydrating, setIsHydrating] = useState(false);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const initializedRef = useRef(false);
+  const itemsRef = useRef<CartItemRef[]>([]);
+  itemsRef.current = items;
 
-  const syncWithServer = useCallback(async (nextItems: CartItemRef[], merge = false) => {
-    setSyncing(true);
-    try {
-      const res = await fetch('/api/cart', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ items: nextItems, merge })
-      });
-      if (res.ok) {
-        const json = (await res.json()) as {
-          items?: CartItemRef[];
-          resolved?: ResolvedCartItem[];
-        };
-        if (Array.isArray(json.items)) {
-          setItems(json.items);
-          writeLocalCart(json.items);
+  const syncWithServer = useCallback(
+    async (nextItems: CartItemRef[], merge = false): Promise<ResolvedCartItem[]> => {
+      setIsHydrating(true);
+      try {
+        const res = await fetch('/api/cart', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ items: nextItems, merge })
+        });
+        if (res.ok) {
+          const json = (await res.json()) as {
+            items?: CartItemRef[];
+            resolved?: ResolvedCartItem[];
+            unavailableItems?: UnavailableCartItem[];
+            subtotal?: number;
+          };
+          if (Array.isArray(json.items)) {
+            setItems(json.items);
+            writeLocalCart(json.items);
+          }
+          const nextResolved = Array.isArray(json.resolved) ? json.resolved : [];
+          setResolvedItems(nextResolved);
+          setUnavailableItems(
+            Array.isArray(json.unavailableItems) ? json.unavailableItems : []
+          );
+          if (typeof json.subtotal === 'number' && Number.isFinite(json.subtotal)) {
+            setServerSubtotal(json.subtotal);
+          } else {
+            setServerSubtotal(null);
+          }
+          return nextResolved;
         }
-        if (Array.isArray(json.resolved)) {
-          setResolvedItems(json.resolved);
-        }
+      } catch {
+        // keep local state on offline
+      } finally {
+        setIsHydrating(false);
       }
-    } catch {
-      // keep local state on offline
-    } finally {
-      setSyncing(false);
-    }
-  }, []);
+      return [];
+    },
+    []
+  );
+
+  const refreshCart = useCallback(async () => {
+    const local = readLocalCart();
+    const current = itemsRef.current.length > 0 ? itemsRef.current : local;
+    return syncWithServer(current, Boolean(user));
+  }, [syncWithServer, user]);
 
   // Initial load + union-merge on login
   useEffect(() => {
     const local = readLocalCart();
     setItems(local);
-    initializedRef.current = true;
     void syncWithServer(local, Boolean(user));
   }, [user, syncWithServer]);
 
@@ -131,7 +177,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       if (debounceRef.current) clearTimeout(debounceRef.current);
       debounceRef.current = setTimeout(() => {
         void syncWithServer(next, false);
-      }, 500);
+      }, 300);
     },
     [syncWithServer]
   );
@@ -149,12 +195,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
           if (prev.length >= MAX_ITEMS) return prev;
           next = [...prev, { itemId, itemType, quantity: Math.min(10, Math.max(1, quantity)) }];
         }
-        scheduleSync(next);
+        writeLocalCart(next);
+        if (debounceRef.current) clearTimeout(debounceRef.current);
+        void syncWithServer(next, false);
         return next;
       });
       setDrawerOpen(true);
     },
-    [scheduleSync]
+    [syncWithServer]
   );
 
   const updateQuantity = useCallback(
@@ -167,6 +215,18 @@ export function CartProvider({ children }: { children: ReactNode }) {
         scheduleSync(next);
         return next;
       });
+      setResolvedItems((prev) =>
+        prev.map((x) =>
+          x.itemId === itemId && x.itemType === itemType
+            ? {
+                ...x,
+                quantity: clamped,
+                lineTotal: Number((x.unitPrice * clamped).toFixed(2))
+              }
+            : x
+        )
+      );
+      setServerSubtotal(null);
     },
     [scheduleSync]
   );
@@ -181,6 +241,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       setResolvedItems((prev) =>
         prev.filter((x) => !(x.itemId === itemId && x.itemType === itemType))
       );
+      setServerSubtotal(null);
     },
     [scheduleSync]
   );
@@ -188,6 +249,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const clearCart = useCallback(() => {
     setItems([]);
     setResolvedItems([]);
+    setUnavailableItems([]);
+    setServerSubtotal(0);
     if (typeof window !== 'undefined') {
       try {
         localStorage.removeItem(CART_STORAGE_KEY);
@@ -199,8 +262,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
     void syncWithServer([], false);
   }, [syncWithServer]);
 
-  const totalCount = items.reduce((s, x) => s + x.quantity, 0);
-  const subtotal = resolvedItems.reduce((s, x) => s + x.price * x.quantity, 0);
+  const itemCount = items.reduce((s, x) => s + x.quantity, 0);
+  const computedSubtotal = Number(
+    resolvedItems.reduce((s, x) => s + (x.unitPrice ?? x.price) * x.quantity, 0).toFixed(2)
+  );
+  const subtotal = serverSubtotal !== null ? serverSubtotal : computedSubtotal;
   const hasPhysicalItems = items.some((x) => x.itemType === 'product');
 
   return (
@@ -208,7 +274,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
       value={{
         items,
         resolvedItems,
-        totalCount,
+        unavailableItems,
+        totalCount: itemCount,
+        itemCount,
         subtotal,
         hasPhysicalItems,
         drawerOpen,
@@ -217,7 +285,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
         updateQuantity,
         removeItem,
         clearCart,
-        syncing
+        refreshCart,
+        syncing: isHydrating,
+        isHydrating
       }}
     >
       {children}
