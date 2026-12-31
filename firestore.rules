@@ -185,6 +185,12 @@ service cloud.firestore {
       allow read, write: if isAdmin();
     }
 
+    // Carry-forward affiliate clawback debit ledger (owner read-only, admin/server write-only)
+    match /affiliateClawbacks/{clawbackId} {
+      allow read: if isAdmin() || isOwner(resource.data.affiliateUserId);
+      allow create, update, delete: if isAdmin();
+    }
+
     // Default deny everything else
     match /{document=**} {
       allow read, write: if false;
