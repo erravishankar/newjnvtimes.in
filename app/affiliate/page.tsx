@@ -2,8 +2,9 @@ import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { CheckCircle2, Clock, Handshake, ShieldCheck, XCircle } from 'lucide-react';
+import { CheckCircle2, Clock, Handshake, XCircle } from 'lucide-react';
 import { getAdminAuth, getAdminDb } from '../../lib/firebase-admin';
+import { AffiliateApplyForm } from '../../components/AffiliateApplyForm';
 
 export const dynamic = 'force-dynamic';
 
@@ -121,24 +122,7 @@ export default async function AffiliatePage() {
               </div>
             </section>
           ) : (
-            <section className="panel-card glass flex flex-col gap-3">
-              <div className="flex items-center gap-2 font-bold" style={{ color: 'var(--cyan-text)' }}>
-                <ShieldCheck size={18} />
-                <span>Apply to the Affiliate Program</span>
-              </div>
-              <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
-                You don&apos;t have an affiliate application yet. Submit your preferred referral
-                code and masked UPI/bank details to get started.
-              </p>
-              <div className="flex flex-wrap gap-2">
-                <Link href="/affiliate/apply" className="btn btn-primary btn-sm">
-                  Apply Now
-                </Link>
-                <Link href="/affiliate/terms" className="btn btn-ghost btn-sm">
-                  Program Terms &amp; GST/TDS
-                </Link>
-              </div>
-            </section>
+            <AffiliateApplyForm />
           )}
         </div>
       </main>
