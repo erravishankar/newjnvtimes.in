@@ -1,34 +1,27 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { SchoolProfileView } from '../../../../components/SchoolProfileView';
-import { getAllDirectorySchools } from '../../../../lib/jnvDirectory';
+import { JnvDistrictView } from '../../../../components/JnvDistrictView';
+import {
+  buildGoogleMapsUrl,
+  getAllJnvSchools,
+  getDistrictFaqs,
+  getJnvSchoolByPath,
+  getJnvSchoolsByDistrict,
+  getNearbyDistrictSchools
+} from '../../../../data/jnv-schools';
 
-function slugPart(input: string): string {
-  return input
-    .toLowerCase()
-    .replace(/&/g, 'and')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-}
+export const revalidate = 86400;
 
 export function generateStaticParams() {
   const seen = new Set<string>();
   const params: { state: string; district: string }[] = [];
-  for (const s of getAllDirectorySchools()) {
-    const state = slugPart(s.state);
-    const district = slugPart(s.district);
-    const key = `${state}/${district}`;
-    if (!state || !district || seen.has(key)) continue;
+  for (const s of getAllJnvSchools()) {
+    const key = `${s.stateSlug}/${s.districtSlug}`;
+    if (!s.stateSlug || !s.districtSlug || seen.has(key)) continue;
     seen.add(key);
-    params.push({ state, district });
+    params.push({ state: s.stateSlug, district: s.districtSlug });
   }
   return params;
-}
-
-function findSchool(stateSlug: string, districtSlug: string) {
-  return getAllDirectorySchools().find(
-    (s) => slugPart(s.state) === stateSlug && slugPart(s.district) === districtSlug
-  );
 }
 
 export async function generateMetadata({
@@ -37,19 +30,22 @@ export async function generateMetadata({
   params: Promise<{ state: string; district: string }>;
 }): Promise<Metadata> {
   const { state, district } = await params;
-  const school = findSchool(state, district);
+  const school = getJnvSchoolByPath(state, district);
   if (!school) return { title: 'JNV District Not Found' };
 
-  const canonical = `https://jnvtimes.in/jnv/${state}/${district}`;
+  const canonical = `https://jnvtimes.in/jnv/${school.stateSlug}/${school.districtSlug}`;
+  const title = `JNV ${school.district}, ${school.state} – Admission, Cutoff, Address & Contact | JNVTimes`;
+  const description = `${school.nameEn} (${school.nameHi}) under ${school.nvsRegion} NVS Region — JNVST admission eligibility, cutoff context, address/map card, document checklist & official NVS links.`;
+
   return {
-    title: `${school.nameEn} (${school.district}, ${school.state})`,
-    description: `${school.nameEn} under ${school.region} NVS Region — district summary, campus highlights, admission links, and verified reference portal.`,
+    title: { absolute: title },
+    description,
     alternates: { canonical },
     openGraph: {
       type: 'website',
       url: canonical,
-      title: `${school.nameEn} — ${school.state}`,
-      description: `Explore ${school.nameEn} (${school.region} RO): highlights, official NVS links, and JNVST quick tools.`,
+      title,
+      description,
       siteName: 'JNV Times',
       images: [{ url: 'https://jnvtimes.in/assets/og-image.svg', width: 1200, height: 630 }]
     },
@@ -63,15 +59,54 @@ export default async function DistrictJnvPage({
   params: Promise<{ state: string; district: string }>;
 }) {
   const { state, district } = await params;
-  const school = findSchool(state, district);
+  const school = getJnvSchoolByPath(state, district);
   if (!school) notFound();
+
+  const siblings = getJnvSchoolsByDistrict(school.stateSlug, school.districtSlug);
+  const nearbyDistricts = getNearbyDistrictSchools(school, 6);
+  const canonicalPath = `/jnv/${school.stateSlug}/${school.districtSlug}`;
+  const canonical = `https://jnvtimes.in${canonicalPath}`;
+  const faqs = getDistrictFaqs(school);
 
   const jsonLd = {
     '@context': 'https://schema.org',
-    '@type': ['School', 'EducationalOrganization'],
-    name: school.nameEn,
-    alternateName: school.nameHi,
-    url: `https://jnvtimes.in/jnv/${state}/${district}`
+    '@graph': [
+      {
+        '@type': ['School', 'EducationalOrganization'],
+        name: school.nameEn,
+        alternateName: school.nameHi,
+        url: canonical,
+        sameAs: [school.officialPortalUrl, buildGoogleMapsUrl(school)],
+        address: {
+          '@type': 'PostalAddress',
+          addressLocality: school.district,
+          addressRegion: school.state,
+          ...(school.pincode ? { postalCode: school.pincode } : {}),
+          addressCountry: 'IN'
+        },
+        ...(school.establishmentYear ? { foundingDate: String(school.establishmentYear) } : {}),
+        ...(school.coordinates
+          ? {
+              geo: {
+                '@type': 'GeoCoordinates',
+                latitude: school.coordinates.lat,
+                longitude: school.coordinates.lng
+              }
+            }
+          : {})
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: faqs.map((f) => ({
+          '@type': 'Question',
+          name: f.qEn,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: f.aEn
+          }
+        }))
+      }
+    ]
   };
 
   return (
@@ -81,7 +116,12 @@ export default async function DistrictJnvPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <div className="container">
-        <SchoolProfileView school={school} tips={[]} />
+        <JnvDistrictView
+          school={school}
+          siblings={siblings}
+          nearbyDistricts={nearbyDistricts}
+          canonicalPath={canonicalPath}
+        />
       </div>
     </main>
   );

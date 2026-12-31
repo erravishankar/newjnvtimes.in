@@ -74,21 +74,54 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const slugPart = (s: string) =>
     s.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  const seenState = new Set<string>();
+  const stateHubRoutes: MetadataRoute.Sitemap = [];
+  const districtCounts = new Map<string, number>();
   const seenDistrict = new Set<string>();
   const districtRoutes: MetadataRoute.Sitemap = [];
+
   for (const s of schools) {
     const st = slugPart(s.state);
     const dt = slugPart(s.district);
+    if (!st || !dt) continue;
+    if (!seenState.has(st)) {
+      seenState.add(st);
+      stateHubRoutes.push({
+        url: `${SITE_URL}/jnv/${st}`,
+        lastModified: s.lastVerified ? new Date(s.lastVerified) : now,
+        changeFrequency: 'monthly',
+        priority: 0.8
+      });
+    }
     const key = `${st}/${dt}`;
-    if (!st || !dt || seenDistrict.has(key)) continue;
-    seenDistrict.add(key);
-    districtRoutes.push({
-      url: `${SITE_URL}/jnv/${key}`,
-      lastModified: s.lastVerified ? new Date(s.lastVerified) : now,
-      changeFrequency: 'monthly',
-      priority: 0.72
-    });
+    districtCounts.set(key, (districtCounts.get(key) || 0) + 1);
+    if (!seenDistrict.has(key)) {
+      seenDistrict.add(key);
+      districtRoutes.push({
+        url: `${SITE_URL}/jnv/${key}`,
+        lastModified: s.lastVerified ? new Date(s.lastVerified) : now,
+        changeFrequency: 'monthly',
+        priority: 0.72
+      });
+    }
   }
 
-  return [...staticRoutes, ...courseRoutes, ...schoolRoutes, ...districtRoutes, ...noticeRoutes];
+  const campusDetailRoutes: MetadataRoute.Sitemap = schools
+    .filter((s) => (districtCounts.get(`${slugPart(s.state)}/${slugPart(s.district)}`) || 0) > 1)
+    .map((s) => ({
+      url: `${SITE_URL}/jnv/${slugPart(s.state)}/${slugPart(s.district)}/${s.slug}`,
+      lastModified: s.lastVerified ? new Date(s.lastVerified) : now,
+      changeFrequency: 'monthly',
+      priority: 0.7
+    }));
+
+  return [
+    ...staticRoutes,
+    ...courseRoutes,
+    ...schoolRoutes,
+    ...stateHubRoutes,
+    ...districtRoutes,
+    ...campusDetailRoutes,
+    ...noticeRoutes
+  ];
 }

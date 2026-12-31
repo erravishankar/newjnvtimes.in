@@ -1,9 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, CalendarCheck, Sparkles } from 'lucide-react';
+import { ArrowLeft, CalendarCheck, MapPin, Sparkles } from 'lucide-react';
 import { useLanguage } from '../app/components/LanguageProvider';
+import { getAllJnvSchools } from '../data/jnv-schools';
 
 export function EligibilityCalcClient() {
   const { lang } = useLanguage();
@@ -12,6 +13,29 @@ export function EligibilityCalcClient() {
   const [dob, setDob] = useState('');
   const [targetClass, setTargetClass] = useState<'6' | '9' | '11'>('6');
   const [district, setDistrict] = useState('');
+
+  useEffect(() => {
+    try {
+      const q = new URLSearchParams(window.location.search).get('district');
+      if (q) setDistrict(q);
+    } catch {
+      // Ignore query parse failures
+    }
+  }, []);
+
+  const allSchools = useMemo(() => getAllJnvSchools(), []);
+  const matchedSchools = useMemo(() => {
+    const q = district.trim().toLowerCase();
+    if (q.length < 2) return [];
+    return allSchools
+      .filter(
+        (s) =>
+          s.district.toLowerCase().includes(q) ||
+          s.nameEn.toLowerCase().includes(q) ||
+          s.state.toLowerCase().includes(q)
+      )
+      .slice(0, 3);
+  }, [allSchools, district]);
 
   // Configurable reference windows (verify exact official prospectus each cycle)
   const windows = {
@@ -56,7 +80,13 @@ export function EligibilityCalcClient() {
           </div>
           <div className="field">
             <label className="field-label">{isHi ? 'जिला (वैकल्पिक)' : 'District (optional)'}</label>
-            <input type="text" className="control-input" value={district} onChange={(e) => setDistrict(e.target.value)} placeholder={isHi ? 'उदा. जयपुर' : 'e.g. Jaipur'} />
+            <input
+              type="text"
+              className="control-input"
+              value={district}
+              onChange={(e) => setDistrict(e.target.value)}
+              placeholder={isHi ? 'उदा. Supaul या Jaipur' : 'e.g. Supaul or Jaipur'}
+            />
           </div>
         </div>
 
@@ -73,6 +103,26 @@ export function EligibilityCalcClient() {
             {isHi ? `संदर्भ सीमा: ${w.labelHi}` : `Reference window: ${w.labelEn}`}{district ? ` · ${district}` : ''}
           </span>
         </div>
+
+        {matchedSchools.length > 0 && (
+          <div className="flex flex-col gap-2">
+            <span className="text-xs font-semibold" style={{ color: 'var(--cyan-text)' }}>
+              {isHi ? 'मिलान वाले जिला JNV पेज' : 'Matching District JNV Pages'}
+            </span>
+            <div className="flex flex-wrap gap-2">
+              {matchedSchools.map((s) => (
+                <Link
+                  key={s.slug}
+                  href={`/jnv/${s.stateSlug}/${s.districtSlug}`}
+                  className="btn btn-ghost btn-sm"
+                >
+                  <MapPin size={13} />
+                  {isHi ? s.nameHi : `${s.nameEn} (${s.state})`}
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
 
         <div className="flex flex-wrap gap-2">
           <Link href="/resources/admission-documents" className="btn btn-primary btn-sm">{isHi ? 'दस्तावेज़ चेकलिस्ट' : 'Document Checklist'}</Link>
