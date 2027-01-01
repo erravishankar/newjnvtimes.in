@@ -24,10 +24,12 @@ interface OrderItemSnapshot {
 interface OrderReceiptView {
   txnid: string;
   payuMihpayid: string;
+  itemId: string;
   itemTitle: string;
   items: OrderItemSnapshot[];
   originalAmount: number;
   discountAmount: number;
+  refundedAmount: number;
   couponCode: string | null;
   amount: number;
   paymentMode: string;
@@ -107,10 +109,12 @@ export default async function PaymentStatusPage({
           order = {
             txnid: snap.id,
             payuMihpayid: String(d.payuMihpayid || ''),
+            itemId: String(d.itemId || ''),
             itemTitle: String(d.itemTitle || d.itemId || 'JNV Times Order'),
             items: parsedItems,
             originalAmount: Number.isFinite(originalAmount) ? originalAmount : amount,
             discountAmount: Number(d.discountAmount || 0),
+            refundedAmount: Number(d.refundedAmount || 0),
             couponCode: typeof d.couponCode === 'string' && d.couponCode ? d.couponCode : null,
             amount: Number.isFinite(amount) ? amount : 0,
             paymentMode: String(d.paymentMode || ''),
@@ -221,6 +225,12 @@ export default async function PaymentStatusPage({
                         <strong>−₹{order.discountAmount.toFixed(2)}</strong>
                       </div>
                     ) : null}
+                    {order.refundedAmount > 0 ? (
+                      <div className="flex items-center justify-between gap-2" style={{ color: '#FFB020' }}>
+                        <span>Refunded Amount</span>
+                        <strong>₹{order.refundedAmount.toFixed(2)}</strong>
+                      </div>
+                    ) : null}
                   </div>
                 </div>
               ) : null}
@@ -244,11 +254,23 @@ export default async function PaymentStatusPage({
           </p>
 
           <div className="print:hidden no-print flex flex-wrap gap-2 pt-1">
+            {isPaid ? (
+              <Link href="/my-courses" className="btn btn-primary btn-sm min-h-[44px]">
+                Go to My Courses →
+              </Link>
+            ) : isFailed && order?.itemId ? (
+              <Link
+                href={`/checkout/${encodeURIComponent(order.itemId)}`}
+                className="btn btn-primary btn-sm min-h-[44px]"
+              >
+                Retry Payment →
+              </Link>
+            ) : null}
+            <Link href="/orders" className="btn btn-ghost btn-sm min-h-[44px]">
+              My Orders &amp; Receipts
+            </Link>
             <Link href="/courses" className="btn btn-ghost btn-sm min-h-[44px]">
               Browse Courses
-            </Link>
-            <Link href="/" className="btn btn-ghost btn-sm min-h-[44px]">
-              Back to Home
             </Link>
           </div>
         </section>

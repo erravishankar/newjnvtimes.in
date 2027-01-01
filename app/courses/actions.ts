@@ -2,8 +2,8 @@
 
 import { cookies } from 'next/headers';
 import { revalidatePath } from 'next/cache';
-import { getCourseBySlug } from '../../data/courses-catalog';
 import { getAdminAuth, getAdminDb } from '../../lib/firebase-admin';
+import { resolveCatalogItem } from '../../lib/resolveCatalogItem';
 
 export async function enrollFreeCourseAction(courseId: string): Promise<{
   ok: boolean;
@@ -33,14 +33,14 @@ export async function enrollFreeCourseAction(courseId: string): Promise<{
   const cleanId = (courseId || '').trim().slice(0, 100);
   if (!cleanId) return { ok: false, error: 'Invalid course ID.' };
 
-  const snap = await db.collection('courses').doc(cleanId).get();
-  const staticCourse = !snap.exists ? getCourseBySlug(cleanId) : undefined;
-  if (!snap.exists && !staticCourse) {
+  const resolved = await resolveCatalogItem(db, { itemId: cleanId, itemType: 'course' }).catch(
+    () => null
+  );
+  if (!resolved) {
     return { ok: false, error: 'Course not found.' };
   }
 
-  const price = snap.exists ? Number(snap.data()?.price ?? 0) : Number(staticCourse?.priceInr ?? 0);
-  if (price > 0) {
+  if (resolved.unitPrice > 0) {
     return { ok: false, error: 'Paid courses must be completed via PayU checkout.' };
   }
 

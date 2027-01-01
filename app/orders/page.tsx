@@ -275,12 +275,26 @@ export default async function OrdersPage({
 
                   <div className="flex flex-col items-end gap-2">
                     <strong className="text-lg">₹{order.amount.toFixed(2)}</strong>
-                    <Link
-                      href={`/payment/status?txnid=${encodeURIComponent(order.txnid)}`}
-                      className="print:hidden no-print btn btn-primary btn-sm min-h-[40px]"
-                    >
-                      View Status Page
-                    </Link>
+                    <div className="print:hidden no-print flex flex-wrap justify-end gap-2">
+                      {order.status === 'paid' ? (
+                        <Link href="/my-courses" className="btn btn-primary btn-sm min-h-[40px]">
+                          Access Course →
+                        </Link>
+                      ) : order.status === 'failed' && order.itemId ? (
+                        <Link
+                          href={`/checkout/${encodeURIComponent(order.itemId)}`}
+                          className="btn btn-primary btn-sm min-h-[40px]"
+                        >
+                          Retry Payment
+                        </Link>
+                      ) : null}
+                      <Link
+                        href={`/payment/status?txnid=${encodeURIComponent(order.txnid)}`}
+                        className="btn btn-ghost btn-sm min-h-[40px]"
+                      >
+                        Receipt &amp; Status
+                      </Link>
+                    </div>
                   </div>
                 </div>
 
@@ -302,6 +316,20 @@ export default async function OrdersPage({
             ))}
           </div>
         )}
+
+        {/* Refund Policy & Support Box */}
+        <section className="print:hidden no-print panel-card glass flex flex-col gap-2 text-xs" style={{ color: 'var(--text-muted)' }}>
+          <strong className="text-sm" style={{ color: 'var(--text-main)' }}>
+            Refunds, Payment Support &amp; Receipt Verification
+          </strong>
+          <p>
+            Need help with a pending PayU transaction, duplicate charge, or refund request? Share your Transaction ID (<code>JNV...</code>) via our{' '}
+            <Link href="/contact" className="underline" style={{ color: 'var(--cyan-text)' }}>
+              Contact Support
+            </Link>{' '}
+            page. Approved refunds are processed back to your original payment method and reflected automatically here.
+          </p>
+        </section>
       </div>
     </main>
   );

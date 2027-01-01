@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Loader2, Lock, ShieldCheck } from 'lucide-react';
+import { Loader2, Lock, ShieldCheck, Tag } from 'lucide-react';
 import { submitHiddenPayUForm } from './PayUCheckoutButton';
 
 interface PayUCheckoutCardProps {
@@ -27,6 +27,12 @@ const COUPON_ERROR_LABELS: Record<string, string> = {
   coupon_invalid_config: 'This coupon is temporarily unavailable.'
 };
 
+interface AppliedCouponState {
+  couponCode: string;
+  discountAmount: number;
+  finalAmount: number;
+}
+
 export function PayUCheckoutCard({
   itemId,
   itemTitle,
@@ -39,8 +45,58 @@ export function PayUCheckoutCard({
   const [email, setEmail] = useState(defaultEmail);
   const [phone, setPhone] = useState(defaultPhone);
   const [couponCode, setCouponCode] = useState('');
+  const [appliedCoupon, setAppliedCoupon] = useState<AppliedCouponState | null>(null);
+  const [couponLoading, setCouponLoading] = useState(false);
+  const [couponError, setCouponError] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+
+  const payableAmount = appliedCoupon ? appliedCoupon.finalAmount : Number(amount);
+
+  const handleApplyCoupon = async () => {
+    setCouponError('');
+    const clean = couponCode.trim().toUpperCase();
+    if (!clean) {
+      setCouponError('Enter a coupon code first.');
+      return;
+    }
+    setCouponLoading(true);
+    try {
+      const res = await fetch('/api/payu/coupon-preview', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          couponCode: clean,
+          items: [{ itemId, itemType: 'course', quantity: 1 }]
+        })
+      });
+      const json = (await res.json()) as {
+        ok?: boolean;
+        breakdown?: {
+          couponCode: string | null;
+          discountAmount: number;
+          finalAmount: number;
+        };
+        error?: string;
+      };
+      if (!res.ok || !json.ok || !json.breakdown || !json.breakdown.couponCode) {
+        setAppliedCoupon(null);
+        setCouponError(
+          json.error ? COUPON_ERROR_LABELS[json.error] || json.error : 'Invalid coupon code.'
+        );
+        return;
+      }
+      setAppliedCoupon({
+        couponCode: json.breakdown.couponCode,
+        discountAmount: json.breakdown.discountAmount,
+        finalAmount: json.breakdown.finalAmount
+      });
+    } catch {
+      setCouponError('Network error while checking coupon.');
+    } finally {
+      setCouponLoading(false);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -63,7 +119,7 @@ export function PayUCheckoutCard({
       return;
     }
 
-    const cleanCoupon = couponCode.trim().toUpperCase();
+    const cleanCoupon = appliedCoupon?.couponCode || couponCode.trim().toUpperCase();
 
     setLoading(true);
     try {
@@ -86,7 +142,7 @@ export function PayUCheckoutCard({
       };
 
       if (!res.ok || !json.ok || !json.actionUrl || !json.fields) {
-        const friendly = json.error ? (COUPON_ERROR_LABELS[json.error] || json.error) : '';
+        const friendly = json.error ? COUPON_ERROR_LABELS[json.error] || json.error : '';
         setError(friendly || 'Could not initiate PayU payment. Please try again.');
         setLoading(false);
         return;
@@ -101,22 +157,45 @@ export function PayUCheckoutCard({
 
   return (
     <form onSubmit={handleSubmit} className="panel-card glass" style={{ gap: 16 }}>
+      {/* Enterprise Stepper */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-3 text-[11px]" style={{ borderColor: 'var(--border-subtle)' }}>
+        <span className="font-bold" style={{ color: 'var(--cyan-text)' }}>
+          1. Course Selected → 2. Billing &amp; PayU → 3. Instant Access
+        </span>
+        <span className="inline-flex items-center gap-1 font-mono" style={{ color: 'var(--verified)' }}>
+          <ShieldCheck size={13} /> SHA-512
+        </span>
+      </div>
+
       <div
-        className="flex flex-wrap items-center justify-between gap-2 rounded-xl p-3"
+        className="flex flex-col gap-2 rounded-xl p-3.5"
         style={{ border: '1px solid var(--border)', background: 'rgba(255,255,255,0.02)' }}
       >
-        <div>
-          <span className="block text-[11px]" style={{ color: 'var(--text-muted)' }}>
-            Order Item
-          </span>
-          <strong className="text-sm">{itemTitle}</strong>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span className="block text-[11px]" style={{ color: 'var(--text-muted)' }}>
+              Order Item
+            </span>
+            <strong className="text-sm">{itemTitle}</strong>
+          </div>
+          <div className="text-right">
+            <span className="block text-[11px]" style={{ color: 'var(--text-muted)' }}>
+              Payable (INR)
+            </span>
+            <strong className="text-lg" style={{ color: 'var(--cyan-text)' }}>
+              ₹{payableAmount.toFixed(2)}
+            </strong>
+          </div>
         </div>
-        <div className="text-right">
-          <span className="block text-[11px]" style={{ color: 'var(--text-muted)' }}>
-            Total (INR)
-          </span>
-          <strong className="text-lg">₹{Number(amount).toFixed(2)}</strong>
-        </div>
+        {appliedCoupon ? (
+          <div
+            className="flex items-center justify-between border-t pt-2 text-xs font-semibold"
+            style={{ borderColor: 'var(--border-subtle)', color: 'var(--verified)' }}
+          >
+            <span>Coupon ({appliedCoupon.couponCode})</span>
+            <span>−₹{appliedCoupon.discountAmount.toFixed(2)}</span>
+          </div>
+        ) : null}
       </div>
 
       <div className="field">
@@ -168,20 +247,51 @@ export function PayUCheckoutCard({
 
       <div className="field">
         <label className="field-label" htmlFor="payu-coupon">
-          Coupon Code (optional)
+          Promo / Coupon Code (optional)
         </label>
-        <input
-          id="payu-coupon"
-          type="text"
-          autoComplete="off"
-          className="control-input min-h-[44px]"
-          placeholder="e.g., JNV50"
-          value={couponCode}
-          onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
-        />
-        <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
-          Discount is verified securely on the server at checkout.
-        </span>
+        <div className="flex gap-2">
+          <div className="relative flex-1">
+            <Tag
+              size={14}
+              className="absolute left-3 top-1/2 -translate-y-1/2"
+              style={{ color: 'var(--text-muted)' }}
+            />
+            <input
+              id="payu-coupon"
+              type="text"
+              autoComplete="off"
+              className="control-input min-h-[44px] pl-9 font-mono uppercase"
+              placeholder="e.g., JNV50"
+              value={couponCode}
+              onChange={(e) => {
+                setCouponCode(e.target.value.toUpperCase());
+                if (appliedCoupon) setAppliedCoupon(null);
+                if (couponError) setCouponError('');
+              }}
+            />
+          </div>
+          <button
+            type="button"
+            onClick={handleApplyCoupon}
+            disabled={couponLoading || !couponCode.trim()}
+            className="btn btn-ghost btn-sm min-h-[44px] shrink-0"
+          >
+            {couponLoading ? <Loader2 size={14} className="animate-spin" /> : 'Apply'}
+          </button>
+        </div>
+        {couponError ? (
+          <span className="text-[11px]" style={{ color: '#fca5a5' }}>
+            {couponError}
+          </span>
+        ) : appliedCoupon ? (
+          <span className="text-[11px] font-semibold" style={{ color: 'var(--verified)' }}>
+            Applied {appliedCoupon.couponCode}: saved ₹{appliedCoupon.discountAmount.toFixed(2)}
+          </span>
+        ) : (
+          <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+            Discount is verified securely on the server at checkout.
+          </span>
+        )}
       </div>
 
       {error && (
@@ -201,7 +311,7 @@ export function PayUCheckoutCard({
       <button
         type="submit"
         disabled={loading}
-        className="btn btn-primary min-h-[44px] w-full justify-center disabled:opacity-60"
+        className="btn btn-primary min-h-[46px] w-full justify-center disabled:opacity-60"
       >
         {loading ? (
           <>
@@ -211,12 +321,15 @@ export function PayUCheckoutCard({
         ) : (
           <>
             <Lock size={14} />
-            Pay ₹{Number(amount).toFixed(2)} Securely with PayU
+            Pay ₹{payableAmount.toFixed(2)} Securely with PayU
           </>
         )}
       </button>
 
-      <p className="inline-flex items-center justify-center gap-1.5 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+      <p
+        className="inline-flex items-center justify-center gap-1.5 text-[11px]"
+        style={{ color: 'var(--text-muted)' }}
+      >
         <ShieldCheck size={13} />
         SHA-512 verified · Server-authoritative INR pricing · jnvtimes.in
       </p>
