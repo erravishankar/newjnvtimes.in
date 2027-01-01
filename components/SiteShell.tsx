@@ -12,8 +12,10 @@ import {
   ChevronDown,
   Compass,
   GraduationCap,
+  HelpCircle,
   Home,
   LogIn,
+  Map,
   MapPin,
   Menu,
   Moon,
@@ -62,6 +64,8 @@ export function SiteShell({ children }: { children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [communityOpen, setCommunityOpen] = useState(false);
   const communityRef = useRef<HTMLDivElement>(null);
+  const [exploreOpen, setExploreOpen] = useState(false);
+  const exploreRef = useRef<HTMLDivElement>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [waDismissed, setWaDismissed] = useState(true);
   const [items, setItems] = useState<SavedBookmark[]>([]);
@@ -93,23 +97,28 @@ export function SiteShell({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [toggleLang]);
 
-  // Auto-close mobile drawer & Community dropdown on route navigation
+  // Auto-close mobile drawer & dropdowns on route navigation
   useEffect(() => {
     setMenuOpen(false);
     setCommunityOpen(false);
+    setExploreOpen(false);
   }, [pathname]);
 
-  // Close Community dropdown on outside click or Escape key
+  // Close Community & Explore dropdowns on outside click or Escape key
   useEffect(() => {
-    if (!communityOpen) return;
+    if (!communityOpen && !exploreOpen) return;
     const onMouseDown = (e: MouseEvent) => {
       if (communityRef.current && !communityRef.current.contains(e.target as Node)) {
         setCommunityOpen(false);
+      }
+      if (exploreRef.current && !exploreRef.current.contains(e.target as Node)) {
+        setExploreOpen(false);
       }
     };
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setCommunityOpen(false);
+        setExploreOpen(false);
       }
     };
     document.addEventListener('mousedown', onMouseDown);
@@ -118,7 +127,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
       document.removeEventListener('mousedown', onMouseDown);
       document.removeEventListener('keydown', onKeyDown);
     };
-  }, [communityOpen]);
+  }, [communityOpen, exploreOpen]);
 
   const toggleTheme = () => {
     const next = theme === 'dark' ? 'light' : 'dark';
@@ -188,17 +197,58 @@ export function SiteShell({ children }: { children: ReactNode }) {
     pathname.startsWith('/teacher') ||
     pathname.startsWith('/alumni');
 
+  const exploreItems = [
+    {
+      href: '/roadmap',
+      label: lang === 'hi' ? 'रोडमैप (Roadmaps)' : 'Roadmaps',
+      desc:
+        lang === 'hi'
+          ? 'परीक्षा-वार तैयारी रोडमैप'
+          : 'Exam-wise preparation roadmaps',
+      Icon: Map
+    },
+    {
+      href: '/directory',
+      label: t('nav.directory', 'Directory'),
+      desc:
+        lang === 'hi'
+          ? '652+ जेएनवी स्कूल और राज्य हब'
+          : '652+ JNV schools & state hubs',
+      Icon: Compass
+    },
+    {
+      href: '/updates',
+      label: t('nav.updates', 'Updates'),
+      desc:
+        lang === 'hi'
+          ? 'नवीनतम जेएनवीएसटी और एनवीएस सूचनाएं'
+          : 'Latest JNVST & NVS circulars',
+      Icon: Bell
+    },
+    {
+      href: '/faq',
+      label: t('nav.faq', 'FAQ'),
+      desc:
+        lang === 'hi'
+          ? 'प्रवेश और पोर्टल से जुड़े सामान्य प्रश्न'
+          : 'Common admissions & portal answers',
+      Icon: HelpCircle
+    }
+  ];
+
+  const isExploreActive =
+    pathname.startsWith('/roadmap') ||
+    pathname.startsWith('/directory') ||
+    pathname.startsWith('/updates') ||
+    pathname.startsWith('/faq');
+
   const desktopLinks = [
     { href: '/', label: t('nav.home', 'Home'), visibility: 'inline-flex' },
-    { href: '/roadmap', label: lang === 'hi' ? 'रोडमैप' : 'Roadmaps', visibility: 'inline-flex' },
     { href: '/courses', label: lang === 'hi' ? 'कोर्सेस' : 'Courses', visibility: 'inline-flex' },
     ...(user
       ? [{ href: '/orders', label: lang === 'hi' ? 'ऑर्डर्स' : 'Orders', visibility: 'inline-flex' }]
       : []),
-    { href: '/directory', label: t('nav.directory', 'Directory'), visibility: 'inline-flex' },
-    { href: '/updates', label: t('nav.updates', 'Updates'), visibility: 'hidden lg:inline-flex' },
-    { href: '/resources', label: t('nav.resources', 'Resources'), visibility: 'hidden lg:inline-flex' },
-    { href: '/faq', label: t('nav.faq', 'FAQ'), visibility: 'hidden xl:inline-flex' }
+    { href: '/resources', label: t('nav.resources', 'Resources'), visibility: 'hidden lg:inline-flex' }
   ];
 
   const mobileLinks = [
@@ -233,7 +283,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
           </Link>
 
           <nav className="hidden min-w-0 items-center gap-0.5 md:flex lg:gap-1" aria-label="Primary">
-            {desktopLinks.slice(0, 3).map((link) => {
+            {desktopLinks.slice(0, 2).map((link) => {
               const active = link.href === '/' ? pathname === '/' : pathname.startsWith(link.href);
               return (
                 <Link
@@ -330,7 +380,87 @@ export function SiteShell({ children }: { children: ReactNode }) {
               ) : null}
             </div>
 
-            {desktopLinks.slice(3).map((link) => {
+            {/* Explore Dropdown (Roadmap, Directory, Updates, FAQ) */}
+            <div
+              ref={exploreRef}
+              className="relative shrink-0"
+              onMouseEnter={() => setExploreOpen(true)}
+              onMouseLeave={() => setExploreOpen(false)}
+            >
+              <button
+                type="button"
+                onClick={() => setExploreOpen((v) => !v)}
+                aria-expanded={exploreOpen}
+                aria-haspopup="menu"
+                className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1.5 text-xs font-medium transition lg:px-3 lg:text-sm"
+                style={{
+                  background: isExploreActive || exploreOpen ? 'var(--cyan-soft)' : 'transparent',
+                  color: isExploreActive || exploreOpen ? 'var(--cyan-text)' : 'var(--text-muted)'
+                }}
+              >
+                <Compass size={14} className="hidden lg:inline" />
+                <span>{lang === 'hi' ? 'एक्सप्लोर' : 'Explore'}</span>
+                <ChevronDown
+                  size={14}
+                  className={`transition-transform duration-150 ${exploreOpen ? 'rotate-180' : ''}`}
+                />
+              </button>
+
+              {exploreOpen ? (
+                <div
+                  role="menu"
+                  aria-label="Explore JNV Times"
+                  className="absolute left-0 top-full z-50 pt-1.5"
+                >
+                  <div
+                    className="w-72 rounded-2xl border p-2 shadow-2xl backdrop-blur-xl"
+                    style={{
+                      background: 'var(--bg-modal)',
+                      borderColor: 'var(--border-glow)'
+                    }}
+                  >
+                    {exploreItems.map(({ href, label, desc, Icon }) => {
+                      const active = pathname.startsWith(href);
+                      return (
+                        <Link
+                          key={href}
+                          href={href}
+                          role="menuitem"
+                          onClick={() => setExploreOpen(false)}
+                          className="flex items-start gap-3 rounded-xl px-3 py-2.5 transition hover:brightness-110"
+                          style={{
+                            background: active ? 'var(--cyan-soft)' : 'transparent'
+                          }}
+                        >
+                          <span
+                            className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg"
+                            style={{
+                              background: active ? 'var(--cyan)' : 'var(--bg-chip)',
+                              color: active ? '#061018' : 'var(--cyan-text)'
+                            }}
+                          >
+                            <Icon size={16} />
+                          </span>
+                          <span className="min-w-0">
+                            <span
+                              className="block text-sm font-semibold"
+                              style={{ color: active ? 'var(--cyan-text)' : 'var(--text-main)' }}
+                            >
+                              {label}
+                            </span>
+                            <span className="block text-xs" style={{ color: 'var(--text-muted)' }}>
+                              {desc}
+                            </span>
+                          </span>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                </div>
+              ) : null}
+            </div>
+
+            {desktopLinks.slice(2).map((link) => {
               const active = link.href === '/' ? pathname === '/' : pathname.startsWith(link.href);
               return (
                 <Link
@@ -500,6 +630,43 @@ export function SiteShell({ children }: { children: ReactNode }) {
                 </Link>
               );
             })}
+
+            <div
+              className="mt-2 border-t pt-3"
+              style={{ borderColor: 'var(--border-subtle)' }}
+            >
+              <div
+                className="px-4 pb-1.5 text-[11px] font-bold uppercase tracking-wider"
+                style={{ color: 'var(--cyan-text)' }}
+              >
+                {lang === 'hi' ? 'एक्सप्लोर (Explore)' : 'Explore'}
+              </div>
+              <div className="flex flex-col gap-1">
+                {exploreItems.map(({ href, label, desc, Icon }) => {
+                  const active = pathname.startsWith(href);
+                  return (
+                    <Link
+                      key={href}
+                      href={href}
+                      onClick={() => setMenuOpen(false)}
+                      className="flex w-full items-center gap-3 rounded-xl px-4 py-3 transition"
+                      style={{
+                        background: active ? 'var(--cyan-soft)' : 'transparent',
+                        color: active ? 'var(--cyan-text)' : 'var(--text-main)'
+                      }}
+                    >
+                      <Icon size={18} style={{ color: 'var(--cyan-text)' }} className="shrink-0" />
+                      <span className="min-w-0">
+                        <span className="block text-sm font-semibold">{label}</span>
+                        <span className="block text-xs" style={{ color: 'var(--text-muted)' }}>
+                          {desc}
+                        </span>
+                      </span>
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
 
             <div
               className="mt-2 border-t pt-3"
