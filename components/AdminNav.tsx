@@ -2,8 +2,9 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { ArrowLeft, Menu, X } from 'lucide-react';
+import { usePathname, useRouter } from 'next/navigation';
+import { ArrowLeft, LayoutDashboard, LogOut, Menu, ShieldCheck, X } from 'lucide-react';
+import { signOutUser } from '../lib/auth';
 
 interface AdminNavGroup {
   label: string;
@@ -40,37 +41,73 @@ const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
 
 export function AdminNav() {
   const pathname = usePathname();
+  const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
 
   const isLinkActive = (href: string) =>
     pathname === href ||
-    pathname.startsWith(`${href}/`) ||
+    (href !== '/admin' && pathname.startsWith(`${href}/`)) ||
     (href === '/admin/payout-alerts' && pathname.startsWith('/admin/clawbacks'));
+
+  const handleSignOut = async () => {
+    setSigningOut(true);
+    try {
+      await signOutUser();
+      await fetch('/api/auth/session', { method: 'DELETE' }).catch(() => undefined);
+      router.replace('/admin/login');
+      router.refresh();
+    } finally {
+      setSigningOut(false);
+    }
+  };
 
   return (
     <header
-      className="no-print print:hidden border-b"
-      style={{ borderColor: 'var(--border-subtle)', background: 'rgba(9, 13, 22, 0.92)' }}
+      className="no-print print:hidden border-b backdrop-blur-xl"
+      style={{ borderColor: 'var(--border-subtle)', background: 'rgba(9, 13, 22, 0.94)' }}
     >
       <div className="container py-3 flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-3">
-            <Link href="/" className="btn btn-ghost btn-sm min-h-[40px]">
-              <ArrowLeft size={14} /> ← Back to Site
+          <div className="flex flex-wrap items-center gap-2">
+            <Link href="/" className="btn btn-ghost btn-sm min-h-[38px]">
+              <ArrowLeft size={14} /> Back to Site
             </Link>
-            <span className="badge badge-new text-[10px]">Admin Console</span>
+            <Link
+              href="/admin"
+              className={`btn btn-sm min-h-[38px] ${
+                pathname === '/admin' ? 'btn-primary' : 'btn-ghost'
+              }`}
+            >
+              <LayoutDashboard size={14} /> Overview
+            </Link>
+            <span className="badge badge-new hidden sm:inline-flex items-center gap-1 text-[10px]">
+              <ShieldCheck size={11} /> Enterprise Admin
+            </span>
           </div>
 
-          <button
-            type="button"
-            aria-expanded={mobileOpen}
-            aria-label="Toggle admin navigation menu"
-            onClick={() => setMobileOpen((prev) => !prev)}
-            className="btn btn-ghost btn-sm min-h-[40px] md:hidden"
-          >
-            {mobileOpen ? <X size={16} /> : <Menu size={16} />}
-            <span>Menu</span>
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleSignOut}
+              disabled={signingOut}
+              className="btn btn-ghost btn-sm min-h-[38px] text-xs"
+            >
+              <LogOut size={14} />
+              <span>{signingOut ? 'Signing out…' : 'Sign Out'}</span>
+            </button>
+
+            <button
+              type="button"
+              aria-expanded={mobileOpen}
+              aria-label="Toggle admin navigation menu"
+              onClick={() => setMobileOpen((prev) => !prev)}
+              className="btn btn-ghost btn-sm min-h-[38px] md:hidden"
+            >
+              {mobileOpen ? <X size={16} /> : <Menu size={16} />}
+              <span>Menu</span>
+            </button>
+          </div>
         </div>
 
         {/* Desktop grouped bar + mobile collapsible drawer / horizontal scroll */}
@@ -96,7 +133,7 @@ export function AdminNav() {
                       key={ln.href}
                       href={ln.href}
                       onClick={() => setMobileOpen(false)}
-                      className={`btn btn-sm min-h-[40px] whitespace-nowrap ${
+                      className={`btn btn-sm min-h-[38px] whitespace-nowrap ${
                         active ? 'btn-primary' : 'btn-ghost'
                       }`}
                     >
