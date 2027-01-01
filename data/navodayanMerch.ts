@@ -27,11 +27,19 @@ export const ALLOWED_MERCH_HOSTS = new Set([
   'amazon.in',
   'www.amazon.in',
   'amzn.to',
+  'amzn.in',
+  'www.amzn.in',
   'flipkart.com',
   'www.flipkart.com',
+  'dl.flipkart.com',
   'fkrt.it',
   'meesho.com',
-  'www.meesho.com'
+  'www.meesho.com',
+  'm.meesho.com',
+  'myntra.com',
+  'www.myntra.com',
+  'ajio.com',
+  'www.ajio.com'
 ]);
 
 export function isAllowedMerchAffiliateUrl(rawUrl: string): boolean {
@@ -42,6 +50,51 @@ export function isAllowedMerchAffiliateUrl(rawUrl: string): boolean {
     return ALLOWED_MERCH_HOSTS.has(host);
   } catch {
     return false;
+  }
+}
+
+/**
+ * Ensures outbound Amazon / Flipkart URLs carry the site owner's affiliate tag
+ * from server env (`AMAZON_ASSOCIATE_TAG` / `FLIPKART_AFFILIATE_ID`) whenever
+ * the URL does not already specify one. Shortlinks (`amzn.to`, `fkrt.it`) are
+ * preserved untouched because they embed the tag server-side.
+ */
+export function appendAffiliateTrackingTag(rawUrl: string): string {
+  try {
+    const parsed = new URL(rawUrl.trim());
+    const host = parsed.hostname.toLowerCase();
+
+    const amazonTag = (
+      process.env.AMAZON_ASSOCIATE_TAG ||
+      process.env.NEXT_PUBLIC_AMAZON_ASSOCIATE_TAG ||
+      ''
+    ).trim();
+    if (
+      amazonTag &&
+      (host === 'amazon.in' || host === 'www.amazon.in') &&
+      !parsed.searchParams.has('tag')
+    ) {
+      parsed.searchParams.set('tag', amazonTag);
+    }
+
+    const flipkartId = (
+      process.env.FLIPKART_AFFILIATE_ID ||
+      process.env.NEXT_PUBLIC_FLIPKART_AFFILIATE_ID ||
+      ''
+    ).trim();
+    if (
+      flipkartId &&
+      (host === 'flipkart.com' ||
+        host === 'www.flipkart.com' ||
+        host === 'dl.flipkart.com') &&
+      !parsed.searchParams.has('affid')
+    ) {
+      parsed.searchParams.set('affid', flipkartId);
+    }
+
+    return parsed.toString();
+  } catch {
+    return rawUrl.trim();
   }
 }
 

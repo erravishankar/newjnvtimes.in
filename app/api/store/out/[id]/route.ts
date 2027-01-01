@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import {
+  appendAffiliateTrackingTag,
   isAllowedMerchAffiliateUrl,
   NAVODAYAN_MERCH_SEED
 } from '../../../../../data/navodayanMerch';
@@ -60,5 +61,6 @@ export async function GET(_req: Request, { params }: { params: Params }) {
     }
   }
 
-  return NextResponse.redirect(affiliateUrl, 302);
+  const finalRedirectUrl = appendAffiliateTrackingTag(affiliateUrl);
+  return NextResponse.redirect(finalRedirectUrl, 302);
 }

@@ -49,6 +49,16 @@ export default async function AdminStorePage() {
   }
 
   const totalClicks = items.reduce((s, i) => s + i.clickCount, 0);
+  const amazonTag = (
+    process.env.AMAZON_ASSOCIATE_TAG ||
+    process.env.NEXT_PUBLIC_AMAZON_ASSOCIATE_TAG ||
+    ''
+  ).trim();
+  const flipkartId = (
+    process.env.FLIPKART_AFFILIATE_ID ||
+    process.env.NEXT_PUBLIC_FLIPKART_AFFILIATE_ID ||
+    ''
+  ).trim();
 
   return (
     <main className="page-shell">
@@ -60,6 +70,23 @@ export default async function AdminStorePage() {
             Manage Amazon, Flipkart, and Meesho affiliate products ({items.length} products · {totalClicks} tracked outbound clicks).
           </p>
         </header>
+
+        <section className="panel-card glass flex flex-col gap-2 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <strong className="text-sm">Affiliate Commission Tracking Status</strong>
+            <div className="flex flex-wrap gap-2">
+              <span className={`badge ${amazonTag ? 'badge-verified' : 'badge-amber'}`}>
+                Amazon Tag: {amazonTag ? amazonTag : 'Not Set (AMAZON_ASSOCIATE_TAG)'}
+              </span>
+              <span className={`badge ${flipkartId ? 'badge-verified' : 'badge-amber'}`}>
+                Flipkart ID: {flipkartId ? flipkartId : 'Not Set (FLIPKART_AFFILIATE_ID)'}
+              </span>
+            </div>
+          </div>
+          <p style={{ color: 'var(--text-muted)' }}>
+            All outbound clicks route through <code>/api/store/out/[id]</code>. Plain <code>amazon.in</code> and <code>flipkart.com</code> links are automatically tagged with your env IDs above; pre-tagged shortlinks (<code>amzn.to</code>, <code>fkrt.it</code>, Meesho supplier links) are preserved as-is.
+          </p>
+        </section>
 
         <AdminStoreClient items={items} />
       </div>
