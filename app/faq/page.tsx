@@ -34,11 +34,16 @@ export default function FaqPage() {
     }))
   };
 
+  const safeJsonLd = JSON.stringify(faqJsonLd)
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(/&/g, '\\u0026');
+
   return (
     <main className="page-shell">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd }}
       />
       <div className="container" style={{ maxWidth: 920 }}>
         <FaqClient />
