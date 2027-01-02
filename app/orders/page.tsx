@@ -41,6 +41,24 @@ function normalizeFilter(raw?: string): FilterKey {
   return 'all';
 }
 
+function toSafeIso(value: unknown): string {
+  if (!value) return '';
+  if (typeof value === 'string') return value;
+  if (value instanceof Date) return value.toISOString();
+  if (typeof value === 'object' && value !== null && 'toDate' in value) {
+    try {
+      const fn = (value as { toDate: () => Date }).toDate;
+      if (typeof fn === 'function') return fn().toISOString();
+    } catch {
+      return '';
+    }
+  }
+  if (typeof value === 'number' && Number.isFinite(value)) {
+    return new Date(value).toISOString();
+  }
+  return String(value);
+}
+
 export default async function OrdersPage({
   searchParams
 }: {
@@ -83,72 +101,81 @@ export default async function OrdersPage({
   const params = await searchParams;
   const activeFilter = normalizeFilter(params?.status);
 
-  const snap = await db
-    .collection('orders')
-    .where('buyerUserId', '==', uid)
-    .orderBy('createdAt', 'desc')
-    .limit(100)
-    .get();
+  let docs: Array<{ id: string; data: () => Record<string, unknown> | undefined }> = [];
+  let loadError = false;
 
-  const allOrders: BuyerOrderRow[] = snap.docs.map((doc) => {
-    const d = doc.data() || {};
-    const amount = Number(d.amount || 0);
-    const originalAmount = Number(d.originalAmount ?? amount);
-    const rawItems = Array.isArray(d.items) ? d.items : [];
-    const items: OrderLineItemSnapshot[] = rawItems
-      .filter((x) => x && typeof x === 'object')
-      .map((x) => {
-        const r = x as Record<string, unknown>;
-        const unitPrice = Number(r.unitPrice ?? r.price ?? 0);
-        const quantity = Math.max(1, Math.floor(Number(r.quantity || 1)));
-        const lineTotal = Number(r.lineTotal ?? unitPrice * quantity);
-        return {
-          itemId: String(r.itemId || ''),
-          itemType: r.itemType === 'product' ? 'product' : 'course',
-          title: String(r.title || r.itemId || 'Item'),
-          unitPrice: Number.isFinite(unitPrice) ? unitPrice : 0,
-          quantity,
-          lineTotal: Number.isFinite(lineTotal) ? lineTotal : 0
-        };
-      });
-
-    const addr = d.shippingAddress as Record<string, unknown> | undefined;
-    const shippingCityPin =
-      addr && typeof addr === 'object' && addr.city
-        ? `${String(addr.city)}${addr.pincode ? ` - ${String(addr.pincode)}` : ''}`
-        : null;
-
-    return {
-      txnid: doc.id,
-      payuMihpayid: String(d.payuMihpayid || ''),
-      itemId: String(d.itemId || ''),
-      itemTitle: String(d.itemTitle || d.itemId || 'JNV Times Order'),
-      items,
-      hasPhysicalItems: Boolean(d.hasPhysicalItems),
-      shippingCityPin,
-      originalAmount: Number.isFinite(originalAmount) ? originalAmount : amount,
-      amount: Number.isFinite(amount) ? amount : 0,
-      discountAmount: Number(d.discountAmount || 0),
-      refundedAmount: Number(d.refundedAmount || 0),
-      couponCode: typeof d.couponCode === 'string' && d.couponCode ? d.couponCode : null,
-      paymentMode: String(d.paymentMode || '—'),
-      status: normalizeStatus(d.status),
-      createdAt: String(d.createdAt || '—')
-    };
-  });
-
-  let paidCount = 0;
-  let totalSpent = 0;
-  let totalRefunded = 0;
-  for (const o of allOrders) {
-    if (o.status === 'paid' || o.status === 'partially_refunded') {
-      paidCount += 1;
-      totalSpent += o.amount;
-    }
-    if (o.refundedAmount > 0) {
-      totalRefunded += o.refundedAmount;
+  try {
+    // Primary indexed query
+    const snap = await db
+      .collection('orders')
+      .where('buyerUserId', '==', uid)
+      .orderBy('createdAt', 'desc')
+      .limit(100)
+      .get();
+    docs = snap.docs;
+  } catch {
+    try {
+      // Safe fallback when composite index (buyerUserId ASC, createdAt DESC) is missing/building
+      const fallbackSnap = await db
+        .collection('orders')
+        .where('buyerUserId', '==', uid)
+        .limit(100)
+        .get();
+      docs = fallbackSnap.docs;
+    } catch (err) {
+      console.error('[orders/page] Firestore query error:', err);
+      loadError = true;
     }
   }
+
+  const allOrders: BuyerOrderRow[] = docs
+    .map((doc) => {
+      const d = doc.data() || {};
+      const amount = Number(d.amount || 0);
+      const originalAmount = Number(d.originalAmount ?? amount);
+      const rawItems = Array.isArray(d.items) ? d.items : [];
+      const items: OrderLineItemSnapshot[] = rawItems
+        .filter((x) => x && typeof x === 'object')
+        .map((x) => {
+          const r = x as Record<string, unknown>;
+          const unitPrice = Number(r.unitPrice ?? r.price ?? 0);
+          const quantity = Math.max(1, Math.floor(Number(r.quantity || 1)));
+          const lineTotal = Number(r.lineTotal ?? unitPrice * quantity);
+          return {
+            itemId: String(r.itemId || ''),
+            itemType: r.itemType === 'product' ? 'product' : 'course',
+            title: String(r.title || r.itemId || 'Item'),
+            unitPrice: Number.isFinite(unitPrice) ? unitPrice : 0,
+            quantity,
+            lineTotal: Number.isFinite(lineTotal) ? lineTotal : 0
+          };
+        });
+
+      const addr = d.shippingAddress as Record<string, unknown> | undefined;
+      const shippingCityPin =
+        addr && typeof addr === 'object' && addr.city
+          ? `${String(addr.city)}${addr.pincode ? ` - ${String(addr.pincode)}` : ''}`
+          : null;
+
+      return {
+        txnid: doc.id,
+        payuMihpayid: String(d.payuMihpayid || ''),
+        itemId: String(d.itemId || ''),
+        itemTitle: String(d.itemTitle || d.itemId || 'JNV Times Order'),
+        items,
+        hasPhysicalItems: Boolean(d.hasPhysicalItems),
+        shippingCityPin,
+        originalAmount: Number.isFinite(originalAmount) ? originalAmount : amount,
+        amount: Number.isFinite(amount) ? amount : 0,
+        discountAmount: Number.isFinite(Number(d.discountAmount)) ? Number(d.discountAmount) : 0,
+        refundedAmount: Number.isFinite(Number(d.refundedAmount)) ? Number(d.refundedAmount) : 0,
+        couponCode: typeof d.couponCode === 'string' && d.couponCode ? d.couponCode : null,
+        paymentMode: String(d.paymentMode || '—'),
+        status: normalizeStatus(d.status),
+        createdAt: toSafeIso(d.createdAt)
+      };
+    })
+    .sort((a, b) => Date.parse(b.createdAt || '0') - Date.parse(a.createdAt || '0'));
 
   return (
     <main className="page-shell">
@@ -161,41 +188,18 @@ export default async function OrdersPage({
           </p>
         </header>
 
-        {/* Summary KPI Row */}
-        <section className="print:hidden no-print grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="panel-card glass">
-            <div className="text-xs uppercase" style={{ color: 'var(--text-muted)' }}>
-              Total Orders
-            </div>
-            <div className="mt-1 text-2xl font-extrabold">{allOrders.length}</div>
-          </div>
-          <div className="panel-card glass">
-            <div className="text-xs uppercase" style={{ color: 'var(--text-muted)' }}>
-              Paid Orders
-            </div>
-            <div className="mt-1 text-2xl font-extrabold" style={{ color: 'var(--verified)' }}>
-              {paidCount}
-            </div>
-          </div>
-          <div className="panel-card glass">
-            <div className="text-xs uppercase" style={{ color: 'var(--text-muted)' }}>
-              Total Spent
-            </div>
-            <div className="mt-1 text-2xl font-extrabold" style={{ color: 'var(--cyan-text)' }}>
-              ₹{totalSpent.toFixed(2)}
-            </div>
-          </div>
-          <div className="panel-card glass">
-            <div className="text-xs uppercase" style={{ color: 'var(--text-muted)' }}>
-              Refunded Amount
-            </div>
-            <div className="mt-1 text-2xl font-extrabold" style={{ color: '#FFB020' }}>
-              ₹{totalRefunded.toFixed(2)}
-            </div>
-          </div>
-        </section>
-
-        <OrdersClient orders={allOrders} initialFilter={activeFilter} />
+        {loadError ? (
+          <section className="panel-card glass flex flex-col gap-2">
+            <h2 className="text-base font-bold" style={{ color: '#FFB020' }}>
+              Orders temporarily unavailable
+            </h2>
+            <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+              We could not load your order list right now. Please refresh in a few seconds.
+            </p>
+          </section>
+        ) : (
+          <OrdersClient orders={allOrders} initialFilter={activeFilter} />
+        )}
       </div>
     </main>
   );
