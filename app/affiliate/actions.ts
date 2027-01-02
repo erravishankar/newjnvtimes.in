@@ -3,6 +3,16 @@
 import { cookies } from 'next/headers';
 import { revalidatePath } from 'next/cache';
 import { getAdminAuth, getAdminDb } from '../../lib/firebase-admin';
+import {
+  BANK_ACCOUNT_REGEX,
+  IFSC_REGEX,
+  PAN_REGEX,
+  UPI_REGEX,
+  hashPayoutRef,
+  maskAccountNumber,
+  maskPan,
+  maskUpiId
+} from '../../lib/payout-mask';
 
 const REF_CODE_RE = /^[A-Z0-9]{4,16}$/;
 const ALLOWED_CHANNELS = new Set([
@@ -198,4 +208,115 @@ export async function submitAffiliateApplicationAction(
       httpStatus: 503
     };
   }
+}
+
+export interface UpdateAffiliatePayoutInput {
+  payoutMethod: 'upi' | 'bank';
+  accountHolderName: string;
+  upiId?: string;
+  accountNumber?: string;
+  ifsc?: string;
+  panNumber?: string;
+}
+
+export type UpdateAffiliatePayoutResult =
+  | { ok: true; payoutMethod: 'upi' | 'bank'; payoutRefMasked: string; ifsc: string | null }
+  | { ok: false; error: string };
+
+export async function updateAffiliatePayoutMethodAction(
+  input: UpdateAffiliatePayoutInput
+): Promise<UpdateAffiliatePayoutResult> {
+  const jar = await cookies();
+  const sessionCookie = jar.get('__session')?.value || '';
+  if (!sessionCookie) {
+    return { ok: false, error: 'Please sign in again to update payout details.' };
+  }
+
+  const adminAuth = await getAdminAuth();
+  const db = await getAdminDb();
+  if (!adminAuth || !db) {
+    return { ok: false, error: 'Server configuration unavailable. Please try again.' };
+  }
+
+  let uid = '';
+  try {
+    const decoded = await adminAuth.verifySessionCookie(sessionCookie, true);
+    uid = decoded.uid;
+  } catch {
+    return { ok: false, error: 'Session expired. Please sign in again.' };
+  }
+
+  const accountHolderName = String(input.accountHolderName || '').trim().slice(0, 80);
+  if (accountHolderName.length < 2) {
+    return { ok: false, error: 'Account holder name must be at least 2 characters.' };
+  }
+
+  let payoutRefMasked = '';
+  let payoutRefHash = '';
+  let ifsc: string | null = null;
+
+  if (input.payoutMethod === 'upi') {
+    const upi = String(input.upiId || '').trim();
+    if (!UPI_REGEX.test(upi)) {
+      return { ok: false, error: 'Please enter a valid UPI ID (e.g., name@okicici).' };
+    }
+    payoutRefMasked = maskUpiId(upi);
+    payoutRefHash = hashPayoutRef(upi);
+  } else {
+    const acc = String(input.accountNumber || '').replace(/\s+/g, '');
+    const cleanedIfsc = String(input.ifsc || '').trim().toUpperCase();
+    if (!BANK_ACCOUNT_REGEX.test(acc)) {
+      return { ok: false, error: 'Bank account number must be 9 to 18 digits.' };
+    }
+    if (!IFSC_REGEX.test(cleanedIfsc)) {
+      return { ok: false, error: 'IFSC code must be 11 characters (e.g., SBIN0001234).' };
+    }
+    payoutRefMasked = maskAccountNumber(acc);
+    payoutRefHash = hashPayoutRef(`${acc}:${cleanedIfsc}`);
+    ifsc = cleanedIfsc;
+  }
+
+  const rawPan = String(input.panNumber || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+  let panMasked: string | undefined;
+  let panHash: string | undefined;
+  if (rawPan) {
+    if (!PAN_REGEX.test(rawPan)) {
+      return { ok: false, error: 'PAN must be 10 characters (e.g., ABCDE1234F).' };
+    }
+    panMasked = maskPan(rawPan);
+    panHash = hashPayoutRef(rawPan);
+  }
+
+  const affSnap = await db.collection('affiliates').where('userId', '==', uid).limit(1).get();
+  if (affSnap.empty) {
+    return { ok: false, error: 'Approved affiliate profile not found.' };
+  }
+
+  const affDocId = affSnap.docs[0].id;
+  const nowIso = new Date().toISOString();
+  const updatePayload: Record<string, unknown> = {
+    payoutMethod: input.payoutMethod,
+    accountHolderName,
+    payoutRefMasked,
+    upiOrPayoutRefMasked: payoutRefMasked,
+    payoutRefHash,
+    ifsc,
+    updatedAt: nowIso
+  };
+  if (panMasked && panHash) {
+    updatePayload.panMasked = panMasked;
+    updatePayload.panHash = panHash;
+    updatePayload.kycTier = 'pan_verified_format';
+  }
+
+  await db.collection('affiliates').doc(affDocId).set(updatePayload, { merge: true });
+  revalidatePath('/affiliate');
+  revalidatePath('/affiliate/dashboard');
+
+  return {
+    ok: true,
+    payoutMethod: input.payoutMethod,
+    payoutRefMasked,
+    ifsc
+  };
 }

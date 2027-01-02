@@ -4,8 +4,9 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { CheckCircle2, Clock, Handshake, XCircle } from 'lucide-react';
 import { getAdminAuth, getAdminDb } from '../../lib/firebase-admin';
-import { AffiliateApplyForm } from '../../components/AffiliateApplyForm';
+import { AffiliateOnboardingForm } from '../../components/AffiliateOnboardingForm';
 import { AffiliateLinkGenerator } from '../../components/AffiliateLinkGenerator';
+import { AffiliatePayoutSettingsCard } from '../../components/AffiliatePayoutSettingsCard';
 import { AffiliateWithdrawCard } from '../../components/AffiliateWithdrawCard';
 import { CopyTextButton } from '../../components/CopyTextButton';
 import { ALL_COURSES_CATALOG } from '../../data/courses-catalog';
@@ -127,7 +128,23 @@ export default async function AffiliatePage() {
               </div>
             </section>
           ) : (
-            <AffiliateApplyForm />
+            <AffiliateOnboardingForm
+              initialStatus={
+                appData
+                  ? {
+                      status: String(appData.status || 'pending_review'),
+                      requestedCode:
+                        typeof appData.requestedCode === 'string' ? appData.requestedCode : null,
+                      rejectionReasonCode:
+                        typeof appData.rejectionReasonCode === 'string'
+                          ? appData.rejectionReasonCode
+                          : null,
+                      rejectionReason:
+                        typeof appData.rejectionReason === 'string' ? appData.rejectionReason : null
+                    }
+                  : null
+              }
+            />
           )}
         </div>
       </main>
@@ -296,6 +313,20 @@ export default async function AffiliatePage() {
             </div>
           </div>
         </section>
+
+        <AffiliatePayoutSettingsCard
+          payoutMethod={String(affData?.payoutMethod || 'upi')}
+          payoutRefMasked={payoutRefMasked}
+          ifsc={typeof affData?.ifsc === 'string' ? affData.ifsc : null}
+          accountHolderName={
+            typeof affData?.accountHolderName === 'string'
+              ? affData.accountHolderName
+              : typeof affData?.applicantName === 'string'
+                ? affData.applicantName
+                : null
+          }
+          panMasked={typeof affData?.panMasked === 'string' ? affData.panMasked : null}
+        />
 
         <AffiliateWithdrawCard
           affiliateId={affDoc.id}

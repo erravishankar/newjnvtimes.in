@@ -130,6 +130,14 @@ export async function approveAffiliateApplication(
     const payoutRefHash = String(appData.payoutRefHash || '');
     const payoutMethod = appData.payoutMethod === 'bank' ? 'bank' : 'upi';
     const ifsc = typeof appData.ifsc === 'string' && appData.ifsc.trim() ? appData.ifsc.trim().toUpperCase() : null;
+    const applicantName = typeof appData.applicantName === 'string' ? appData.applicantName : '';
+    const accountHolderName =
+      typeof appData.accountHolderName === 'string' ? appData.accountHolderName : applicantName;
+    const channelType = typeof appData.channelType === 'string' ? appData.channelType : '';
+    const promotionUrl = typeof appData.promotionUrl === 'string' ? appData.promotionUrl : '';
+    const cityState = typeof appData.cityState === 'string' ? appData.cityState : '';
+    const panMasked = typeof appData.panMasked === 'string' ? appData.panMasked : null;
+    const kycTier = typeof appData.kycTier === 'string' ? appData.kycTier : 'standard';
 
     // Lock code document atomically for uniqueness
     tx.set(
@@ -151,6 +159,13 @@ export async function approveAffiliateApplication(
         userId: appUserId,
         code,
         status: 'active',
+        applicantName,
+        accountHolderName,
+        channelType,
+        promotionUrl,
+        cityState,
+        panMasked,
+        kycTier,
         commissionRate,
         commissionRatePct: Number((commissionRate * 100).toFixed(2)),
         payoutMethod,
