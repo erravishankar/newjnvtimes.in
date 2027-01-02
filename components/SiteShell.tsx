@@ -31,6 +31,7 @@ import { useAuth } from './AuthProvider';
 import { useCart } from './CartProvider';
 import { CartDrawer } from './CartDrawer';
 import { Footer } from './Footer';
+import { ProfileCompletenessToast } from './ProfileCompletenessToast';
 
 export interface SavedBookmark {
   id: string;
@@ -833,6 +834,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
           </aside>
         </div>
       ) : null}
+      <ProfileCompletenessToast />
     </BookmarkContext.Provider>
   );
 }

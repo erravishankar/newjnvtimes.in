@@ -23,6 +23,9 @@ export function LoginClient({ nextPath }: { nextPath: string }) {
   const [tab, setTab] = useState<'signin' | 'signup'>('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [fullName, setFullName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [purpose, setPurpose] = useState<'student' | 'affiliate' | 'alumni' | 'teacher'>('student');
   const [error, setError] = useState('');
   const [info, setInfo] = useState('');
   const [busy, setBusy] = useState(false);
@@ -72,12 +75,36 @@ export function LoginClient({ nextPath }: { nextPath: string }) {
     e.preventDefault();
     setError('');
     setInfo('');
+    const cleanDigits = phone.replace(/\D/g, '').slice(-10);
+    if (tab === 'signup' && phone.trim() && !/^[6-9]\d{9}$/.test(cleanDigits)) {
+      setError(
+        isHi
+          ? 'कृपया 10-अंकीय मान्य भारतीय मोबाइल नंबर दर्ज करें।'
+          : 'Please enter a valid 10-digit Indian mobile number.'
+      );
+      return;
+    }
     setBusy(true);
     try {
       const cred =
         tab === 'signup'
           ? await signUpWithEmail(email, password)
           : await signInWithEmail(email, password);
+      if (tab === 'signup' && cleanDigits) {
+        const idToken = await cred.user.getIdToken();
+        await fetch('/api/whatsapp/welcome', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${idToken}`
+          },
+          body: JSON.stringify({
+            phone: cleanDigits,
+            displayName: fullName.trim() || undefined,
+            purpose
+          })
+        }).catch(() => undefined);
+      }
       await syncSessionAndRedirect(() => cred.user.getIdToken());
     } catch (err) {
       setError(formatAuthError(err, lang));
@@ -212,6 +239,41 @@ export function LoginClient({ nextPath }: { nextPath: string }) {
       </div>
 
       <form onSubmit={onSubmit} className="flex flex-col gap-3">
+        {tab === 'signup' ? (
+          <>
+            <input
+              type="text"
+              className="control-input min-h-[44px]"
+              placeholder={isHi ? 'पूरा नाम (वैकल्पिक)' : 'Full Name (optional)'}
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+            />
+            <input
+              type="tel"
+              className="control-input min-h-[44px] font-mono"
+              placeholder={
+                isHi
+                  ? 'WhatsApp / मोबाइल नंबर (10 अंक, वैकल्पिक)'
+                  : 'WhatsApp / Mobile (10 digits, optional)'
+              }
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+            />
+            <select
+              value={purpose}
+              onChange={(e) =>
+                setPurpose(e.target.value as 'student' | 'affiliate' | 'alumni' | 'teacher')
+              }
+              className="control-input min-h-[44px]"
+              aria-label={isHi ? 'उद्देश्य चुनें' : 'Select your purpose'}
+            >
+              <option value="student">{isHi ? 'उद्देश्य: छात्र / परीक्षा तैयारी' : 'Purpose: Student / Exam Prep'}</option>
+              <option value="affiliate">{isHi ? 'उद्देश्य: एफिलिएट पार्टनर' : 'Purpose: Affiliate Partner'}</option>
+              <option value="alumni">{isHi ? 'उद्देश्य: JNV पूर्व छात्र' : 'Purpose: JNV Alumni'}</option>
+              <option value="teacher">{isHi ? 'उद्देश्य: शिक्षक' : 'Purpose: Teacher'}</option>
+            </select>
+          </>
+        ) : null}
         <input
           type="email"
           className="control-input min-h-[44px]"

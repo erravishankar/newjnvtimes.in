@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getAdminAuth } from '../../../../lib/firebase-admin';
+import { getAdminAuth, getAdminDb } from '../../../../lib/firebase-admin';
 
 export const dynamic = 'force-dynamic';
 
@@ -25,10 +25,44 @@ export async function POST(req: Request) {
   }
 
   try {
-    await adminAuth.verifyIdToken(idToken);
+    const decoded = (await adminAuth.verifyIdToken(idToken)) as {
+      uid: string;
+      email?: string;
+      name?: string;
+    };
     const sessionCookie = await adminAuth.createSessionCookie(idToken, {
       expiresIn: SESSION_MAX_AGE_MS
     });
+
+    // Non-fatal user profile bootstrap for onboarding completeness & weekly reminders
+    try {
+      const db = await getAdminDb();
+      if (db && decoded.uid) {
+        const userRef = db.collection('users').doc(decoded.uid);
+        const snap = await userRef.get();
+        const nowIso = new Date().toISOString();
+        const existing = snap.exists ? snap.data() || {} : {};
+        await userRef.set(
+          {
+            uid: decoded.uid,
+            email: typeof decoded.email === 'string' ? decoded.email : existing.email || null,
+            displayName:
+              existing.displayName ||
+              (typeof decoded.name === 'string' && decoded.name.trim() ? decoded.name.trim() : null),
+            emailRemindersOptIn:
+              typeof existing.emailRemindersOptIn === 'boolean'
+                ? existing.emailRemindersOptIn
+                : true,
+            createdAt: existing.createdAt || nowIso,
+            lastLoginAt: nowIso,
+            updatedAt: nowIso
+          },
+          { merge: true }
+        );
+      }
+    } catch {
+      // Non-fatal
+    }
     const res = NextResponse.json(
       { ok: true },
       { status: 200, headers: { 'Cache-Control': 'no-store' } }
