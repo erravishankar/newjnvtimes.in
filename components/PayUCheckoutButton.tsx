@@ -17,9 +17,24 @@ interface PayUCheckoutButtonProps {
 }
 
 export function submitHiddenPayUForm(actionUrl: string, fields: Record<string, string>) {
+  // Defensive sanitization against Markdown-wrapped or relative URLs
+  let safeUrl = String(actionUrl || '').trim().replace(/^['"]|['"]$/g, '');
+  const mdMatch = safeUrl.match(/\((https:\/\/(?:secure|test)\.payu\.in\/_payment[^)\s]*)\)/i);
+  if (mdMatch && mdMatch[1]) {
+    safeUrl = mdMatch[1].trim();
+  } else {
+    const plainMatch = safeUrl.match(/https:\/\/(?:secure|test)\.payu\.in\/_payment/i);
+    if (plainMatch && plainMatch[0]) {
+      safeUrl = plainMatch[0].trim();
+    }
+  }
+  if (!/^https:\/\/(?:secure|test)\.payu\.in\//i.test(safeUrl)) {
+    safeUrl = 'https://secure.payu.in/_payment';
+  }
+
   const form = document.createElement('form');
   form.method = 'POST';
-  form.action = actionUrl;
+  form.action = safeUrl;
   form.style.display = 'none';
 
   for (const [key, value] of Object.entries(fields)) {

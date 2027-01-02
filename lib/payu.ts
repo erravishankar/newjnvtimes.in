@@ -17,11 +17,38 @@ export interface PayUConfig {
   siteUrl: string;
 }
 
+/**
+ * Defensively normalize PAYU_BASE_URL even if accidentally pasted as a
+ * Markdown link `[url](url)` or wrapped in quotes/whitespace in env vars.
+ */
+export function normalizePayUBaseUrl(raw?: string): string {
+  const input = String(raw || '').trim().replace(/^['"]|['"]$/g, '');
+  if (!input) return DEFAULT_PAYU_BASE_URL;
+
+  // Handle accidental Markdown link format: [label](https://secure.payu.in/_payment)
+  const mdMatch = input.match(/\((https:\/\/(?:secure|test)\.payu\.in\/_payment[^)\s]*)\)/i);
+  if (mdMatch && mdMatch[1]) {
+    return mdMatch[1].trim();
+  }
+
+  // Handle any plain URL embedded in string
+  const urlMatch = input.match(/https:\/\/(?:secure|test)\.payu\.in\/_payment/i);
+  if (urlMatch && urlMatch[0]) {
+    return urlMatch[0].trim();
+  }
+
+  if (/^https:\/\/(?:secure|test)\.payu\.in\//i.test(input)) {
+    return input;
+  }
+
+  return DEFAULT_PAYU_BASE_URL;
+}
+
 export function getPayUConfig(): PayUConfig | null {
-  const key = (process.env.PAYU_MERCHANT_KEY || '').trim();
-  const salt = (process.env.PAYU_MERCHANT_SALT || '').trim();
+  const key = (process.env.PAYU_MERCHANT_KEY || '').trim().replace(/^['"]|['"]$/g, '');
+  const salt = (process.env.PAYU_MERCHANT_SALT || '').trim().replace(/^['"]|['"]$/g, '');
   if (!key || !salt) return null;
-  const rawBase = (process.env.PAYU_BASE_URL || DEFAULT_PAYU_BASE_URL).trim();
+  const baseUrl = normalizePayUBaseUrl(process.env.PAYU_BASE_URL);
   const rawSite = (process.env.NEXT_PUBLIC_SITE_URL || CANONICAL_SITE_URL).trim();
   const siteUrl = rawSite.startsWith('https://jnvtimes.in')
     ? rawSite.replace(/\/+$/, '')
@@ -29,7 +56,7 @@ export function getPayUConfig(): PayUConfig | null {
   return {
     key,
     salt,
-    baseUrl: rawBase || DEFAULT_PAYU_BASE_URL,
+    baseUrl,
     siteUrl
   };
 }
