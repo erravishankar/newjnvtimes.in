@@ -8,9 +8,17 @@ export interface RoadmapAffiliateBook {
   flipkartHref: string;
 }
 
+export interface RoadmapTeacherSite {
+  name: string;
+  type: 'Official Site' | 'YouTube Channel' | 'Online Coaching' | 'Top Educator';
+  subjectFocus: string;
+  url: string;
+}
+
 export interface RoadmapRecommendations {
   courses: CourseItem[];
   affiliateBooks: RoadmapAffiliateBook[];
+  teachersAndSites: RoadmapTeacherSite[];
 }
 
 function makeBook(title: string, subtitle: string, query: string): RoadmapAffiliateBook {
@@ -134,5 +142,90 @@ export function getRoadmapRecommendations(exam: ExamRoadmapItem): RoadmapRecomme
     );
   }
 
-  return { courses, affiliateBooks };
+  const teachersAndSites: RoadmapTeacherSite[] = [];
+  if (slug.includes('jnvst')) {
+    teachersAndSites.push(
+      { name: 'Navodaya Vidyalaya Samiti (Official)', type: 'Official Site', subjectFocus: 'Prospectus, Admit Card & Results', url: 'https://navodaya.gov.in' },
+      { name: 'All Rounder BSS', type: 'YouTube Channel', subjectFocus: 'JNVST Mental Ability & Maths', url: 'https://www.youtube.com/results?search_query=All+Rounder+BSS+JNVST' },
+      { name: 'DronSchool', type: 'Online Coaching', subjectFocus: 'JNVST Class 6 & 9 Mock Prep', url: 'https://www.youtube.com/results?search_query=DronSchool+JNVST' },
+      { name: 'Magnet Brains (NCERT)', type: 'YouTube Channel', subjectFocus: 'Free Class 5–8 NCERT Foundation', url: 'https://www.youtube.com/results?search_query=Magnet+Brains+NCERT+Maths' }
+    );
+  } else if (exam.category === 'School Entrance') {
+    const official = slug.includes('sainik')
+      ? { name: 'NTA AISSEE (Official)', url: 'https://exams.nta.ac.in/AISSEE/' }
+      : slug.includes('rms')
+        ? { name: 'Rashtriya Military School (Official)', url: 'https://www.rashtriyamilitaryschools.edu.in' }
+        : { name: 'BHU CHS Portal (Official)', url: 'https://bhuonline.in' };
+    teachersAndSites.push(
+      { name: official.name, type: 'Official Site', subjectFocus: 'Official Notices, Syllabus & Forms', url: official.url },
+      { name: 'All Rounder BSS', type: 'YouTube Channel', subjectFocus: 'Sainik / RMS / CHS Entrance', url: `https://www.youtube.com/results?search_query=All+Rounder+BSS+${encodeURIComponent(exam.name)}` },
+      { name: 'Adda247 School Prep', type: 'Online Coaching', subjectFocus: 'Maths, Reasoning & GK Live Classes', url: `https://www.youtube.com/results?search_query=Adda247+${encodeURIComponent(exam.name)}` },
+      { name: 'DronSchool', type: 'Top Educator', subjectFocus: 'School Entrance PYQ Strategy', url: `https://www.youtube.com/results?search_query=DronSchool+${encodeURIComponent(exam.name)}` }
+    );
+  } else if (exam.category === 'SSC & Railways') {
+    const isRail = slug.includes('rrb');
+    teachersAndSites.push(
+      {
+        name: isRail ? 'Indian Railways RRB (Official)' : 'Staff Selection Commission (Official)',
+        type: 'Official Site',
+        subjectFocus: 'Official Notifications & Answer Keys',
+        url: isRail ? 'https://indianrailways.gov.in' : 'https://ssc.gov.in'
+      },
+      { name: 'Gagan Pratap / Abhinay Maths', type: 'Top Educator', subjectFocus: 'Quantitative Aptitude & Shortcuts', url: 'https://www.youtube.com/results?search_query=Gagan+Pratap+Maths+SSC' },
+      { name: 'Neetu Singh (KD Campus)', type: 'Top Educator', subjectFocus: 'English Grammar & Vocab', url: 'https://www.youtube.com/results?search_query=Neetu+Singh+English+SSC' },
+      { name: 'Parmar SSC & Khan GS', type: 'YouTube Channel', subjectFocus: 'Static GK, Science & Current Affairs', url: 'https://www.youtube.com/results?search_query=Parmar+SSC+GK' }
+    );
+  } else if (exam.category === 'Banking & Insurance') {
+    const official = slug.includes('sbi')
+      ? { name: 'SBI Careers (Official)', url: 'https://sbi.co.in/web/careers' }
+      : slug.includes('rbi')
+        ? { name: 'RBI Opportunities (Official)', url: 'https://opportunities.rbi.org.in' }
+        : slug.includes('lic')
+          ? { name: 'LIC India Careers (Official)', url: 'https://licindia.in' }
+          : { name: 'IBPS Official Portal', url: 'https://www.ibps.in' };
+    teachersAndSites.push(
+      { name: official.name, type: 'Official Site', subjectFocus: 'Exam Calendar, Forms & Cut-offs', url: official.url },
+      { name: 'Ankush Lamba (Banking Chronicle)', type: 'Top Educator', subjectFocus: 'Puzzles & Seating Arrangement', url: 'https://www.youtube.com/results?search_query=Ankush+Lamba+Banking+Chronicle' },
+      { name: 'Ashish Arora (Studified)', type: 'Top Educator', subjectFocus: 'DI, Arithmetic & Speed Maths', url: 'https://www.youtube.com/results?search_query=Ashish+Arora+Studified+Quant' },
+      { name: 'Nimisha Bansal', type: 'YouTube Channel', subjectFocus: 'Banking English & RC Mastery', url: 'https://www.youtube.com/results?search_query=Nimisha+Bansal+English' }
+    );
+  } else if (exam.category === 'Teaching & State') {
+    const official = slug.includes('ctet')
+      ? { name: 'CTET Official (CBSE)', url: 'https://ctet.nic.in' }
+      : slug.includes('uppsc')
+        ? { name: 'UPPSC Official Portal', url: 'https://uppsc.up.nic.in' }
+        : { name: 'BPSC Official Portal', url: 'https://www.bpsc.bih.nic.in' };
+    teachersAndSites.push(
+      { name: official.name, type: 'Official Site', subjectFocus: 'Official Syllabus, Admit Card & Merit', url: official.url },
+      { name: "Let's LEARN (Himanshi Singh)", type: 'Top Educator', subjectFocus: 'CDP, Pedagogy & Teaching Exams', url: 'https://www.youtube.com/results?search_query=Lets+LEARN+Himanshi+Singh+CTET' },
+      { name: 'Sachin Academy', type: 'Online Coaching', subjectFocus: 'CTET / STET / BPSC TRE Classes', url: 'https://www.youtube.com/results?search_query=Sachin+Academy+BPSC+TRE+CTET' },
+      { name: 'Khan GS / BPSC Wallah', type: 'YouTube Channel', subjectFocus: 'Bihar Special GK, History & GS', url: 'https://www.youtube.com/results?search_query=Khan+GS+Research+Centre+BPSC' }
+    );
+  } else if (exam.category === 'UPSC & Defence') {
+    const official = slug.includes('afcat')
+      ? { name: 'AFCAT CDAC (Official)', url: 'https://afcat.cdac.in' }
+      : slug.includes('agniveer')
+        ? { name: 'Join Indian Army (Official)', url: 'https://joinindianarmy.nic.in' }
+        : { name: 'UPSC Official Portal', url: 'https://upsc.gov.in' };
+    teachersAndSites.push(
+      { name: official.name, type: 'Official Site', subjectFocus: 'Notifications, PYQs & Final Lists', url: official.url },
+      { name: 'Drishti IAS (Vikas Divyakirti)', type: 'Online Coaching', subjectFocus: 'GS, Ethics, Essay & Hindi Medium', url: 'https://www.drishtiias.com' },
+      { name: 'StudyIQ IAS / Vision IAS', type: 'YouTube Channel', subjectFocus: 'Daily Current Affairs & Editorial', url: 'https://www.youtube.com/results?search_query=StudyIQ+IAS+Current+Affairs' },
+      { name: 'Defence Wallah / CDS Journey', type: 'Top Educator', subjectFocus: 'NDA, CDS, AFCAT & SSB Strategy', url: 'https://www.youtube.com/results?search_query=Defence+Wallah+NDA+CDS' }
+    );
+  } else {
+    const official = slug.includes('neet')
+      ? { name: 'NTA NEET UG (Official)', url: 'https://exams.nta.ac.in/NEET/' }
+      : slug.includes('cuet')
+        ? { name: 'NTA CUET UG (Official)', url: 'https://exams.nta.ac.in/CUET-UG/' }
+        : { name: 'NTA JEE Main (Official)', url: 'https://jeemain.nta.ac.in' };
+    teachersAndSites.push(
+      { name: official.name, type: 'Official Site', subjectFocus: 'Official Information Bulletin & Score', url: official.url },
+      { name: 'Physics Wallah (Alakh Pandey)', type: 'Online Coaching', subjectFocus: 'Physics, Chemistry, Maths & Bio', url: 'https://www.pw.live' },
+      { name: 'Mohit Tyagi (Competishun)', type: 'Top Educator', subjectFocus: 'JEE Advanced Maths, Phy & Chem', url: 'https://www.youtube.com/results?search_query=Mohit+Tyagi+Competishun+JEE' },
+      { name: 'Garima Goel / Biology at Ease', type: 'YouTube Channel', subjectFocus: 'NCERT Biology Line-by-Line Revision', url: 'https://www.youtube.com/results?search_query=Garima+Goel+Biology+NEET' }
+    );
+  }
+
+  return { courses, affiliateBooks, teachersAndSites };
 }

@@ -16,7 +16,10 @@ import {
 import { useLanguage } from '../app/components/LanguageProvider';
 import type { CourseItem } from '../data/courses-catalog';
 import type { ExamRoadmapItem } from '../data/examRoadmaps';
-import type { RoadmapAffiliateBook } from '../lib/roadmapRecommendations';
+import type {
+  RoadmapAffiliateBook,
+  RoadmapTeacherSite
+} from '../lib/roadmapRecommendations';
 
 const CATEGORY_HI: Record<string, string> = {
   'School Entrance': 'स्कूली प्रवेश परीक्षाएं',
@@ -38,12 +41,14 @@ interface RoadmapDetailClientProps {
   exam: ExamRoadmapItem;
   recommendedCourses: CourseItem[];
   affiliateBooks: RoadmapAffiliateBook[];
+  teachersAndSites: RoadmapTeacherSite[];
 }
 
 export function RoadmapDetailClient({
   exam,
   recommendedCourses,
-  affiliateBooks
+  affiliateBooks,
+  teachersAndSites
 }: RoadmapDetailClientProps) {
   const { lang } = useLanguage();
   const isHi = lang === 'hi';
@@ -299,6 +304,46 @@ export function RoadmapDetailClient({
             : 'Affiliate disclosure: Some outbound book links are affiliate links — JNV Times may earn a small commission at no extra cost to you.'}
         </p>
       </section>
+
+      {/* Best Teachers, Online Coaching Channels & Official Sites */}
+      {teachersAndSites.length > 0 ? (
+        <section className="panel-card glass flex flex-col gap-3">
+          <div>
+            <h2 className="panel-title inline-flex items-center gap-2">
+              <GraduationCap size={18} style={{ color: 'var(--cyan-text)' }} />
+              {isHi
+                ? 'सर्वश्रेष्ठ शिक्षक, ऑनलाइन कोचिंग व आधिकारिक वेबसाइट्स'
+                : 'Recommended Teachers, Online Channels & Official Sites'}
+            </h2>
+            <p className="text-xs mt-1" style={{ color: 'var(--text-muted)' }}>
+              {isHi
+                ? `${exam.name} के लिए विश्वसनीय मुफ्त YouTube चैनल, कोचिंग प्लेटफॉर्म और आधिकारिक परीक्षा पोर्टल।`
+                : `Trusted official portals, top educators, and free online channels for ${exam.name} preparation.`}
+            </p>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {teachersAndSites.map((item) => (
+              <a
+                key={item.name}
+                href={item.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-xl border p-3.5 flex items-start justify-between gap-3 transition hover:brightness-110"
+                style={{ borderColor: 'var(--border-subtle)', background: 'var(--bg-chip)' }}
+              >
+                <div className="flex flex-col gap-1 min-w-0">
+                  <span className="badge badge-new w-fit text-[10px]">{item.type}</span>
+                  <strong className="text-sm leading-snug">{item.name}</strong>
+                  <span className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                    {item.subjectFocus}
+                  </span>
+                </div>
+                <ExternalLink size={14} className="shrink-0 mt-1" style={{ color: 'var(--cyan-text)' }} />
+              </a>
+            ))}
+          </div>
+        </section>
+      ) : null}
 
       {/* CTA & Navigation */}
       <section className="panel-card glass flex-row flex-wrap items-center justify-between gap-3">

@@ -44,7 +44,8 @@ export default async function ExamRoadmapDetailPage({ params }: { params: Params
   }
 
   const canonicalUrl = `https://jnvtimes.in/roadmap/${exam.slug}`;
-  const { courses: recommendedCourses, affiliateBooks } = getRoadmapRecommendations(exam);
+  const { courses: recommendedCourses, affiliateBooks, teachersAndSites } =
+    getRoadmapRecommendations(exam);
   const breadcrumbJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
@@ -65,6 +66,7 @@ export default async function ExamRoadmapDetailPage({ params }: { params: Params
         exam={exam}
         recommendedCourses={recommendedCourses}
         affiliateBooks={affiliateBooks}
+        teachersAndSites={teachersAndSites}
       />
     </main>
   );
