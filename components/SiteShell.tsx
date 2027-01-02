@@ -10,6 +10,7 @@ import {
   BookOpen,
   Bookmark,
   ChevronDown,
+  ChevronRight,
   Compass,
   GraduationCap,
   HelpCircle,
@@ -23,9 +24,11 @@ import {
   ShoppingBag,
   Sun,
   Users,
+  Wrench,
   X
 } from 'lucide-react';
 import { useLanguage } from '../app/components/LanguageProvider';
+import { TOOLS_CATALOG, TOOL_CATEGORIES } from '../data/toolsCatalog';
 import { WHATSAPP_CHANNEL_URL } from '../lib/constants';
 import { useAuth } from './AuthProvider';
 import { useCart } from './CartProvider';
@@ -66,6 +69,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
   const [communityOpen, setCommunityOpen] = useState(false);
   const communityRef = useRef<HTMLDivElement>(null);
   const [exploreOpen, setExploreOpen] = useState(false);
+  const [toolsOpen, setToolsOpen] = useState(false);
   const exploreRef = useRef<HTMLDivElement>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [waDismissed, setWaDismissed] = useState(true);
@@ -241,7 +245,8 @@ export function SiteShell({ children }: { children: ReactNode }) {
     pathname.startsWith('/roadmap') ||
     pathname.startsWith('/directory') ||
     pathname.startsWith('/updates') ||
-    pathname.startsWith('/faq');
+    pathname.startsWith('/faq') ||
+    pathname.startsWith('/tools');
 
   const desktopLinks = [
     { href: '/', label: t('nav.home', 'Home'), visibility: 'inline-flex' },
@@ -381,16 +386,22 @@ export function SiteShell({ children }: { children: ReactNode }) {
               ) : null}
             </div>
 
-            {/* Explore Dropdown (Roadmap, Directory, Updates, FAQ) */}
+            {/* Explore Dropdown (Roadmap, Directory, Updates, FAQ, Tools Mega-Menu) */}
             <div
               ref={exploreRef}
               className="relative shrink-0"
               onMouseEnter={() => setExploreOpen(true)}
-              onMouseLeave={() => setExploreOpen(false)}
+              onMouseLeave={() => {
+                setExploreOpen(false);
+                setToolsOpen(false);
+              }}
             >
               <button
                 type="button"
-                onClick={() => setExploreOpen((v) => !v)}
+                onClick={() => {
+                  setExploreOpen((v) => !v);
+                  setToolsOpen(false);
+                }}
                 aria-expanded={exploreOpen}
                 aria-haspopup="menu"
                 className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1.5 text-xs font-medium transition lg:px-3 lg:text-sm"
@@ -413,49 +424,185 @@ export function SiteShell({ children }: { children: ReactNode }) {
                   aria-label="Explore JNV Times"
                   className="absolute left-0 top-full z-50 pt-1.5"
                 >
-                  <div
-                    className="w-72 rounded-2xl border p-2 shadow-2xl backdrop-blur-xl"
-                    style={{
-                      background: 'var(--bg-modal)',
-                      borderColor: 'var(--border-glow)'
-                    }}
-                  >
-                    {exploreItems.map(({ href, label, desc, Icon }) => {
-                      const active = pathname.startsWith(href);
-                      return (
-                        <Link
-                          key={href}
-                          href={href}
-                          role="menuitem"
-                          onClick={() => setExploreOpen(false)}
-                          className="flex items-start gap-3 rounded-xl px-3 py-2.5 transition hover:brightness-110"
-                          style={{
-                            background: active ? 'var(--cyan-soft)' : 'transparent'
-                          }}
-                        >
-                          <span
-                            className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg"
+                  <div className="relative flex items-start">
+                    <div
+                      className="w-72 rounded-2xl border p-2 shadow-2xl backdrop-blur-xl"
+                      style={{
+                        background: 'var(--bg-modal)',
+                        borderColor: 'var(--border-glow)'
+                      }}
+                    >
+                      {exploreItems.map(({ href, label, desc, Icon }) => {
+                        const active = pathname.startsWith(href);
+                        return (
+                          <Link
+                            key={href}
+                            href={href}
+                            role="menuitem"
+                            onMouseEnter={() => setToolsOpen(false)}
+                            onClick={() => {
+                              setExploreOpen(false);
+                              setToolsOpen(false);
+                            }}
+                            className="flex items-start gap-3 rounded-xl px-3 py-2.5 transition hover:brightness-110"
                             style={{
-                              background: active ? 'var(--cyan)' : 'var(--bg-chip)',
-                              color: active ? '#061018' : 'var(--cyan-text)'
+                              background: active ? 'var(--cyan-soft)' : 'transparent'
                             }}
                           >
-                            <Icon size={16} />
-                          </span>
-                          <span className="min-w-0">
                             <span
-                              className="block text-sm font-semibold"
-                              style={{ color: active ? 'var(--cyan-text)' : 'var(--text-main)' }}
+                              className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg"
+                              style={{
+                                background: active ? 'var(--cyan)' : 'var(--bg-chip)',
+                                color: active ? '#061018' : 'var(--cyan-text)'
+                              }}
                             >
-                              {label}
+                              <Icon size={16} />
                             </span>
-                            <span className="block text-xs" style={{ color: 'var(--text-muted)' }}>
-                              {desc}
+                            <span className="min-w-0">
+                              <span
+                                className="block text-sm font-semibold"
+                                style={{ color: active ? 'var(--cyan-text)' : 'var(--text-main)' }}
+                              >
+                                {label}
+                              </span>
+                              <span className="block text-xs" style={{ color: 'var(--text-muted)' }}>
+                                {desc}
+                              </span>
+                            </span>
+                          </Link>
+                        );
+                      })}
+
+                      {/* Enterprise Tools Flyout Trigger */}
+                      <div
+                        className="mt-1 border-t pt-1"
+                        style={{ borderColor: 'var(--border-subtle)' }}
+                        onMouseEnter={() => setToolsOpen(true)}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => setToolsOpen((v) => !v)}
+                          aria-expanded={toolsOpen}
+                          className="flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left transition hover:brightness-110"
+                          style={{
+                            background:
+                              pathname.startsWith('/tools') || toolsOpen
+                                ? 'var(--cyan-soft)'
+                                : 'transparent'
+                          }}
+                        >
+                          <span className="flex items-start gap-3 min-w-0">
+                            <span
+                              className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg"
+                              style={{
+                                background:
+                                  pathname.startsWith('/tools') || toolsOpen
+                                    ? 'var(--cyan)'
+                                    : 'var(--bg-chip)',
+                                color:
+                                  pathname.startsWith('/tools') || toolsOpen
+                                    ? '#061018'
+                                    : 'var(--cyan-text)'
+                              }}
+                            >
+                              <Wrench size={16} />
+                            </span>
+                            <span className="min-w-0">
+                              <span
+                                className="block text-sm font-semibold"
+                                style={{
+                                  color:
+                                    pathname.startsWith('/tools') || toolsOpen
+                                      ? 'var(--cyan-text)'
+                                      : 'var(--text-main)'
+                                }}
+                              >
+                                {lang === 'hi' ? 'टूल्स (Tools)' : 'Tools'}
+                              </span>
+                              <span className="block text-xs" style={{ color: 'var(--text-muted)' }}>
+                                {lang === 'hi'
+                                  ? '10 परीक्षा व शिक्षक टूल्स'
+                                  : '10 Exam, Study & Teacher Tools'}
+                              </span>
                             </span>
                           </span>
-                        </Link>
-                      );
-                    })}
+                          <ChevronRight size={15} style={{ color: 'var(--cyan-text)' }} className="shrink-0" />
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Horizontal Enterprise Tools Mega-Panel */}
+                    {toolsOpen ? (
+                      <div
+                        className="ml-1.5 w-[min(740px,calc(100vw-24rem))] rounded-2xl border p-4 shadow-2xl backdrop-blur-xl"
+                        style={{
+                          background: 'var(--bg-modal)',
+                          borderColor: 'var(--border-glow)'
+                        }}
+                      >
+                        <div className="mb-3 flex items-center justify-between border-b pb-2" style={{ borderColor: 'var(--border-subtle)' }}>
+                          <div>
+                            <div className="text-xs font-extrabold uppercase tracking-wider" style={{ color: 'var(--cyan-text)' }}>
+                              {lang === 'hi' ? 'JNVTimes एंटरप्राइज़ टूल्स' : 'JNVTimes Enterprise Tools'}
+                            </div>
+                            <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                              {lang === 'hi'
+                                ? 'दैनिक तैयारी व शिक्षकों के लिए 100% निःशुल्क ब्राउज़र टूल्स'
+                                : '100% free browser-based utilities for daily prep & teaching'}
+                            </div>
+                          </div>
+                          <Link
+                            href="/tools"
+                            onClick={() => {
+                              setExploreOpen(false);
+                              setToolsOpen(false);
+                            }}
+                            className="btn btn-primary btn-sm text-xs"
+                          >
+                            {lang === 'hi' ? 'सभी 10 टूल्स →' : 'All 10 Tools →'}
+                          </Link>
+                        </div>
+
+                        <div className="grid grid-cols-3 gap-3">
+                          {TOOL_CATEGORIES.map((cat) => {
+                            const catTools = TOOLS_CATALOG.filter((tItem) => tItem.category === cat.id);
+                            return (
+                              <div key={cat.id} className="flex flex-col gap-1.5">
+                                <div className="px-2 text-[11px] font-bold uppercase tracking-wide" style={{ color: 'var(--cyan-text)' }}>
+                                  {lang === 'hi' ? cat.titleHi : cat.titleEn}
+                                </div>
+                                {catTools.map((tool) => {
+                                  const activeTool = pathname === tool.href;
+                                  return (
+                                    <Link
+                                      key={tool.id}
+                                      href={tool.href}
+                                      onClick={() => {
+                                        setExploreOpen(false);
+                                        setToolsOpen(false);
+                                      }}
+                                      className="rounded-xl px-2.5 py-2 transition hover:brightness-110"
+                                      style={{
+                                        background: activeTool ? 'var(--cyan-soft)' : 'rgba(255,255,255,0.02)'
+                                      }}
+                                    >
+                                      <div className="flex items-center justify-between gap-1">
+                                        <span className="text-xs font-bold leading-snug" style={{ color: activeTool ? 'var(--cyan-text)' : 'var(--text-main)' }}>
+                                          {lang === 'hi' ? tool.titleHi : tool.titleEn}
+                                        </span>
+                                      </div>
+                                      <span className="mt-0.5 block text-[11px] leading-snug" style={{ color: 'var(--text-muted)' }}>
+                                        {lang === 'hi' ? tool.descHi : tool.descEn}
+                                      </span>
+                                    </Link>
+                                  );
+                                })}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    ) : null}
                   </div>
                 </div>
               ) : null}
@@ -666,6 +813,27 @@ export function SiteShell({ children }: { children: ReactNode }) {
                     </Link>
                   );
                 })}
+                <Link
+                  href="/tools"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex w-full items-center gap-3 rounded-xl px-4 py-3 transition"
+                  style={{
+                    background: pathname.startsWith('/tools') ? 'var(--cyan-soft)' : 'transparent',
+                    color: pathname.startsWith('/tools') ? 'var(--cyan-text)' : 'var(--text-main)'
+                  }}
+                >
+                  <Wrench size={18} style={{ color: 'var(--cyan-text)' }} className="shrink-0" />
+                  <span className="min-w-0">
+                    <span className="block text-sm font-semibold">
+                      {lang === 'hi' ? 'टूल्स हब (10 Exam Tools)' : 'Tools Hub (10 Exam Tools)'}
+                    </span>
+                    <span className="block text-xs" style={{ color: 'var(--text-muted)' }}>
+                      {lang === 'hi'
+                        ? 'पात्रता, आयु, फोटो रिसाइज़र, PDF, OMR व टाइपिंग'
+                        : 'Eligibility, Age, Photo Resizer, PDF, OMR & Typing'}
+                    </span>
+                  </span>
+                </Link>
               </div>
             </div>
 
