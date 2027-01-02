@@ -6,8 +6,9 @@ import { CheckCircle2, Clock, Handshake, XCircle } from 'lucide-react';
 import { getAdminAuth, getAdminDb } from '../../lib/firebase-admin';
 import { AffiliateApplyForm } from '../../components/AffiliateApplyForm';
 import { AffiliateLinkGenerator } from '../../components/AffiliateLinkGenerator';
+import { AffiliateWithdrawCard } from '../../components/AffiliateWithdrawCard';
 import { CopyTextButton } from '../../components/CopyTextButton';
-import { COURSES_CATALOG } from '../../data/courses-catalog';
+import { ALL_COURSES_CATALOG } from '../../data/courses-catalog';
 import { EXAM_ROADMAPS } from '../../data/examRoadmaps';
 
 export const dynamic = 'force-dynamic';
@@ -140,7 +141,7 @@ export default async function AffiliatePage() {
   const commissionRatePct =
     rawRate > 0.5 && rawRate <= 50 ? Math.round(rawRate) : Math.round(rawRate * 100);
 
-  const [commSnap, clawbackSnap] = await Promise.all([
+  const [commSnap, clawbackSnap, payoutSnap] = await Promise.all([
     db
       .collection('affiliateCommissions')
       .where('affiliateUserId', '==', uid)
@@ -154,11 +155,19 @@ export default async function AffiliatePage() {
       .where('status', '==', 'pending')
       .limit(100)
       .get()
+      .catch(() => ({ docs: [] })),
+    db
+      .collection('payoutRequests')
+      .where('affiliateUserId', '==', uid)
+      .orderBy('requestedAt', 'desc')
+      .limit(20)
+      .get()
       .catch(() => ({ docs: [] }))
   ]);
 
   let pendingHoldTotal = 0;
-  let lockedReadyTotal = 0;
+  let approvedReadyTotal = 0;
+  let lockedQueueTotal = 0;
   let totalPaid = 0;
 
   const conversions = commSnap.docs.map((doc) => {
@@ -167,7 +176,8 @@ export default async function AffiliatePage() {
     const amt = Number(d.commissionAmount || 0);
     if (Number.isFinite(amt)) {
       if (status === 'pending') pendingHoldTotal += amt;
-      else if (status === 'locked' || status === 'approved') lockedReadyTotal += amt;
+      else if (status === 'approved') approvedReadyTotal += amt;
+      else if (status === 'locked') lockedQueueTotal += amt;
       else if (status === 'paid') totalPaid += amt;
     }
     return {
@@ -182,11 +192,30 @@ export default async function AffiliatePage() {
     };
   });
 
+  const payouts = payoutSnap.docs.map((doc) => {
+    const d = doc.data() || {};
+    return {
+      id: doc.id,
+      amount: Number(d.amount || 0),
+      status: String(d.status || 'pending_review'),
+      utrOrRef: String(d.utrOrRef || ''),
+      requestedAt: String(d.requestedAt || ''),
+      paidAt: String(d.paidAt || '')
+    };
+  });
+
   let pendingClawbacksTotal = 0;
   for (const cb of clawbackSnap.docs) {
     const amt = Number(cb.data()?.clawbackAmount || 0);
     if (Number.isFinite(amt) && amt > 0) pendingClawbacksTotal += amt;
   }
+
+  const conversionRatePct =
+    clickCount > 0 ? Math.min(100, Number(((conversions.length / clickCount) * 100).toFixed(1))) : 0;
+  const minThreshold = Number(affData?.minPayoutThreshold || 500);
+  const payoutRefMasked = String(
+    affData?.payoutRefMasked || affData?.upiOrPayoutRefMasked || 'Configured UPI/Bank'
+  );
 
   return (
     <main className="page-shell">
@@ -213,17 +242,20 @@ export default async function AffiliatePage() {
 
         <AffiliateLinkGenerator
           refCode={code}
-          courses={COURSES_CATALOG.map((c) => ({ slug: c.slug, title: c.titleEn }))}
+          courses={ALL_COURSES_CATALOG.map((c) => ({ slug: c.slug, title: c.titleEn }))}
           roadmaps={EXAM_ROADMAPS.map((r) => ({ slug: r.slug, name: r.name }))}
         />
 
         {/* Summary KPI Row */}
-        <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
           <div className="panel-card glass">
             <div className="text-xs uppercase" style={{ color: 'var(--text-muted)' }}>
               Total Clicks
             </div>
             <div className="mt-1 text-2xl font-extrabold">{clickCount}</div>
+            <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+              Conv. rate: {conversionRatePct}%
+            </div>
           </div>
           <div className="panel-card glass">
             <div className="text-xs uppercase" style={{ color: 'var(--text-muted)' }}>
@@ -235,11 +267,17 @@ export default async function AffiliatePage() {
           </div>
           <div className="panel-card glass">
             <div className="text-xs uppercase" style={{ color: 'var(--text-muted)' }}>
-              Locked / Ready
+              Ready to Withdraw
             </div>
             <div className="mt-1 text-2xl font-extrabold" style={{ color: 'var(--cyan-text)' }}>
-              ₹{lockedReadyTotal.toFixed(2)}
+              ₹{approvedReadyTotal.toFixed(2)}
             </div>
+          </div>
+          <div className="panel-card glass">
+            <div className="text-xs uppercase" style={{ color: 'var(--text-muted)' }}>
+              In Payout Queue
+            </div>
+            <div className="mt-1 text-2xl font-extrabold">₹{lockedQueueTotal.toFixed(2)}</div>
           </div>
           <div className="panel-card glass">
             <div className="text-xs uppercase" style={{ color: 'var(--text-muted)' }}>
@@ -257,6 +295,57 @@ export default async function AffiliatePage() {
               ₹{pendingClawbacksTotal.toFixed(2)}
             </div>
           </div>
+        </section>
+
+        <AffiliateWithdrawCard
+          affiliateId={affDoc.id}
+          approvedBalance={approvedReadyTotal}
+          pendingClawbacksTotal={pendingClawbacksTotal}
+          minThreshold={minThreshold}
+          payoutRefMasked={payoutRefMasked}
+        />
+
+        {/* Payout & Withdrawal History */}
+        <section className="panel-card glass flex flex-col gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-lg font-extrabold">Payout &amp; Withdrawal History</h2>
+            <Link href="/affiliate/dashboard" className="text-xs underline" style={{ color: 'var(--cyan-text)' }}>
+              Download Monthly Statement (CSV/PDF) →
+            </Link>
+          </div>
+          {payouts.length === 0 ? (
+            <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
+              No withdrawal requests submitted yet. Once your approved balance reaches ₹{minThreshold.toFixed(0)}, request a payout above.
+            </p>
+          ) : (
+            <div className="grid gap-2.5">
+              {payouts.map((p) => (
+                <article
+                  key={p.id}
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3"
+                  style={{ borderColor: 'var(--border-subtle)', background: 'var(--bg-chip)' }}
+                >
+                  <div className="space-y-0.5">
+                    <div className="font-mono text-xs font-bold" style={{ color: 'var(--cyan-text)' }}>
+                      {p.id} · ₹{p.amount.toFixed(2)}
+                    </div>
+                    <div className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                      Requested: {p.requestedAt ? p.requestedAt.slice(0, 10) : '—'}
+                      {p.paidAt ? ` · Paid: ${p.paidAt.slice(0, 10)}` : ''}
+                      {p.utrOrRef ? ` · UTR: ${p.utrOrRef}` : ''}
+                    </div>
+                  </div>
+                  <span
+                    className={`badge uppercase text-[10px] ${
+                      p.status === 'paid' ? 'badge-verified' : 'badge-amber'
+                    }`}
+                  >
+                    {p.status.replace('_', ' ')}
+                  </span>
+                </article>
+              ))}
+            </div>
+          )}
         </section>
 
         {/* Conversion Ledger */}
