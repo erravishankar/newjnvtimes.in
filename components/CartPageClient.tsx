@@ -179,6 +179,14 @@ export function CartPageClient({ mode = 'checkout' }: { mode?: 'cart' | 'checkou
     setError('');
     setProceeding(true);
     try {
+      if (user) {
+        const idToken = await user.getIdToken();
+        await fetch('/api/auth/session', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ idToken })
+        }).catch(() => undefined);
+      }
       await refreshCart();
       router.push('/checkout');
     } finally {
@@ -266,29 +274,43 @@ export function CartPageClient({ mode = 'checkout' }: { mode?: 'cart' | 'checkou
 
     setLoading(true);
     try {
-      const res = await fetch('/api/payu/initiate', {
+      const payload = JSON.stringify({
+        items: resolvedItems.map((x) => ({
+          itemId: x.itemId,
+          itemType: x.itemType,
+          quantity: x.quantity
+        })),
+        firstname: cleanName,
+        email: cleanEmail,
+        phone: cleanPhone,
+        couponCode: activeCouponToSend,
+        shippingAddress: hasPhysicalItems
+          ? {
+              addressLine: addressLine.trim(),
+              city: city.trim(),
+              state: stateName.trim(),
+              pincode: pincode.trim()
+            }
+          : undefined
+      });
+      let res = await fetch('/api/payu/initiate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          items: resolvedItems.map((x) => ({
-            itemId: x.itemId,
-            itemType: x.itemType,
-            quantity: x.quantity
-          })),
-          firstname: cleanName,
-          email: cleanEmail,
-          phone: cleanPhone,
-          couponCode: activeCouponToSend,
-          shippingAddress: hasPhysicalItems
-            ? {
-                addressLine: addressLine.trim(),
-                city: city.trim(),
-                state: stateName.trim(),
-                pincode: pincode.trim()
-              }
-            : undefined
-        })
+        body: payload
       });
+      if (res.status === 401 && user) {
+        const freshToken = await user.getIdToken(true);
+        await fetch('/api/auth/session', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ idToken: freshToken })
+        });
+        res = await fetch('/api/payu/initiate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: payload
+        });
+      }
       const json = (await res.json()) as {
         ok?: boolean;
         actionUrl?: string;

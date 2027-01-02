@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Loader2, Lock, ShieldCheck, Tag } from 'lucide-react';
+import { useAuth } from './AuthProvider';
 import { submitHiddenPayUForm } from './PayUCheckoutButton';
 
 interface PayUCheckoutCardProps {
@@ -41,6 +42,7 @@ export function PayUCheckoutCard({
   defaultEmail = '',
   defaultPhone = ''
 }: PayUCheckoutCardProps) {
+  const { user } = useAuth();
   const [firstname, setFirstname] = useState(defaultName);
   const [email, setEmail] = useState(defaultEmail);
   const [phone, setPhone] = useState(defaultPhone);
@@ -123,17 +125,31 @@ export function PayUCheckoutCard({
 
     setLoading(true);
     try {
-      const res = await fetch('/api/payu/initiate', {
+      const payload = JSON.stringify({
+        itemId,
+        firstname: cleanName,
+        email: cleanEmail,
+        phone: cleanPhone,
+        couponCode: cleanCoupon || undefined
+      });
+      let res = await fetch('/api/payu/initiate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          itemId,
-          firstname: cleanName,
-          email: cleanEmail,
-          phone: cleanPhone,
-          couponCode: cleanCoupon || undefined
-        })
+        body: payload
       });
+      if (res.status === 401 && user) {
+        const freshToken = await user.getIdToken(true);
+        await fetch('/api/auth/session', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ idToken: freshToken })
+        });
+        res = await fetch('/api/payu/initiate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: payload
+        });
+      }
       const json = (await res.json()) as {
         ok?: boolean;
         actionUrl?: string;

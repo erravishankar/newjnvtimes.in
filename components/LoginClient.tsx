@@ -1,9 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Loader2, LogIn, ShieldCheck, UserPlus } from 'lucide-react';
+import { useAuth } from './AuthProvider';
 import { useLanguage } from './LanguageProvider';
 import {
   formatAuthError,
@@ -15,6 +16,7 @@ import {
 
 export function LoginClient({ nextPath }: { nextPath: string }) {
   const router = useRouter();
+  const { user, loading: authLoading } = useAuth();
   const { lang } = useLanguage();
   const isHi = lang === 'hi';
 
@@ -24,6 +26,36 @@ export function LoginClient({ nextPath }: { nextPath: string }) {
   const [error, setError] = useState('');
   const [info, setInfo] = useState('');
   const [busy, setBusy] = useState(false);
+  const [restoring, setRestoring] = useState(false);
+
+  // If the user is already signed in via Firebase client auth, sync __session
+  // and redirect straight to `nextPath` so they never have to log in twice.
+  useEffect(() => {
+    if (authLoading || !user) return;
+    let cancelled = false;
+    setRestoring(true);
+    (async () => {
+      try {
+        const idToken = await user.getIdToken();
+        const res = await fetch('/api/auth/session', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ idToken })
+        });
+        if (!cancelled && res.ok) {
+          router.replace(nextPath);
+          router.refresh();
+          return;
+        }
+      } catch {
+        // fall back to showing login form
+      }
+      if (!cancelled) setRestoring(false);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [authLoading, user, nextPath, router]);
 
   const syncSessionAndRedirect = async (getToken: () => Promise<string>) => {
     const idToken = await getToken();
@@ -87,6 +119,20 @@ export function LoginClient({ nextPath }: { nextPath: string }) {
       setBusy(false);
     }
   };
+
+  if (restoring) {
+    return (
+      <div className="panel-card glass items-center p-8 text-center" style={{ gap: 12 }}>
+        <Loader2 size={24} className="animate-spin" style={{ color: 'var(--cyan-text)' }} />
+        <strong className="text-base">
+          {isHi ? 'आपका सेशन सत्यापित हो रहा है…' : 'Restoring your active session…'}
+        </strong>
+        <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+          {isHi ? 'सीधे चेकआउट पर जा रहे हैं।' : `Redirecting you to ${nextPath}`}
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="panel-card glass p-8" style={{ gap: 16 }}>
