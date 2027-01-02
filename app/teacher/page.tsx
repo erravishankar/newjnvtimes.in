@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import { CommunityPortalView } from '../../components/CommunityPortalView';
+import { PortalToolsStrip } from '../../components/PortalToolsStrip';
 import { TeacherResourceForm } from '../../components/TeacherResourceForm';
 import { TeacherResourcesLibrary } from '../../components/TeacherResourcesLibrary';
 import { COMMUNITY_MODULES } from '../../data/communityModules';
@@ -162,6 +163,7 @@ export default async function TeacherPortalPage() {
         )}
 
         <TeacherResourcesLibrary resources={resources} />
+        <PortalToolsStrip variant="teacher" />
         <TeacherResourceForm isSignedIn={isSignedIn} />
       </div>
     </main>

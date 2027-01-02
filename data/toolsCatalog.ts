@@ -47,9 +47,9 @@ export const TOOLS_CATALOG: ToolCatalogItem[] = [
   {
     id: 'eligibility',
     category: 'essentials',
-    href: '/jnvst-prep/eligibility',
-    titleEn: 'JNVST / Exam Eligibility Calculator',
-    titleHi: 'JNVST / परीक्षा पात्रता कैलकुलेटर',
+    href: '/tools/jnvst-age-calculator',
+    titleEn: 'JNVST Age Eligibility Calculator',
+    titleHi: 'JNVST आयु पात्रता कैलकुलेटर',
     descEn: 'Check JNVST Class 6 & Class 9 eligibility instantly by Date of Birth.',
     descHi: 'जन्म तिथि और कक्षा के अनुसार JNVST कक्षा 6 व 9 की पात्रता तुरंत जांचें।',
     badge: 'Popular'
@@ -57,7 +57,7 @@ export const TOOLS_CATALOG: ToolCatalogItem[] = [
   {
     id: 'age-calculator',
     category: 'essentials',
-    href: '/tools/age-calculator',
+    href: '/tools/exam-age-calculator',
     titleEn: 'Exam Age Cut-Off Calculator',
     titleHi: 'सरकारी परीक्षा आयु कैलकुलेटर',
     descEn: 'Exact age in years, months & days on SSC, BPSC, UPSC cut-off dates.',
@@ -86,17 +86,17 @@ export const TOOLS_CATALOG: ToolCatalogItem[] = [
   {
     id: 'omr',
     category: 'study',
-    href: '/jnvst-prep/omr',
-    titleEn: 'OMR Sheet Simulator & Score Calculator',
-    titleHi: 'OMR शीट सिमुलेटर व स्कोर कैलकुलेटर',
-    descEn: 'Digital OMR bubble practice with negative-marking score calculation.',
-    descHi: 'नेगेटिव मार्किंग के साथ डिजिटल OMR बबल अभ्यास और सटीक स्कोर गणना।',
+    href: '/tools/omr-score-calculator',
+    titleEn: 'OMR Score & Negative Marking Calculator',
+    titleHi: 'OMR स्कोर व नेगेटिव मार्किंग कैलकुलेटर',
+    descEn: 'Negative-marking score breakdown & accuracy tracker for top exams.',
+    descHi: 'नेगेटिव मार्किंग के साथ सटीक स्कोर व सटीकता प्रतिशत गणना।',
     badge: 'Mock Ready'
   },
   {
     id: 'percentage-cgpa',
     category: 'study',
-    href: '/tools/percentage-cgpa',
+    href: '/tools/cgpa-percentage-converter',
     titleEn: 'Percentage, CGPA & Marks Converter',
     titleHi: 'प्रतिशत, CGPA व अंक कन्वर्टर',
     descEn: 'Convert CBSE 9.5x CGPA, total marks & percentage with division check.',

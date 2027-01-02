@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { CommunityPortalView } from '../../components/CommunityPortalView';
+import { PortalToolsStrip } from '../../components/PortalToolsStrip';
 import { StudentProgressTracker } from '../../components/StudentProgressTracker';
 import { COMMUNITY_MODULES } from '../../data/communityModules';
 import { serializeSafeJsonLd } from '../../lib/jnv-schema';
@@ -35,6 +36,7 @@ export default function StudentPortalPage() {
         dangerouslySetInnerHTML={{ __html: serializeSafeJsonLd(breadcrumbJsonLd) }}
       />
       <div className="container flex flex-col gap-8">
+        <PortalToolsStrip variant="student" />
         <StudentProgressTracker />
         <CommunityPortalView module={COMMUNITY_MODULES.student} />
       </div>
