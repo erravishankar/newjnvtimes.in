@@ -19,7 +19,7 @@ import {
 import { useLanguage } from '../app/components/LanguageProvider';
 import { enrollFreeCourseAction } from '../app/courses/actions';
 import {
-  COURSES_CATALOG,
+  ALL_COURSES_CATALOG,
   COURSE_CATEGORIES,
   COURSE_TRACKS,
   type CourseCategory,
@@ -100,7 +100,7 @@ export function CoursesClient() {
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return COURSES_CATALOG.filter((c) => {
+    return ALL_COURSES_CATALOG.filter((c) => {
       if (track !== 'all' && track !== 'exams' && c.track !== track) return false;
       if (category !== 'all' && c.category !== category) return false;
       if (!q) return true;
@@ -158,8 +158,8 @@ export function CoursesClient() {
         <span className="badge badge-new w-fit">
           <GraduationCap size={12} />
           {isHi
-            ? `KG से करियर तक · ${COURSES_CATALOG.length} कोर्स ट्रैक`
-            : `KG to Career · ${COURSES_CATALOG.length} Course Tracks`}
+            ? `KG से करियर तक · ${ALL_COURSES_CATALOG.length} कोर्स ट्रैक`
+            : `KG to Career · ${ALL_COURSES_CATALOG.length} Course Tracks`}
         </span>
         <h1 className="page-title">
           {isHi ? (
@@ -186,7 +186,7 @@ export function CoursesClient() {
           onClick={() => { setTrack('all'); setCategory('all'); }}
           className={`btn btn-sm ${track === 'all' ? 'btn-primary' : 'btn-ghost'}`}
         >
-          {isHi ? 'सभी ट्रैक' : 'All Tracks'} ({COURSES_CATALOG.length})
+          {isHi ? 'सभी ट्रैक' : 'All Tracks'} ({ALL_COURSES_CATALOG.length})
         </button>
         {COURSE_TRACKS.map((t) => (
           <button

@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { CourseDetailClient } from '../../../components/CourseDetailClient';
-import { COURSES_CATALOG, getCourseBySlug } from '../../../data/courses-catalog';
+import { ALL_COURSES_CATALOG, getCourseBySlug } from '../../../data/courses-catalog';
 
 export function generateStaticParams() {
-  return COURSES_CATALOG.map((c) => ({ slug: c.slug }));
+  return ALL_COURSES_CATALOG.map((c) => ({ slug: c.slug }));
 }
 
 export async function generateMetadata({

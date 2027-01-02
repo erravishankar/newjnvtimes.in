@@ -1,12 +1,19 @@
 /* ==========================================================================
    Firebase Admin Singleton Helper (/lib/firebase-admin.ts)
-   - Reads strictly from FIREBASE_SERVICE_ACCOUNT_JSON env var (never committed).
-   - Uses dynamic import so zero-dependency Vercel/Spark builds stay lean.
+   - Compatible with firebase-admin v14+ modular entrypoints
+     (`firebase-admin/app`, `firebase-admin/auth`, `firebase-admin/firestore`).
+   - Reads strictly from FIREBASE_SERVICE_ACCOUNT_JSON (or individual
+     FIREBASE_PROJECT_ID / FIREBASE_CLIENT_EMAIL / FIREBASE_PRIVATE_KEY).
    ========================================================================== */
+
+import type { App } from 'firebase-admin/app';
 
 interface AdminAuthLike {
   verifyIdToken: (token: string) => Promise<{ uid: string; admin?: boolean }>;
-  verifySessionCookie: (cookie: string, checkRevoked?: boolean) => Promise<{ uid: string; admin?: boolean }>;
+  verifySessionCookie: (
+    cookie: string,
+    checkRevoked?: boolean
+  ) => Promise<{ uid: string; admin?: boolean }>;
   createSessionCookie?: (idToken: string, opts: { expiresIn: number }) => Promise<string>;
 }
 
@@ -55,24 +62,17 @@ interface AdminFieldValueLike {
   increment: (n: number) => unknown;
 }
 
-interface AdminModuleLike {
-  apps: unknown[];
-  initializeApp: (opts?: unknown) => unknown;
-  credential: { cert: (json: unknown) => unknown };
-  auth: (app?: unknown) => AdminAuthLike;
-  firestore: ((app?: unknown) => AdminFirestoreLike) & {
-    FieldValue?: AdminFieldValueLike;
-  };
-}
+let cachedApp: App | null = null;
 
-let cachedApp: unknown | null = null;
-let cachedAdmin: AdminModuleLike | null = null;
-
-function parseServiceAccount(rawCred: string): Record<string, unknown> | null {
+function parseServiceAccount(rawCred: string): {
+  projectId?: string;
+  clientEmail?: string;
+  privateKey?: string;
+  [k: string]: unknown;
+} | null {
   const trimmed = rawCred.trim();
   if (!trimmed) return null;
 
-  // Support base64-encoded JSON or raw JSON (with or without literal newlines in private_key)
   const candidates = [trimmed];
   if (!trimmed.startsWith('{')) {
     try {
@@ -84,10 +84,18 @@ function parseServiceAccount(rawCred: string): Record<string, unknown> | null {
 
   for (const cand of candidates) {
     try {
-      return JSON.parse(cand) as Record<string, unknown>;
+      const parsed = JSON.parse(cand) as Record<string, unknown>;
+      if (typeof parsed.private_key === 'string') {
+        parsed.private_key = parsed.private_key.replace(/\\n/g, '\n');
+      }
+      return parsed;
     } catch {
       try {
-        return JSON.parse(cand.replace(/\r?\n/g, '\\n')) as Record<string, unknown>;
+        const parsed = JSON.parse(cand.replace(/\r?\n/g, '\\n')) as Record<string, unknown>;
+        if (typeof parsed.private_key === 'string') {
+          parsed.private_key = parsed.private_key.replace(/\\n/g, '\n');
+        }
+        return parsed;
       } catch {
         // continue
       }
@@ -96,29 +104,45 @@ function parseServiceAccount(rawCred: string): Record<string, unknown> | null {
   return null;
 }
 
-export async function getAdminApp(): Promise<unknown | null> {
-  const rawCred = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
-  if (!rawCred) return null;
+export async function getAdminApp(): Promise<App | null> {
   if (cachedApp) return cachedApp;
 
-  try {
-    const mod = await import('firebase-admin');
-    const admin = (mod.default || mod) as unknown as AdminModuleLike;
-    cachedAdmin = admin;
+  const rawCred = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
+  const fallbackProjectId = process.env.FIREBASE_PROJECT_ID;
+  const fallbackClientEmail = process.env.FIREBASE_CLIENT_EMAIL;
+  const fallbackPrivateKey = process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, '\n');
 
-    if (admin.apps && admin.apps.length > 0) {
-      cachedApp = admin.apps[0];
+  if (!rawCred && (!fallbackProjectId || !fallbackClientEmail || !fallbackPrivateKey)) {
+    return null;
+  }
+
+  try {
+    const { cert, getApps, initializeApp } = await import('firebase-admin/app');
+
+    const existingApps = getApps();
+    if (existingApps.length > 0) {
+      cachedApp = existingApps[0];
       return cachedApp;
     }
 
-    const parsed = parseServiceAccount(rawCred);
-    if (!parsed) {
-      console.error('[firebase-admin] Invalid FIREBASE_SERVICE_ACCOUNT_JSON format');
-      return null;
+    if (rawCred) {
+      const parsed = parseServiceAccount(rawCred);
+      if (!parsed) {
+        console.error('[firebase-admin] Invalid FIREBASE_SERVICE_ACCOUNT_JSON format');
+        return null;
+      }
+      cachedApp = initializeApp({
+        credential: cert(parsed)
+      });
+      return cachedApp;
     }
 
-    cachedApp = admin.initializeApp({
-      credential: admin.credential.cert(parsed)
+    cachedApp = initializeApp({
+      credential: cert({
+        projectId: fallbackProjectId!,
+        clientEmail: fallbackClientEmail!,
+        privateKey: fallbackPrivateKey!
+      })
     });
     return cachedApp;
   } catch (err) {
@@ -129,18 +153,21 @@ export async function getAdminApp(): Promise<unknown | null> {
 
 export async function getAdminAuth(): Promise<AdminAuthLike | null> {
   const app = await getAdminApp();
-  if (!app || !cachedAdmin) return null;
-  return cachedAdmin.auth(app);
+  if (!app) return null;
+  const { getAuth } = await import('firebase-admin/auth');
+  return getAuth(app) as unknown as AdminAuthLike;
 }
 
 export async function getAdminDb(): Promise<AdminFirestoreLike | null> {
   const app = await getAdminApp();
-  if (!app || !cachedAdmin) return null;
-  return cachedAdmin.firestore(app);
+  if (!app) return null;
+  const { getFirestore } = await import('firebase-admin/firestore');
+  return getFirestore(app) as unknown as AdminFirestoreLike;
 }
 
 export async function getAdminFieldValue(): Promise<AdminFieldValueLike | null> {
   const app = await getAdminApp();
-  if (!app || !cachedAdmin?.firestore?.FieldValue) return null;
-  return cachedAdmin.firestore.FieldValue;
+  if (!app) return null;
+  const { FieldValue } = await import('firebase-admin/firestore');
+  return FieldValue as unknown as AdminFieldValueLike;
 }

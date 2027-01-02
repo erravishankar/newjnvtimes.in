@@ -6,6 +6,8 @@
    - Zero Firestore read cost (Spark $0/month safe).
    ========================================================================== */
 
+import { COURSE_SEEDS, type CourseSeed } from './courseCatalog';
+
 export type CourseTrack =
   | 'kg-12'
   | 'jnvst-olympiad'
@@ -461,8 +463,50 @@ export const COURSES_CATALOG: CourseItem[] = [
   }
 ];
 
+function mapSeedToCourseItem(seed: CourseSeed): CourseItem {
+  const track: CourseTrack =
+    seed.category === 'jnvst' || seed.category === 'foundation'
+      ? 'jnvst-olympiad'
+      : 'skills-govt';
+  const category: CourseCategory =
+    seed.category === 'jnvst' || seed.category === 'foundation'
+      ? 'JNVST / Entrance'
+      : 'Govt / Competitive Prep';
+  const moduleTitles = Array.from(new Set(seed.lessons.map((l) => l.moduleTitle))).slice(0, 6);
+  const hours = Math.max(1, Math.round(seed.durationMinutes / 60));
+
+  return {
+    slug: seed.slug,
+    track,
+    category,
+    titleEn: seed.title,
+    titleHi: seed.title,
+    subtitleEn: seed.summary,
+    subtitleHi: seed.summary,
+    durationEn: `${seed.lessons.length} Lessons · ~${hours} hrs (${seed.language})`,
+    durationHi: `${seed.lessons.length} पाठ · ~${hours} घंटे (${seed.language})`,
+    mode: 'Recorded',
+    priceInr: seed.price,
+    mrpInr: seed.mrp,
+    currency: 'INR',
+    isFreePreview: seed.lessons.some((l) => l.isPreview),
+    syllabusEn: moduleTitles.length > 0 ? moduleTitles : seed.lessons.slice(0, 4).map((l) => l.title),
+    syllabusHi: moduleTitles.length > 0 ? moduleTitles : seed.lessons.slice(0, 4).map((l) => l.title),
+    outcomesEn: seed.outcomes,
+    outcomesHi: seed.outcomes
+  };
+}
+
+const SEED_ITEMS: CourseItem[] = COURSE_SEEDS.filter((s) => s.active).map(mapSeedToCourseItem);
+const SEED_SLUGS = new Set(SEED_ITEMS.map((s) => s.slug));
+
+export const ALL_COURSES_CATALOG: CourseItem[] = [
+  ...SEED_ITEMS,
+  ...COURSES_CATALOG.filter((c) => !SEED_SLUGS.has(c.slug))
+];
+
 export function getCourseBySlug(slug: string): CourseItem | undefined {
-  return COURSES_CATALOG.find((c) => c.slug === slug);
+  return ALL_COURSES_CATALOG.find((c) => c.slug === slug);
 }
 
 export function getTrackLabel(track: CourseTrack, isHi: boolean): string {
