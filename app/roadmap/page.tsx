@@ -20,13 +20,6 @@ export default function RoadmapHubPage() {
   return (
     <main className="page-shell">
       <div className="container" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-        <header className="page-hero" style={{ marginBottom: 0 }}>
-          <span className="badge badge-new w-fit">6 Categories · 27 Exams · Zero-Cost SSG</span>
-          <h1 className="page-title">Competitive Exams Preparation Roadmaps</h1>
-          <p className="page-subtitle">
-            Explore structured Foundation → Syllabus Mastery → PYQs &amp; Mocks → Final Revision roadmaps for school entrance, SSC/Railways, Banking, Teaching/State PSC, UPSC/Defence, and JEE/NEET/CUET.
-          </p>
-        </header>
         <RoadmapHubClient />
       </div>
     </main>
