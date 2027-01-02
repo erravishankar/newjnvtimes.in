@@ -16,6 +16,7 @@ import {
 import { useLanguage } from '../app/components/LanguageProvider';
 import type { CourseItem } from '../data/courses-catalog';
 import type { ExamRoadmapItem } from '../data/examRoadmaps';
+import { getExamApplyDetails } from '../lib/examApplyDetails';
 import type {
   RoadmapAffiliateBook,
   RoadmapTeacherSite
@@ -52,6 +53,7 @@ export function RoadmapDetailClient({
 }: RoadmapDetailClientProps) {
   const { lang } = useLanguage();
   const isHi = lang === 'hi';
+  const applyDetails = getExamApplyDetails(exam);
 
   return (
     <div className="container" style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
@@ -76,10 +78,141 @@ export function RoadmapDetailClient({
           {isHi ? CATEGORY_HI[exam.category] || exam.category : exam.category}
         </span>
         <h1 className="page-title">
-          {isHi ? `${exam.name} तैयारी रोडमैप` : `${exam.name} Preparation Roadmap`}
+          {isHi ? `${exam.name} तैयारी रोडमैप व आवेदन विवरण` : `${exam.name} Roadmap & Apply Details`}
         </h1>
         <p className="page-subtitle">{exam.shortDesc}</p>
+        <div className="flex flex-wrap gap-2 pt-1">
+          <a
+            href={applyDetails.applyUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-primary btn-sm inline-flex items-center gap-1.5"
+          >
+            <span>{isHi ? 'ऑनलाइन आवेदन करें (Apply Now)' : 'Apply Online Now'}</span>
+            <ExternalLink size={13} />
+          </a>
+          <Link href={applyDetails.ageToolHref} className="btn btn-ghost btn-sm">
+            {isHi ? 'आयु पात्रता जांचें' : 'Check Age Eligibility'}
+          </Link>
+          <Link href="/tools/photo-resizer" className="btn btn-ghost btn-sm">
+            {isHi ? 'फोटो/हस्ताक्षर रिसाइज़र (20–50 KB)' : 'Photo / Sign Resizer'}
+          </Link>
+        </div>
       </header>
+
+      {/* Sarkari Result-Style Complete Apply Details Post */}
+      <section className="panel-card glass flex flex-col gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-3" style={{ borderColor: 'var(--border-subtle)' }}>
+          <div>
+            <span className="badge badge-verified text-[10px] uppercase">
+              {applyDetails.officialBody}
+            </span>
+            <h2 className="text-lg font-extrabold mt-1">
+              {isHi
+                ? `${exam.name} — आवेदन विवरण, शुल्क, तिथियाँ व चयन प्रक्रिया`
+                : `${exam.name} — Full Application Details & Important Links`}
+            </h2>
+          </div>
+          <span className="text-xs font-semibold" style={{ color: 'var(--cyan-text)' }}>
+            {isHi ? applyDetails.modeHi : applyDetails.modeEn}
+          </span>
+        </div>
+
+        <div className="grid gap-4 md:grid-cols-2">
+          <div className="rounded-xl border p-3.5 flex flex-col gap-2" style={{ borderColor: 'var(--border-subtle)', background: 'var(--bg-chip)' }}>
+            <h3 className="text-sm font-extrabold" style={{ color: 'var(--cyan-text)' }}>
+              {isHi ? 'महत्वपूर्ण तिथियाँ (Important Dates)' : 'Important Dates'}
+            </h3>
+            <ul className="flex flex-col gap-1.5 text-xs">
+              {applyDetails.importantDates.map((d) => (
+                <li key={d.labelEn} className="flex items-center justify-between gap-2 border-b border-white/5 pb-1">
+                  <span style={{ color: 'var(--text-muted)' }}>{isHi ? d.labelHi : d.labelEn}</span>
+                  <strong className="text-right">{d.value}</strong>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="rounded-xl border p-3.5 flex flex-col gap-2" style={{ borderColor: 'var(--border-subtle)', background: 'var(--bg-chip)' }}>
+            <h3 className="text-sm font-extrabold" style={{ color: 'var(--verified)' }}>
+              {isHi ? 'आवेदन शुल्क (Application Fee)' : 'Application Fee'}
+            </h3>
+            <ul className="flex flex-col gap-1.5 text-xs">
+              {applyDetails.applicationFee.map((f) => (
+                <li key={f.category} className="flex items-center justify-between gap-2 border-b border-white/5 pb-1">
+                  <span style={{ color: 'var(--text-muted)' }}>{f.category}</span>
+                  <strong className="text-right">{f.fee}</strong>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <div className="grid gap-4 md:grid-cols-2 text-xs">
+          <div className="rounded-xl border p-3.5 flex flex-col gap-1.5" style={{ borderColor: 'var(--border-subtle)', background: 'var(--bg-chip)' }}>
+            <h3 className="text-sm font-extrabold">{isHi ? 'आयु सीमा (Age Limit)' : 'Age Limit'}</h3>
+            <p className="leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+              {isHi ? applyDetails.ageLimitHi : applyDetails.ageLimitEn}
+            </p>
+            <h3 className="text-sm font-extrabold mt-2">{isHi ? 'चयन प्रक्रिया (Selection Process)' : 'Selection Process'}</h3>
+            <ol className="list-decimal pl-4 flex flex-col gap-1" style={{ color: 'var(--text-muted)' }}>
+              {(isHi ? applyDetails.selectionProcessHi : applyDetails.selectionProcessEn).map((st) => (
+                <li key={st}>{st}</li>
+              ))}
+            </ol>
+          </div>
+
+          <div className="rounded-xl border p-3.5 flex flex-col gap-1.5" style={{ borderColor: 'var(--border-subtle)', background: 'var(--bg-chip)' }}>
+            <h3 className="text-sm font-extrabold">{isHi ? 'आवश्यक दस्तावेज़ (Documents Required)' : 'Documents Required for Form'}</h3>
+            <ul className="list-disc pl-4 flex flex-col gap-1" style={{ color: 'var(--text-muted)' }}>
+              {(isHi ? applyDetails.documentsRequiredHi : applyDetails.documentsRequiredEn).map((doc) => (
+                <li key={doc}>{doc}</li>
+              ))}
+            </ul>
+            <div className="flex flex-wrap gap-2 pt-2">
+              <Link href="/tools/photo-resizer" className="text-[11px] font-bold underline" style={{ color: 'var(--cyan-text)' }}>
+                Resize Photo (20–50 KB) →
+              </Link>
+              <Link href="/tools/pdf-studio" className="text-[11px] font-bold underline" style={{ color: 'var(--cyan-text)' }}>
+                Combine Docs to PDF →
+              </Link>
+            </div>
+          </div>
+        </div>
+
+        {/* Sarkari Result-Style Important Links Table */}
+        <div className="rounded-xl border overflow-hidden" style={{ borderColor: 'var(--border-subtle)' }}>
+          <div className="px-3.5 py-2 text-xs font-extrabold uppercase tracking-wider" style={{ background: 'rgba(34,211,238,0.12)', color: 'var(--cyan-text)' }}>
+            {isHi ? 'महत्वपूर्ण उपयोगी लिंक्स (Useful Important Links)' : 'Some Useful Important Links'}
+          </div>
+          <div className="divide-y divide-white/10 text-xs">
+            <div className="flex items-center justify-between px-3.5 py-2.5">
+              <span className="font-semibold">{isHi ? 'ऑनलाइन आवेदन करें (Apply Online)' : 'Apply Online (Official Portal)'}</span>
+              <a href={applyDetails.applyUrl} target="_blank" rel="noopener noreferrer" className="font-bold underline inline-flex items-center gap-1" style={{ color: 'var(--verified)' }}>
+                Click Here <ExternalLink size={11} />
+              </a>
+            </div>
+            <div className="flex items-center justify-between px-3.5 py-2.5">
+              <span className="font-semibold">{isHi ? 'आधिकारिक वेबसाइट / नोटिफिकेशन' : 'Official Website & Notification'}</span>
+              <a href={applyDetails.notificationUrl} target="_blank" rel="noopener noreferrer" className="font-bold underline inline-flex items-center gap-1" style={{ color: 'var(--cyan-text)' }}>
+                Click Here <ExternalLink size={11} />
+              </a>
+            </div>
+            <div className="flex items-center justify-between px-3.5 py-2.5">
+              <span className="font-semibold">{isHi ? 'आयु पात्रता कैलकुलेटर' : 'Age Limit Eligibility Calculator'}</span>
+              <Link href={applyDetails.ageToolHref} className="font-bold underline" style={{ color: 'var(--cyan-text)' }}>
+                Check Now →
+              </Link>
+            </div>
+            <div className="flex items-center justify-between px-3.5 py-2.5">
+              <span className="font-semibold">{isHi ? 'फोटो व हस्ताक्षर रिसाइज़र' : 'Photo & Signature Resizer (20–50 KB)'}</span>
+              <Link href="/tools/photo-resizer" className="font-bold underline" style={{ color: 'var(--cyan-text)' }}>
+                Open Tool →
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* Eligibility & Exam Pattern Summary */}
       <section className="grid gap-4 md:grid-cols-2">
