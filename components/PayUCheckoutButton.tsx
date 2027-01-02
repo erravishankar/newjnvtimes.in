@@ -16,7 +16,16 @@ interface PayUCheckoutButtonProps {
   disabled?: boolean;
 }
 
+let payuSubmitLock = false;
+
 export function submitHiddenPayUForm(actionUrl: string, fields: Record<string, string>) {
+  // Prevent accidental double-submission that triggers PayU "Too many Requests"
+  if (payuSubmitLock) return;
+  payuSubmitLock = true;
+  setTimeout(() => {
+    payuSubmitLock = false;
+  }, 10000);
+
   // Defensive sanitization against Markdown-wrapped or relative URLs
   let safeUrl = String(actionUrl || '').trim().replace(/^['"]|['"]$/g, '');
   const mdMatch = safeUrl.match(/\((https:\/\/(?:secure|test)\.payu\.in\/_payment[^)\s]*)\)/i);
@@ -32,7 +41,12 @@ export function submitHiddenPayUForm(actionUrl: string, fields: Record<string, s
     safeUrl = 'https://secure.payu.in/_payment';
   }
 
+  // Remove any previously injected hidden PayU form
+  const prev = document.getElementById('jnv-payu-redirect-form');
+  if (prev) prev.remove();
+
   const form = document.createElement('form');
+  form.id = 'jnv-payu-redirect-form';
   form.method = 'POST';
   form.action = safeUrl;
   form.style.display = 'none';
