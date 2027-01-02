@@ -296,20 +296,133 @@ export async function processPayUEventTransaction(
       };
     }
 
-    // Standard payment success / failure event
+    // =========================================================================
+    // STANDARD PAYMENT SUCCESS / FAILURE EVENT (STRICT ACID READ-BEFORE-WRITE)
+    // =========================================================================
     const isSuccess = (payload.status || '').trim().toLowerCase() === 'success';
-    const effectiveStatus = isSuccess ? 'paid' : 'failed';
-    const wasAlreadyPaid = String(orderData.status || '') === 'paid';
+    const currentOrderStatus = String(orderData.status || '').toLowerCase();
+    const wasAlreadyPaid = currentOrderStatus === 'paid';
+    const wasAlreadyRefunded =
+      currentOrderStatus === 'refunded' || currentOrderStatus === 'partially_refunded';
 
-    // Preserve already-paid state against out-of-order failure retries
-    const finalOrderStatus = wasAlreadyPaid && !isSuccess ? 'paid' : effectiveStatus;
+    // ACID Consistency check: verify paid amount matches server-authoritative order amount
+    const payloadAmtNum = Number(payload.amount ?? orderAmount);
+    const amountMatches =
+      !orderSnap.exists ||
+      orderAmount <= 0 ||
+      !Number.isFinite(payloadAmtNum) ||
+      Math.abs(payloadAmtNum - orderAmount) <= 0.01;
 
+    const effectiveSuccess = isSuccess && amountMatches && !wasAlreadyRefunded;
+    const effectiveStatus: 'paid' | 'failed' | 'refunded' | 'partially_refunded' =
+      wasAlreadyRefunded
+        ? (currentOrderStatus as 'refunded' | 'partially_refunded')
+        : wasAlreadyPaid
+          ? 'paid'
+          : effectiveSuccess
+            ? 'paid'
+            : 'failed';
+
+    const orderCouponCode = String(orderData.couponCode || '').trim().toUpperCase();
+    const orderItems = Array.isArray(orderData.items) ? orderData.items : [];
+    const effectiveRefCode = String(orderData.refCode || refCode || '').trim().toUpperCase();
+    const dayKey = nowIso.slice(0, 10);
+    const orderIpHash = typeof orderData.ipHash === 'string' ? orderData.ipHash : '';
+    const orderDeviceHash = typeof orderData.deviceHash === 'string' ? orderData.deviceHash : '';
+
+    // -------------------------------------------------------------------------
+    // PHASE 1: ALL FIRESTORE READS (tx.get) MUST COMPLETE BEFORE ANY WRITES
+    // -------------------------------------------------------------------------
+    const productRefs =
+      effectiveSuccess && !wasAlreadyPaid
+        ? orderItems
+            .filter(
+              (x) =>
+                x &&
+                typeof x === 'object' &&
+                (x as Record<string, unknown>).itemType === 'product' &&
+                typeof (x as Record<string, unknown>).itemId === 'string' &&
+                Boolean((x as Record<string, unknown>).itemId)
+            )
+            .map((x) => {
+              const r = x as Record<string, unknown>;
+              return {
+                itemId: String(r.itemId),
+                qty: Math.max(1, Math.floor(Number(r.quantity) || 1)),
+                ref: db.collection('products').doc(String(r.itemId))
+              };
+            })
+        : [];
+
+    const shouldEvaluateAffiliate =
+      effectiveSuccess && !commSnap.exists && Boolean(effectiveRefCode);
+
+    const codeRef = shouldEvaluateAffiliate
+      ? db.collection('affiliateCodes').doc(effectiveRefCode)
+      : null;
+    const directAffRef = shouldEvaluateAffiliate
+      ? db.collection('affiliates').doc(effectiveRefCode)
+      : null;
+    const deviceLimitRef =
+      shouldEvaluateAffiliate && orderDeviceHash
+        ? db.collection('affiliateDeviceLimits').doc(`${orderDeviceHash}_${dayKey}`)
+        : null;
+    const couponCheckRef =
+      shouldEvaluateAffiliate && orderCouponCode
+        ? db.collection('coupons').doc(orderCouponCode)
+        : null;
+
+    const [productSnaps, codeSnap, directAffSnap, deviceLimitSnap, couponCheckSnap] =
+      await Promise.all([
+        Promise.all(productRefs.map((p) => tx.get(p.ref))),
+        codeRef ? tx.get(codeRef) : Promise.resolve(null),
+        directAffRef ? tx.get(directAffRef) : Promise.resolve(null),
+        deviceLimitRef ? tx.get(deviceLimitRef) : Promise.resolve(null),
+        couponCheckRef ? tx.get(couponCheckRef) : Promise.resolve(null)
+      ]);
+
+    let affiliateUserId = '';
+    let affiliateId = '';
+    let affSnap: Awaited<ReturnType<typeof tx.get>> | null = null;
+    let dailyStatRef: ReturnType<AdminFirestoreLike['collection']> extends {
+      doc: (id: string) => infer R;
+    }
+      ? R | null
+      : never = null;
+    let dailyStatSnap: Awaited<ReturnType<typeof tx.get>> | null = null;
+
+    if (shouldEvaluateAffiliate) {
+      if (codeSnap && codeSnap.exists) {
+        const codeData = codeSnap.data?.() || {};
+        affiliateUserId = String(codeData.userId || '').trim();
+        affiliateId = String(codeData.affiliateId || `aff_${affiliateUserId}`).trim();
+      } else if (directAffSnap && directAffSnap.exists) {
+        affSnap = directAffSnap;
+        affiliateId = effectiveRefCode;
+        affiliateUserId = String(directAffSnap.data?.()?.userId || '').trim();
+      }
+
+      if (affiliateId && !(affiliateUserId && buyerUserId && affiliateUserId === buyerUserId)) {
+        dailyStatRef = db.collection('affiliateDailyStats').doc(`${affiliateId}_${dayKey}`);
+        const [fetchedAffSnap, fetchedDailySnap] = await Promise.all([
+          affSnap ? Promise.resolve(affSnap) : tx.get(db.collection('affiliates').doc(affiliateId)),
+          tx.get(dailyStatRef)
+        ]);
+        affSnap = fetchedAffSnap;
+        dailyStatSnap = fetchedDailySnap;
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // PHASE 2: ALL FIRESTORE WRITES (tx.set) — ATOMIC & CONSISTENT
+    // -------------------------------------------------------------------------
     tx.set(
       orderRef,
       {
         id: txnid,
         gateway: 'payu',
-        status: finalOrderStatus,
+        status: effectiveStatus,
+        ...(!amountMatches && isSuccess ? { amountMismatch: true, reportedAmount: payloadAmtNum } : {}),
         ...(mihpayid ? { payuMihpayid: mihpayid } : {}),
         ...(paymentMode ? { paymentMode } : {}),
         ...(source === 'webhook' ? { webhookReceivedAt: nowIso } : {}),
@@ -318,10 +431,8 @@ export async function processPayUEventTransaction(
       { merge: true }
     );
 
-    // Atomically increment coupon usedCount, decrement physical product stock & clear cart ONLY on non-paid -> paid transition
     let couponIncremented = false;
-    const orderCouponCode = String(orderData.couponCode || '').trim().toUpperCase();
-    if (isSuccess && !wasAlreadyPaid && orderCouponCode) {
+    if (effectiveSuccess && !wasAlreadyPaid && orderCouponCode) {
       const couponRef = db.collection('coupons').doc(orderCouponCode);
       const incVal =
         incrementOneOverride !== undefined
@@ -333,22 +444,28 @@ export async function processPayUEventTransaction(
       }
     }
 
-    if (isSuccess && !wasAlreadyPaid) {
-      const orderItems = Array.isArray(orderData.items) ? orderData.items : [];
+    if (effectiveSuccess && !wasAlreadyPaid) {
+      // Clamp & decrement physical product stock atomically
+      for (let i = 0; i < productRefs.length; i++) {
+        const pInfo = productRefs[i];
+        const pSnap = productSnaps[i];
+        if (pSnap && pSnap.exists && pSnap.data?.()?.stock !== undefined) {
+          const curStock = Math.max(0, Math.floor(Number(pSnap.data?.()?.stock || 0)));
+          const nextStock = Math.max(0, curStock - pInfo.qty);
+          tx.set(pInfo.ref, { stock: nextStock, updatedAt: nowIso }, { merge: true });
+        } else {
+          const decVal = fieldValue?.increment(-pInfo.qty);
+          if (decVal !== undefined) {
+            tx.set(pInfo.ref, { stock: decVal, updatedAt: nowIso }, { merge: true });
+          }
+        }
+      }
+
+      // Activate course enrollments atomically
       for (const rawItem of orderItems) {
         if (!rawItem || typeof rawItem !== 'object') continue;
         const itemObj = rawItem as Record<string, unknown>;
-        if (itemObj.itemType === 'product' && typeof itemObj.itemId === 'string' && itemObj.itemId) {
-          const qty = Math.max(1, Math.floor(Number(itemObj.quantity) || 1));
-          const decVal = fieldValue?.increment(-qty);
-          if (decVal !== undefined) {
-            tx.set(
-              db.collection('products').doc(itemObj.itemId),
-              { stock: decVal, updatedAt: nowIso },
-              { merge: true }
-            );
-          }
-        } else if (buyerUserId && typeof itemObj.itemId === 'string' && itemObj.itemId) {
+        if (itemObj.itemType !== 'product' && buyerUserId && typeof itemObj.itemId === 'string' && itemObj.itemId) {
           tx.set(
             db.collection('enrollments').doc(`${buyerUserId}_${itemObj.itemId}`),
             {
@@ -379,6 +496,8 @@ export async function processPayUEventTransaction(
           { merge: true }
         );
       }
+
+      // Clear buyer cart atomically
       if (buyerUserId) {
         tx.set(
           db.collection('carts').doc(buyerUserId),
@@ -388,11 +507,11 @@ export async function processPayUEventTransaction(
       }
     }
 
-    if (!isSuccess) {
+    if (!effectiveSuccess) {
       return {
         ok: true as const,
         eventType: 'payment' as const,
-        effectiveStatus: finalOrderStatus === 'paid' ? 'paid' : 'failed',
+        effectiveStatus,
         couponIncremented: false,
         commissionAction: 'none' as const
       };
@@ -408,8 +527,7 @@ export async function processPayUEventTransaction(
       };
     }
 
-    const effectiveRefCode = String(orderData.refCode || refCode || '').trim().toUpperCase();
-    if (!effectiveRefCode) {
+    if (!effectiveRefCode || !affiliateId) {
       return {
         ok: true as const,
         eventType: 'payment' as const,
@@ -417,33 +535,6 @@ export async function processPayUEventTransaction(
         couponIncremented,
         commissionAction: 'none' as const
       };
-    }
-
-    const codeRef = db.collection('affiliateCodes').doc(effectiveRefCode);
-    const codeSnap = await tx.get(codeRef);
-    let affiliateUserId = '';
-    let affiliateId = '';
-    let affSnap: Awaited<ReturnType<typeof tx.get>> | null = null;
-
-    if (codeSnap.exists) {
-      const codeData = codeSnap.data?.() || {};
-      affiliateUserId = String(codeData.userId || '').trim();
-      affiliateId = String(codeData.affiliateId || `aff_${affiliateUserId}`).trim();
-    } else {
-      const directAffRef = db.collection('affiliates').doc(effectiveRefCode);
-      const directAffSnap = await tx.get(directAffRef);
-      if (!directAffSnap.exists) {
-        return {
-          ok: true as const,
-          eventType: 'payment' as const,
-          effectiveStatus: 'paid' as const,
-          couponIncremented,
-          commissionAction: 'none' as const
-        };
-      }
-      affSnap = directAffSnap;
-      affiliateId = effectiveRefCode;
-      affiliateUserId = String(directAffSnap.data?.()?.userId || '').trim();
     }
 
     if (affiliateUserId && buyerUserId && affiliateUserId === buyerUserId) {
@@ -456,13 +547,10 @@ export async function processPayUEventTransaction(
       };
     }
 
-    if (!affSnap) {
-      const affRef = db.collection('affiliates').doc(affiliateId);
-      affSnap = await tx.get(affRef);
-    }
-    const affData = affSnap.exists ? affSnap.data?.() || {} : {};
+    const affData = affSnap && affSnap.exists ? affSnap.data?.() || {} : {};
     const affStatus = String(affData.status || '').trim().toLowerCase();
     if (
+      affSnap &&
       affSnap.exists &&
       (affData.active === false ||
         (affStatus && affStatus !== 'active' && affStatus !== 'approved'))
@@ -497,10 +585,6 @@ export async function processPayUEventTransaction(
     }
 
     const commissionAmount = Number((grossAmount * commissionRate).toFixed(2));
-    const dayKey = nowIso.slice(0, 10);
-    const orderIpHash = typeof orderData.ipHash === 'string' ? orderData.ipHash : '';
-    const orderDeviceHash = typeof orderData.deviceHash === 'string' ? orderData.deviceHash : '';
-
     const riskFlags: string[] = [];
     if (orderIpHash && affData.lastIpHash === orderIpHash) {
       riskFlags.push('same_ip_burst');
@@ -509,20 +593,8 @@ export async function processPayUEventTransaction(
       riskFlags.push('same_device_referral');
     }
 
-    const dailyStatRef = db.collection('affiliateDailyStats').doc(`${affiliateId}_${dayKey}`);
-    const deviceLimitRef = orderDeviceHash
-      ? db.collection('affiliateDeviceLimits').doc(`${orderDeviceHash}_${dayKey}`)
-      : null;
-    const couponCheckRef = orderCouponCode ? db.collection('coupons').doc(orderCouponCode) : null;
-
-    const [dailyStatSnap, deviceLimitSnap, couponCheckSnap] = await Promise.all([
-      tx.get(dailyStatRef),
-      deviceLimitRef ? tx.get(deviceLimitRef) : Promise.resolve(null),
-      couponCheckRef ? tx.get(couponCheckRef) : Promise.resolve(null)
-    ]);
-
-    const prevDailyCount = Number(dailyStatSnap.data?.()?.count || 0);
-    const prevDailyAmount = Number(dailyStatSnap.data?.()?.amount || 0);
+    const prevDailyCount = Number(dailyStatSnap?.data?.()?.count || 0);
+    const prevDailyAmount = Number(dailyStatSnap?.data?.()?.amount || 0);
     if (
       prevDailyCount >= MAX_DAILY_AFFILIATE_COMMISSIONS ||
       prevDailyAmount + commissionAmount > MAX_DAILY_AFFILIATE_AMOUNT
@@ -551,17 +623,19 @@ export async function processPayUEventTransaction(
 
     const commStatus = riskFlags.length > 0 ? 'held_review' : 'pending';
 
-    tx.set(
-      dailyStatRef,
-      {
-        affiliateId,
-        dayKey,
-        count: prevDailyCount + 1,
-        amount: Number((prevDailyAmount + commissionAmount).toFixed(2)),
-        updatedAt: nowIso
-      },
-      { merge: true }
-    );
+    if (dailyStatRef) {
+      tx.set(
+        dailyStatRef,
+        {
+          affiliateId,
+          dayKey,
+          count: prevDailyCount + 1,
+          amount: Number((prevDailyAmount + commissionAmount).toFixed(2)),
+          updatedAt: nowIso
+        },
+        { merge: true }
+      );
+    }
 
     if (deviceLimitRef) {
       tx.set(
