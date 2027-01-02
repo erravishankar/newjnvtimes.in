@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Download, FileText, Trash2, Upload } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowUp, Download, FileText, RotateCw, Trash2, Upload } from 'lucide-react';
 import { useLanguage } from '../../../app/components/LanguageProvider';
 
 interface PageImage {
@@ -10,20 +10,21 @@ interface PageImage {
   name: string;
   previewUrl: string;
   file: File;
+  rotation: number;
 }
 
-/**
- * Pure-browser PDF 1.4 builder from JPEG canvas pages (zero external npm deps).
- */
-async function buildPdfFromImages(files: File[]): Promise<Blob> {
+async function buildPdfFromImages(pages: PageImage[], quality: number, pageMode: 'a4' | 'fit'): Promise<Blob> {
   const pageObjects: Array<{ width: number; height: number; jpegBytes: Uint8Array }> = [];
 
-  for (const file of files) {
-    const bitmap = await createImageBitmap(file);
+  for (const page of pages) {
+    const bitmap = await createImageBitmap(page.file);
     const maxW = 1240;
     const scale = bitmap.width > maxW ? maxW / bitmap.width : 1;
-    const w = Math.round(bitmap.width * scale);
-    const h = Math.round(bitmap.height * scale);
+    const baseW = Math.round(bitmap.width * scale);
+    const baseH = Math.round(bitmap.height * scale);
+    const swapped = page.rotation % 180 !== 0;
+    const w = swapped ? baseH : baseW;
+    const h = swapped ? baseW : baseH;
 
     const canvas = document.createElement('canvas');
     canvas.width = w;
@@ -32,15 +33,16 @@ async function buildPdfFromImages(files: File[]): Promise<Blob> {
     if (!ctx) continue;
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, w, h);
-    ctx.drawImage(bitmap, 0, 0, w, h);
+    ctx.translate(w / 2, h / 2);
+    ctx.rotate((page.rotation * Math.PI) / 180);
+    ctx.drawImage(bitmap, -baseW / 2, -baseH / 2, baseW, baseH);
     bitmap.close();
 
     const blob = await new Promise<Blob | null>((resolve) =>
-      canvas.toBlob((b) => resolve(b), 'image/jpeg', 0.85)
+      canvas.toBlob((b) => resolve(b), 'image/jpeg', quality)
     );
     if (!blob) continue;
-    const buf = new Uint8Array(await blob.arrayBuffer());
-    pageObjects.push({ width: w, height: h, jpegBytes: buf });
+    pageObjects.push({ width: w, height: h, jpegBytes: new Uint8Array(await blob.arrayBuffer()) });
   }
 
   const encoder = new TextEncoder();
@@ -59,8 +61,6 @@ async function buildPdfFromImages(files: File[]): Promise<Blob> {
   };
 
   pushStr('%PDF-1.4\n');
-
-  // Object 1: Catalog, Object 2: Pages
   const pageIds: number[] = [];
   let nextObjId = 3;
   const pageDefs = pageObjects.map((p) => {
@@ -73,32 +73,35 @@ async function buildPdfFromImages(files: File[]): Promise<Blob> {
 
   offsets[1] = byteLen;
   pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
-
   offsets[2] = byteLen;
   pushStr(`2 0 obj\n<< /Type /Pages /Kids [${pageIds.map((id) => `${id} 0 R`).join(' ')}] /Count ${pageIds.length} >>\nendobj\n`);
 
   for (const p of pageDefs) {
-    // Fit onto A4-like points (595 x proportional)
-    const ptW = 595;
-    const ptH = Math.round((p.height / p.width) * ptW);
+    const boxW = pageMode === 'a4' ? 595 : 595;
+    const boxH = pageMode === 'a4' ? 842 : Math.round((p.height / p.width) * 595);
+    let drawW = boxW;
+    let drawH = Math.round((p.height / p.width) * boxW);
+    let offsetX = 0;
+    let offsetY = 0;
+    if (pageMode === 'a4' && drawH > boxH) {
+      drawH = boxH;
+      drawW = Math.round((p.width / p.height) * boxH);
+      offsetX = Math.round((boxW - drawW) / 2);
+    } else if (pageMode === 'a4') {
+      offsetY = Math.round((boxH - drawH) / 2);
+    }
 
     offsets[p.imgId] = byteLen;
-    pushStr(
-      `${p.imgId} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${p.width} /Height ${p.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.jpegBytes.length} >>\nstream\n`
-    );
+    pushStr(`${p.imgId} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${p.width} /Height ${p.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.jpegBytes.length} >>\nstream\n`);
     pushBytes(p.jpegBytes);
     pushStr('\nendstream\nendobj\n');
 
-    const contentStream = `q\n${ptW} 0 0 ${ptH} 0 0 cm\n/Im0 Do\nQ\n`;
+    const contentStream = `q\n${drawW} 0 0 ${drawH} ${offsetX} ${offsetY} cm\n/Im0 Do\nQ\n`;
     offsets[p.contentId] = byteLen;
-    pushStr(
-      `${p.contentId} 0 obj\n<< /Length ${contentStream.length} >>\nstream\n${contentStream}endstream\nendobj\n`
-    );
+    pushStr(`${p.contentId} 0 obj\n<< /Length ${contentStream.length} >>\nstream\n${contentStream}endstream\nendobj\n`);
 
     offsets[p.pageId] = byteLen;
-    pushStr(
-      `${p.pageId} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${ptW} ${ptH}] /Resources << /XObject << /Im0 ${p.imgId} 0 R >> >> /Contents ${p.contentId} 0 R >>\nendobj\n`
-    );
+    pushStr(`${p.pageId} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${boxW} ${boxH}] /Resources << /XObject << /Im0 ${p.imgId} 0 R >> >> /Contents ${p.contentId} 0 R >>\nendobj\n`);
   }
 
   const xrefOffset = byteLen;
@@ -107,7 +110,6 @@ async function buildPdfFromImages(files: File[]): Promise<Blob> {
     pushStr(`${String(offsets[i]).padStart(10, '0')} 00000 n \n`);
   }
   pushStr(`trailer\n<< /Size ${nextObjId} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`);
-
   return new Blob(chunks as unknown as BlobPart[], { type: 'application/pdf' });
 }
 
@@ -116,6 +118,9 @@ export default function PdfStudioPage() {
   const isHi = lang === 'hi';
 
   const [pages, setPages] = useState<PageImage[]>([]);
+  const [quality, setQuality] = useState(0.82);
+  const [pageMode, setPageMode] = useState<'a4' | 'fit'>('a4');
+  const [fileName, setFileName] = useState('jnvtimes-study-notes');
   const [busy, setBusy] = useState(false);
 
   const onFiles = (fileList: FileList | null) => {
@@ -127,21 +132,38 @@ export default function PdfStudioPage() {
         id: `${file.name}-${Date.now()}-${Math.random()}`,
         name: file.name,
         previewUrl: URL.createObjectURL(file),
-        file
+        file,
+        rotation: 0
       });
     }
-    setPages((prev) => [...prev, ...next].slice(0, 40));
+    setPages((prev) => [...prev, ...next].slice(0, 50));
+  };
+
+  const move = (idx: number, dir: -1 | 1) => {
+    setPages((prev) => {
+      const target = idx + dir;
+      if (target < 0 || target >= prev.length) return prev;
+      const copy = [...prev];
+      const [item] = copy.splice(idx, 1);
+      copy.splice(target, 0, item);
+      return copy;
+    });
+  };
+
+  const rotate = (id: string) => {
+    setPages((prev) => prev.map((p) => (p.id === id ? { ...p, rotation: (p.rotation + 90) % 360 } : p)));
   };
 
   const handleDownloadPdf = async () => {
     if (pages.length === 0) return;
     setBusy(true);
     try {
-      const pdfBlob = await buildPdfFromImages(pages.map((p) => p.file));
+      const pdfBlob = await buildPdfFromImages(pages, quality, pageMode);
       const url = URL.createObjectURL(pdfBlob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `jnvtimes-notes-${Date.now()}.pdf`;
+      const cleanName = (fileName || 'jnvtimes-notes').replace(/[^a-zA-Z0-9_-]/g, '-');
+      a.download = `${cleanName}.pdf`;
       a.click();
       URL.revokeObjectURL(url);
     } finally {
@@ -151,62 +173,84 @@ export default function PdfStudioPage() {
 
   return (
     <main className="page-shell">
-      <div className="container max-w-3xl flex flex-col gap-5">
+      <div className="container max-w-4xl flex flex-col gap-5">
         <Link href="/tools" className="inline-flex items-center gap-1.5 text-xs font-semibold" style={{ color: 'var(--cyan-text)' }}>
           <ArrowLeft size={14} /> {isHi ? 'सभी टूल्स पर वापस जाएं' : 'Back to Tools Hub'}
         </Link>
 
         <header className="page-hero" style={{ marginBottom: 0 }}>
           <span className="badge badge-new w-fit inline-flex items-center gap-1">
-            <FileText size={12} /> 100% Browser-Side · Privacy First
+            <FileText size={12} /> Enterprise Image-to-PDF Studio
           </span>
           <h1 className="page-title">
             {isHi ? 'इमेज-टू-PDF व नोट्स कंबाइनर' : 'Image-to-PDF & Notes Combiner'}
           </h1>
           <p className="page-subtitle">
             {isHi
-              ? 'नोट्स या असाइनमेंट की कई तस्वीरों को मिलाकर तुरंत एक साफ PDF बनाएं।'
-              : 'Combine multiple handwritten notes or exam pages into one clean PDF right in your browser.'}
+              ? 'पेज क्रम बदलें, रोटेट करें, A4/Fit चुनें और कंप्रेस्ड PDF तुरंत डाउनलोड करें।'
+              : 'Reorder, rotate, choose A4 or Fit layout, set compression quality, and export a clean PDF in-browser.'}
           </p>
         </header>
 
         <section className="panel-card glass flex flex-col gap-4">
+          <div className="grid gap-3 sm:grid-cols-3">
+            <label className="flex flex-col gap-1 text-xs font-semibold">
+              <span>PDF Filename</span>
+              <input type="text" value={fileName} onChange={(e) => setFileName(e.target.value)} className="control-input text-sm" />
+            </label>
+            <label className="flex flex-col gap-1 text-xs font-semibold">
+              <span>Page Size</span>
+              <select value={pageMode} onChange={(e) => setPageMode(e.target.value as 'a4' | 'fit')} className="control-input text-sm">
+                <option value="a4">A4 Portrait (Print Ready)</option>
+                <option value="fit">Fit to Image Size</option>
+              </select>
+            </label>
+            <label className="flex flex-col gap-1 text-xs font-semibold">
+              <span>Compression ({Math.round(quality * 100)}%)</span>
+              <select value={String(quality)} onChange={(e) => setQuality(Number(e.target.value))} className="control-input text-sm">
+                <option value="0.6">Compact (Small KB)</option>
+                <option value="0.82">Balanced (Recommended)</option>
+                <option value="0.94">High Quality</option>
+              </select>
+            </label>
+          </div>
+
           <label className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed p-6 cursor-pointer text-center" style={{ borderColor: 'var(--border-glow)' }}>
             <Upload size={22} style={{ color: 'var(--cyan-text)' }} />
             <span className="text-sm font-bold">
-              {isHi ? 'नोट्स की तस्वीरें जोड़ें (JPG/PNG, अधिकतम 40)' : 'Add Note Pages / Images (JPG/PNG, up to 40)'}
+              {isHi ? 'नोट्स की तस्वीरें जोड़ें (JPG/PNG, अधिकतम 50)' : 'Add Note Pages / Images (JPG/PNG, up to 50)'}
             </span>
             <input type="file" accept="image/*" multiple className="hidden" onChange={(e) => onFiles(e.target.files)} />
           </label>
 
           {pages.length > 0 ? (
             <>
-              <div className="grid gap-3 sm:grid-cols-3">
+              <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-4">
                 {pages.map((p, idx) => (
                   <div key={p.id} className="rounded-xl border p-2 flex flex-col gap-2" style={{ borderColor: 'var(--border-subtle)', background: 'var(--bg-chip)' }}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={p.previewUrl} alt={p.name} className="h-32 w-full object-cover rounded-lg" />
-                    <div className="flex items-center justify-between gap-2 text-xs">
-                      <span className="truncate font-semibold">Page {idx + 1}</span>
-                      <button
-                        type="button"
-                        onClick={() => setPages((prev) => prev.filter((item) => item.id !== p.id))}
-                        className="text-red-400 hover:text-red-300"
-                        aria-label="Remove page"
-                      >
-                        <Trash2 size={14} />
-                      </button>
+                    <div className="h-32 w-full overflow-hidden rounded-lg flex items-center justify-center bg-black/30">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={p.previewUrl}
+                        alt={p.name}
+                        className="max-h-full max-w-full object-contain transition-transform"
+                        style={{ transform: `rotate(${p.rotation}deg)` }}
+                      />
+                    </div>
+                    <div className="flex items-center justify-between gap-1 text-[11px]">
+                      <span className="font-bold">P.{idx + 1}</span>
+                      <div className="flex items-center gap-1">
+                        <button type="button" onClick={() => move(idx, -1)} className="p-1 opacity-70 hover:opacity-100" aria-label="Move up"><ArrowUp size={12} /></button>
+                        <button type="button" onClick={() => move(idx, 1)} className="p-1 opacity-70 hover:opacity-100" aria-label="Move down"><ArrowDown size={12} /></button>
+                        <button type="button" onClick={() => rotate(p.id)} className="p-1 opacity-70 hover:opacity-100" aria-label="Rotate"><RotateCw size={12} /></button>
+                        <button type="button" onClick={() => setPages((prev) => prev.filter((item) => item.id !== p.id))} className="p-1 text-red-400" aria-label="Remove"><Trash2 size={12} /></button>
+                      </div>
                     </div>
                   </div>
                 ))}
               </div>
 
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => void handleDownloadPdf()}
-                className="btn btn-primary w-fit inline-flex items-center gap-2"
-              >
+              <button type="button" disabled={busy} onClick={() => void handleDownloadPdf()} className="btn btn-primary w-fit inline-flex items-center gap-2">
                 <Download size={15} />
                 {busy ? 'Building PDF...' : isHi ? `PDF डाउनलोड करें (${pages.length} पेज)` : `Download Combined PDF (${pages.length} pages)`}
               </button>
