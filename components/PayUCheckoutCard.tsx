@@ -1,9 +1,15 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Loader2, Lock, ShieldCheck, Tag } from 'lucide-react';
 import { useAuth } from './AuthProvider';
 import { submitHiddenPayUForm } from './PayUCheckoutButton';
+
+interface PublicPromoChip {
+  code: string;
+  type: 'percent' | 'flat';
+  value: number;
+}
 
 interface PayUCheckoutCardProps {
   itemId: string;
@@ -50,18 +56,35 @@ export function PayUCheckoutCard({
   const [appliedCoupon, setAppliedCoupon] = useState<AppliedCouponState | null>(null);
   const [couponLoading, setCouponLoading] = useState(false);
   const [couponError, setCouponError] = useState('');
+  const [publicPromos, setPublicPromos] = useState<PublicPromoChip[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/payu/public-coupons')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j: { ok?: boolean; coupons?: PublicPromoChip[] } | null) => {
+        if (!cancelled && j?.ok && Array.isArray(j.coupons)) {
+          setPublicPromos(j.coupons);
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const payableAmount = appliedCoupon ? appliedCoupon.finalAmount : Number(amount);
 
-  const handleApplyCoupon = async () => {
+  const handleApplyCoupon = async (overrideCode?: string) => {
     setCouponError('');
-    const clean = couponCode.trim().toUpperCase();
+    const clean = (overrideCode ?? couponCode).trim().toUpperCase();
     if (!clean) {
       setCouponError('Enter a coupon code first.');
       return;
     }
+    if (overrideCode) setCouponCode(clean);
     setCouponLoading(true);
     try {
       const res = await fetch('/api/payu/coupon-preview', {
@@ -288,13 +311,36 @@ export function PayUCheckoutCard({
           </div>
           <button
             type="button"
-            onClick={handleApplyCoupon}
+            onClick={() => handleApplyCoupon()}
             disabled={couponLoading || !couponCode.trim()}
             className="btn btn-ghost btn-sm min-h-[44px] shrink-0"
           >
             {couponLoading ? <Loader2 size={14} className="animate-spin" /> : 'Apply'}
           </button>
         </div>
+        {publicPromos.length > 0 ? (
+          <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+            <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+              Available:
+            </span>
+            {publicPromos.map((p) => (
+              <button
+                key={p.code}
+                type="button"
+                onClick={() => handleApplyCoupon(p.code)}
+                disabled={couponLoading}
+                className="rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-bold transition hover:brightness-110"
+                style={{
+                  borderColor: 'var(--border-glow)',
+                  background: 'var(--cyan-soft)',
+                  color: 'var(--cyan-text)'
+                }}
+              >
+                {p.code} · {p.type === 'percent' ? `${p.value}% OFF` : `₹${p.value} OFF`}
+              </button>
+            ))}
+          </div>
+        ) : null}
         {couponError ? (
           <span className="text-[11px]" style={{ color: '#fca5a5' }}>
             {couponError}

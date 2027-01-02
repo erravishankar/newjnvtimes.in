@@ -4,7 +4,7 @@ import { cookies } from 'next/headers';
 import { revalidatePath } from 'next/cache';
 import { getAdminAuth, getAdminDb } from '../../../lib/firebase-admin';
 
-const COUPON_CODE_RE = /^[A-Z0-9]{3,24}$/;
+const COUPON_CODE_RE = /^[A-Z0-9_-]{3,24}$/;
 
 export type CouponActionResult =
   | { ok: true; code: string; active?: boolean }
@@ -65,7 +65,7 @@ export async function createCouponAction(formData: FormData): Promise<CouponActi
   const auth = await requireAdminSession();
   if (!auth.ok) return auth;
 
-  const rawCode = String(formData.get('code') || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const rawCode = String(formData.get('code') || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
   if (!COUPON_CODE_RE.test(rawCode)) {
     return { ok: false, reason: 'invalid_code', httpStatus: 400 };
   }
@@ -119,10 +119,13 @@ export async function createCouponAction(formData: FormData): Promise<CouponActi
     return { ok: false, reason: 'duplicate_code', httpStatus: 409 };
   }
 
+  const isPublic = formData.get('isPublic') === 'on' || formData.get('isPublic') === 'true';
+
   const nowIso = new Date().toISOString();
   await ref.set({
     code: rawCode,
     active: true,
+    isPublic,
     usedCount: 0,
     type,
     value: Number(value.toFixed(2)),
@@ -146,7 +149,7 @@ export async function toggleCouponActiveAction(
   const auth = await requireAdminSession();
   if (!auth.ok) return auth;
 
-  const cleanCode = (code || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const cleanCode = (code || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
   if (!COUPON_CODE_RE.test(cleanCode)) {
     return { ok: false, reason: 'invalid_code', httpStatus: 400 };
   }
@@ -169,4 +172,29 @@ export async function toggleCouponActiveAction(
 
   revalidatePath('/admin/coupons');
   return { ok: true, code: cleanCode, active: Boolean(nextActive) };
+}
+
+export async function deleteCouponAction(code: string): Promise<CouponActionResult> {
+  const auth = await requireAdminSession();
+  if (!auth.ok) return auth;
+
+  const cleanCode = (code || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+  if (!COUPON_CODE_RE.test(cleanCode)) {
+    return { ok: false, reason: 'invalid_code', httpStatus: 400 };
+  }
+
+  const ref = auth.db.collection('coupons').doc(cleanCode);
+  const existing = await ref.get();
+  if (!existing.exists) {
+    return { ok: false, reason: 'coupon_not_found', httpStatus: 404 };
+  }
+
+  if (typeof ref.delete === 'function') {
+    await ref.delete();
+  } else {
+    await ref.set({ active: false, isPublic: false, updatedAt: new Date().toISOString() }, { merge: true });
+  }
+
+  revalidatePath('/admin/coupons');
+  return { ok: true, code: cleanCode, active: false };
 }

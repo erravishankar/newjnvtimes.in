@@ -1,12 +1,17 @@
 'use client';
 
 import { useState, useTransition } from 'react';
-import { CheckCircle2, Plus, Power } from 'lucide-react';
-import { createCouponAction, toggleCouponActiveAction } from '../app/admin/coupons/actions';
+import { Check, CheckCircle2, Copy, Plus, Power, Trash2 } from 'lucide-react';
+import {
+  createCouponAction,
+  deleteCouponAction,
+  toggleCouponActiveAction
+} from '../app/admin/coupons/actions';
 
 export interface AdminCouponRow {
   code: string;
   active: boolean;
+  isPublic?: boolean;
   type: 'percent' | 'flat';
   value: number;
   maxDiscount: number | null;
@@ -26,6 +31,10 @@ interface AdminCouponsClientProps {
 export function AdminCouponsClient({ coupons, nowMs }: AdminCouponsClientProps) {
   const [code, setCode] = useState('');
   const [type, setType] = useState<'percent' | 'flat'>('percent');
+  const [valueInput, setValueInput] = useState('');
+  const [maxDiscInput, setMaxDiscInput] = useState('');
+  const [isPublic, setIsPublic] = useState(true);
+  const [copiedCode, setCopiedCode] = useState('');
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
   const [isPending, startTransition] = useTransition();
 
@@ -34,7 +43,7 @@ export function AdminCouponsClient({ coupons, nowMs }: AdminCouponsClientProps) 
     setFeedback(null);
     const form = e.currentTarget;
     const formData = new FormData(form);
-    formData.set('code', code.toUpperCase().replace(/[^A-Z0-9]/g, ''));
+    formData.set('code', code.toUpperCase().replace(/[^A-Z0-9_-]/g, ''));
 
     startTransition(async () => {
       const res = await createCouponAction(formData);
@@ -44,8 +53,33 @@ export function AdminCouponsClient({ coupons, nowMs }: AdminCouponsClientProps) 
       }
       setFeedback({ ok: true, text: `Coupon ${res.code} created and active.` });
       setCode('');
+      setValueInput('');
+      setMaxDiscInput('');
       form.reset();
     });
+  };
+
+  const handleDelete = (row: AdminCouponRow) => {
+    if (typeof window !== 'undefined' && !window.confirm(`Delete coupon ${row.code}?`)) return;
+    setFeedback(null);
+    startTransition(async () => {
+      const res = await deleteCouponAction(row.code);
+      if (!res.ok) {
+        setFeedback({ ok: false, text: `Delete failed for ${row.code}: ${res.reason}` });
+        return;
+      }
+      setFeedback({ ok: true, text: `Coupon ${res.code} deleted.` });
+    });
+  };
+
+  const handleCopy = async (cpnCode: string) => {
+    try {
+      await navigator.clipboard.writeText(cpnCode);
+      setCopiedCode(cpnCode);
+      setTimeout(() => setCopiedCode((c) => (c === cpnCode ? '' : c)), 1500);
+    } catch {
+      // ignore
+    }
   };
 
   const handleToggle = (row: AdminCouponRow) => {
@@ -67,14 +101,44 @@ export function AdminCouponsClient({ coupons, nowMs }: AdminCouponsClientProps) 
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
       {/* Create Coupon Form */}
       <form onSubmit={handleCreate} className="panel-card glass" style={{ gap: 14 }}>
-        <h2 className="text-base font-bold inline-flex items-center gap-2">
-          <Plus size={16} style={{ color: 'var(--cyan-text)' }} />
-          Create New Coupon
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-base font-bold inline-flex items-center gap-2">
+            <Plus size={16} style={{ color: 'var(--cyan-text)' }} />
+            Create New Coupon
+          </h2>
+          <div className="flex flex-wrap gap-1.5 text-[11px]">
+            <button
+              type="button"
+              onClick={() => {
+                setCode('JNV50');
+                setType('flat');
+                setValueInput('50');
+                setMaxDiscInput('');
+                setIsPublic(true);
+              }}
+              className="btn btn-ghost btn-sm"
+            >
+              Preset: JNV50 (₹50)
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setCode('WELCOME20');
+                setType('percent');
+                setValueInput('20');
+                setMaxDiscInput('150');
+                setIsPublic(true);
+              }}
+              className="btn btn-ghost btn-sm"
+            >
+              Preset: WELCOME20 (20%)
+            </button>
+          </div>
+        </div>
 
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <div className="field">
-            <label className="field-label" htmlFor="cpn-code">Code (alphanumeric, 3–24)</label>
+            <label className="field-label" htmlFor="cpn-code">Code (A-Z, 0-9, _ or -, 3–24)</label>
             <input
               id="cpn-code"
               name="code"
@@ -83,7 +147,7 @@ export function AdminCouponsClient({ coupons, nowMs }: AdminCouponsClientProps) 
               placeholder="SAVE20"
               className="control-input min-h-[44px]"
               value={code}
-              onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 24))}
+              onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 24))}
             />
           </div>
 
@@ -115,6 +179,8 @@ export function AdminCouponsClient({ coupons, nowMs }: AdminCouponsClientProps) 
               required
               placeholder={type === 'percent' ? '20' : '100'}
               className="control-input min-h-[44px]"
+              value={valueInput}
+              onChange={(e) => setValueInput(e.target.value)}
             />
           </div>
 
@@ -129,6 +195,8 @@ export function AdminCouponsClient({ coupons, nowMs }: AdminCouponsClientProps) 
                 min="0"
                 placeholder="200"
                 className="control-input min-h-[44px]"
+                value={maxDiscInput}
+                onChange={(e) => setMaxDiscInput(e.target.value)}
               />
             </div>
           )}
@@ -182,6 +250,16 @@ export function AdminCouponsClient({ coupons, nowMs }: AdminCouponsClientProps) 
           </div>
         </div>
 
+        <label className="inline-flex items-center gap-2 text-xs font-medium cursor-pointer">
+          <input
+            type="checkbox"
+            name="isPublic"
+            checked={isPublic}
+            onChange={(e) => setIsPublic(e.target.checked)}
+          />
+          <span>Show as clickable &ldquo;Tap to Apply&rdquo; promo chip on Checkout</span>
+        </label>
+
         {feedback && (
           <p
             role="status"
@@ -220,6 +298,7 @@ export function AdminCouponsClient({ coupons, nowMs }: AdminCouponsClientProps) 
                 <th className="py-2 pr-3">Items</th>
                 <th className="py-2 pr-3">Expires</th>
                 <th className="py-2 pr-3">Status</th>
+                <th className="py-2 pr-3">Actions</th>
                 <th className="py-2">Created</th>
               </tr>
             </thead>
@@ -255,11 +334,33 @@ export function AdminCouponsClient({ coupons, nowMs }: AdminCouponsClientProps) 
                         type="button"
                         disabled={isPending}
                         onClick={() => handleToggle(c)}
-                        className={`btn btn-sm min-h-[44px] ${c.active ? 'btn-primary' : 'btn-ghost'}`}
+                        className={`btn btn-sm min-h-[40px] ${c.active ? 'btn-primary' : 'btn-ghost'}`}
                       >
                         <Power size={12} />
                         {c.active ? 'Active' : 'Disabled'}
                       </button>
+                    </td>
+                    <td className="py-3 pr-3 whitespace-nowrap">
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => handleCopy(c.code)}
+                          className="btn btn-ghost btn-sm min-h-[38px]"
+                          aria-label={`Copy ${c.code}`}
+                        >
+                          {copiedCode === c.code ? <Check size={13} /> : <Copy size={13} />}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={isPending}
+                          onClick={() => handleDelete(c)}
+                          className="btn btn-ghost btn-sm min-h-[38px]"
+                          style={{ color: '#f87171' }}
+                          aria-label={`Delete ${c.code}`}
+                        >
+                          <Trash2 size={13} />
+                        </button>
+                      </div>
                     </td>
                     <td className="py-3 whitespace-nowrap" style={{ color: 'var(--text-muted)' }}>
                       {c.createdAt ? c.createdAt.slice(0, 10) : '—'}

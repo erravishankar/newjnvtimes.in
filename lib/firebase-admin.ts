@@ -41,6 +41,7 @@ export interface AdminFirestoreLike {
       id: string;
       get: () => Promise<AdminDocSnapshot>;
       set: (data: unknown, opts?: unknown) => Promise<void>;
+      delete?: () => Promise<void>;
     };
     where: (field: string, op: string, value: unknown) => {
       limit: (n: number) => { get: () => Promise<AdminQuerySnapshot> };
