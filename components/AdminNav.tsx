@@ -36,6 +36,14 @@ const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
       { href: '/admin/payouts', label: 'Payouts' },
       { href: '/admin/payout-alerts', label: 'Clawback Alerts' }
     ]
+  },
+  {
+    label: 'System',
+    links: [
+      { href: '/admin/status', label: 'Health' },
+      { href: '/admin/seed', label: 'Seed' },
+      { href: '/admin/backup', label: 'Backup' }
+    ]
   }
 ];
 

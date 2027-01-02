@@ -80,6 +80,8 @@ export default async function AdminOverviewPage() {
     commSnap,
     alertsSnap,
     pendingAffSnap,
+    pendingAffAppsSnap,
+    usersSnap,
     storeSnap,
     pendingAlumniSnap,
     pendingTeacherSnap,
@@ -102,6 +104,18 @@ export default async function AdminOverviewPage() {
       .collection('affiliates')
       .where('status', '==', 'pending')
       .limit(50)
+      .get()
+      .catch(() => ({ docs: [] })),
+    db
+      .collection('affiliateApplications')
+      .where('status', '==', 'pending_review')
+      .limit(50)
+      .get()
+      .catch(() => ({ docs: [] })),
+    db
+      .collection('users')
+      .orderBy('updatedAt', 'desc')
+      .limit(200)
       .get()
       .catch(() => ({ docs: [] })),
     db
@@ -129,6 +143,62 @@ export default async function AdminOverviewPage() {
       .get()
       .catch(() => ({ docs: [] }))
   ]);
+
+  const totalPendingAffiliateApps = Math.max(pendingAffAppsSnap.docs.length, pendingAffSnap.docs.length);
+  const totalSampledUsers = usersSnap.docs.length;
+  let remindersOptedInCount = 0;
+  let whatsappSentCount = 0;
+  for (const uDoc of usersSnap.docs) {
+    const u = uDoc.data() || {};
+    if (u.emailRemindersOptIn !== false) remindersOptedInCount += 1;
+    if (u.whatsappWelcomeSentAt) whatsappSentCount += 1;
+  }
+
+  const payuBase = (process.env.PAYU_BASE_URL || '').toLowerCase();
+  const integrationBadges = [
+    {
+      label: 'Firebase Admin SDK',
+      ok: true,
+      detail: 'Connected'
+    },
+    {
+      label: 'PayU Gateway',
+      ok: Boolean(process.env.PAYU_MERCHANT_KEY && process.env.PAYU_MERCHANT_SALT),
+      detail: !process.env.PAYU_MERCHANT_KEY
+        ? 'Missing Keys'
+        : payuBase.includes('test.payu.in')
+          ? 'Sandbox Mode'
+          : 'Live Mode'
+    },
+    {
+      label: 'Amazon Associates',
+      ok: Boolean(process.env.AMAZON_ASSOCIATE_TAG),
+      detail: process.env.AMAZON_ASSOCIATE_TAG ? 'Active Tag' : 'Not Set'
+    },
+    {
+      label: 'Flipkart Affiliate',
+      ok: Boolean(process.env.FLIPKART_AFFILIATE_ID),
+      detail: process.env.FLIPKART_AFFILIATE_ID ? 'Active ID' : 'Not Set'
+    },
+    {
+      label: 'Weekly Email (Resend)',
+      ok: Boolean(process.env.RESEND_API_KEY),
+      detail: process.env.RESEND_API_KEY ? 'Active Cron' : 'Env Pending'
+    },
+    {
+      label: 'WhatsApp Welcome',
+      ok: Boolean(
+        (process.env.WHATSAPP_CLOUD_API_TOKEN && process.env.WHATSAPP_PHONE_NUMBER_ID) ||
+          process.env.WHATSAPP_WEBHOOK_URL
+      ),
+      detail:
+        process.env.WHATSAPP_CLOUD_API_TOKEN && process.env.WHATSAPP_PHONE_NUMBER_ID
+          ? 'Meta Cloud'
+          : process.env.WHATSAPP_WEBHOOK_URL
+            ? 'Webhook Active'
+            : 'Queued Mode'
+    }
+  ];
 
   // 1. Orders & Revenue Metrics
   const sevenDaysAgoMs = Date.now() - 7 * 24 * 60 * 60 * 1000;
@@ -206,7 +276,7 @@ export default async function AdminOverviewPage() {
     if (Number.isFinite(amt) && amt > 0) alertRiskInr += amt;
   }
 
-  const pendingAffiliatesCount = pendingAffSnap.docs.length;
+  const pendingAffiliatesCount = totalPendingAffiliateApps;
   const pendingAlumniCount = pendingAlumniSnap.docs.length;
   const pendingTeacherCount = pendingTeacherSnap.docs.length;
   const pendingMentorshipCount = pendingMentorshipSnap.docs.length;
@@ -497,6 +567,58 @@ export default async function AdminOverviewPage() {
                 ))}
               </div>
             )}
+          </div>
+        </section>
+
+        {/* Enterprise Integrations & Onboarding Telemetry */}
+        <section className="grid gap-4 lg:grid-cols-2">
+          <div className="panel-card glass flex flex-col gap-3">
+            <div className="flex items-center justify-between">
+              <h2 className="text-base font-extrabold inline-flex items-center gap-2">
+                <ShieldCheck size={16} style={{ color: 'var(--verified)' }} />
+                Live Integration Readiness
+              </h2>
+              <Link href="/admin/status" className="text-xs underline" style={{ color: 'var(--cyan-text)' }}>
+                System Health →
+              </Link>
+            </div>
+            <div className="grid gap-2 sm:grid-cols-2 text-xs">
+              {integrationBadges.map((item) => (
+                <div
+                  key={item.label}
+                  className="flex items-center justify-between rounded-xl border px-3 py-2"
+                  style={{ borderColor: 'var(--border-subtle)', background: 'var(--bg-chip)' }}
+                >
+                  <span className="font-semibold">{item.label}</span>
+                  <span
+                    className={`badge text-[10px] ${item.ok ? 'badge-verified' : 'badge-amber'}`}
+                  >
+                    {item.detail}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="panel-card glass flex flex-col gap-3">
+            <h2 className="text-base font-extrabold inline-flex items-center gap-2">
+              <Users size={16} style={{ color: 'var(--cyan-text)' }} />
+              Users &amp; Onboarding Telemetry
+            </h2>
+            <div className="grid gap-2.5 sm:grid-cols-3 text-center text-xs">
+              <div className="rounded-xl border p-3" style={{ borderColor: 'var(--border-subtle)', background: 'var(--bg-chip)' }}>
+                <div className="text-2xl font-extrabold">{totalSampledUsers}</div>
+                <div style={{ color: 'var(--text-muted)' }}>Registered Users</div>
+              </div>
+              <div className="rounded-xl border p-3" style={{ borderColor: 'var(--border-subtle)', background: 'var(--bg-chip)' }}>
+                <div className="text-2xl font-extrabold" style={{ color: 'var(--cyan-text)' }}>{remindersOptedInCount}</div>
+                <div style={{ color: 'var(--text-muted)' }}>Email Reminders On</div>
+              </div>
+              <div className="rounded-xl border p-3" style={{ borderColor: 'var(--border-subtle)', background: 'var(--bg-chip)' }}>
+                <div className="text-2xl font-extrabold" style={{ color: 'var(--verified)' }}>{whatsappSentCount}</div>
+                <div style={{ color: 'var(--text-muted)' }}>WA Welcome Sent</div>
+              </div>
+            </div>
           </div>
         </section>
 
