@@ -2,7 +2,10 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ReceiptDownloadButton } from '../../../components/ReceiptDownloadButton';
 import { ClearCartOnPaid } from '../../../components/ClearCartOnPaid';
+import { VerifyPaymentButton } from '../../../components/VerifyPaymentButton';
 import { getAdminDb } from '../../../lib/firebase-admin';
+import { verifyPayUTransaction } from '../../../lib/payu';
+import { processPayUEventTransaction } from '../../../lib/payu-tx';
 
 export const dynamic = 'force-dynamic';
 
@@ -76,7 +79,22 @@ export default async function PaymentStatusPage({
     try {
       const db = await getAdminDb();
       if (db) {
-        const snap = await db.collection('orders').doc(txnid).get();
+        let snap = await db.collection('orders').doc(txnid).get();
+
+        // Auto server-to-server reconciliation if order is still pending
+        if (snap.exists && String(snap.data()?.status || 'pending').toLowerCase() === 'pending') {
+          const verified = await verifyPayUTransaction(txnid);
+          if (
+            verified.ok &&
+            verified.found &&
+            verified.payload &&
+            (verified.status === 'success' || verified.status === 'failure')
+          ) {
+            await processPayUEventTransaction(db, verified.payload, 'webhook').catch(() => null);
+            snap = await db.collection('orders').doc(txnid).get();
+          }
+        }
+
         if (snap.exists) {
           const d = snap.data() || {};
           const rawStatus = String(d.status || 'pending').toLowerCase();
@@ -255,9 +273,19 @@ export default async function PaymentStatusPage({
 
           <div className="print:hidden no-print flex flex-wrap gap-2 pt-1">
             {isPaid ? (
-              <Link href="/my-courses" className="btn btn-primary btn-sm min-h-[44px]">
-                Go to My Courses →
-              </Link>
+              <>
+                {order?.itemId ? (
+                  <Link
+                    href={`/courses/${encodeURIComponent(order.itemId)}/learn`}
+                    className="btn btn-primary btn-sm min-h-[44px]"
+                  >
+                    Start Exclusive Lessons →
+                  </Link>
+                ) : null}
+                <Link href="/my-courses" className="btn btn-ghost btn-sm min-h-[44px]">
+                  Go to My Courses →
+                </Link>
+              </>
             ) : isFailed && order?.itemId ? (
               <Link
                 href={`/checkout/${encodeURIComponent(order.itemId)}`}
@@ -265,6 +293,8 @@ export default async function PaymentStatusPage({
               >
                 Retry Payment →
               </Link>
+            ) : order ? (
+              <VerifyPaymentButton txnid={order.txnid} />
             ) : null}
             <Link href="/orders" className="btn btn-ghost btn-sm min-h-[44px]">
               My Orders &amp; Receipts

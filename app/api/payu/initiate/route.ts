@@ -8,7 +8,8 @@ import {
   CANONICAL_SITE_URL,
   createPayURequestHash,
   formatPayUAmount,
-  getPayUConfig
+  getPayUConfig,
+  sanitizePayUField
 } from '../../../../lib/payu';
 import {
   evaluateCoupon,
@@ -306,14 +307,17 @@ export async function POST(req: Request) {
     updatedAt: nowIso
   });
 
-  // 6. Sign PayU SHA-512 request hash using server-verified values ONLY
+  // 6. Sign PayU SHA-512 request hash using PayU-safe sanitized values ONLY
+  const payuProductInfo = sanitizePayUField(itemTitle, 90);
+  const payuFirstName = sanitizePayUField(firstname, 50);
+
   const hash = createPayURequestHash(
     {
       key: config.key,
       txnid,
       amount: amountStr,
-      productinfo: itemTitle,
-      firstname,
+      productinfo: payuProductInfo,
+      firstname: payuFirstName,
       email,
       udf1: refCode,
       udf2: itemId,
@@ -328,8 +332,8 @@ export async function POST(req: Request) {
     key: config.key,
     txnid,
     amount: amountStr,
-    productinfo: itemTitle,
-    firstname,
+    productinfo: payuProductInfo,
+    firstname: payuFirstName,
     email,
     phone,
     surl: callbackUrl,

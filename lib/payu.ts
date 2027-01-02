@@ -137,6 +137,111 @@ export function formatPayUAmount(amount: number): string {
   return Number(amount).toFixed(2);
 }
 
+/**
+ * Strip characters that PayU hosted checkout mutates/truncates before hashing.
+ */
+export function sanitizePayUField(raw: string, maxLen = 80): string {
+  const cleaned = String(raw || '')
+    .normalize('NFKD')
+    .replace(/[^\x20-\x7E]/g, ' ')
+    .replace(/[^a-zA-Z0-9 ._-]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, maxLen);
+  return cleaned || 'JNVTimes Order';
+}
+
+export interface PayUVerifyResult {
+  ok: boolean;
+  found: boolean;
+  status?: 'success' | 'failure' | 'pending';
+  payload?: Record<string, string>;
+  rawStatus?: string;
+}
+
+/**
+ * Official PayU Server-to-Server `verify_payment` fallback.
+ * Uses `sha512(key|verify_payment|txnid|salt)` against info.payu.in (live) or test.payu.in (sandbox).
+ */
+export async function verifyPayUTransaction(
+  txnid: string,
+  configOverride?: PayUConfig | null
+): Promise<PayUVerifyResult> {
+  const config = configOverride ?? getPayUConfig();
+  const cleanTxn = (txnid || '').trim();
+  if (!config || !cleanTxn) {
+    return { ok: false, found: false };
+  }
+
+  const isSandbox = config.baseUrl.toLowerCase().includes('test.payu.in');
+  const endpoint = isSandbox
+    ? 'https://test.payu.in/merchant/postservice.php?form=2'
+    : 'https://info.payu.in/merchant/postservice.php?form=2';
+
+  const hash = crypto
+    .createHash('sha512')
+    .update(`${config.key}|verify_payment|${cleanTxn}|${config.salt}`, 'utf8')
+    .digest('hex')
+    .toLowerCase();
+
+  const body = new URLSearchParams({
+    key: config.key,
+    command: 'verify_payment',
+    var1: cleanTxn,
+    hash
+  });
+
+  try {
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: body.toString(),
+      cache: 'no-store'
+    });
+    if (!res.ok) return { ok: false, found: false };
+
+    const json = (await res.json()) as {
+      status?: number;
+      transaction_details?: Record<string, Record<string, unknown>>;
+    };
+    const details = json?.transaction_details?.[cleanTxn];
+    if (!details || typeof details !== 'object') {
+      return { ok: true, found: false };
+    }
+
+    const rawStatus = String(details.status || '').trim().toLowerCase();
+    const mappedStatus: 'success' | 'failure' | 'pending' =
+      rawStatus === 'success'
+        ? 'success'
+        : rawStatus === 'failure' || rawStatus === 'failed' || rawStatus === 'bounced' || rawStatus === 'dropped'
+          ? 'failure'
+          : 'pending';
+
+    return {
+      ok: true,
+      found: true,
+      status: mappedStatus,
+      rawStatus,
+      payload: {
+        txnid: cleanTxn,
+        status: mappedStatus,
+        mihpayid: String(details.mihpayid || ''),
+        amount: String(details.amt || details.transaction_amount || ''),
+        mode: String(details.mode || ''),
+        udf1: String(details.udf1 || ''),
+        udf2: String(details.udf2 || ''),
+        udf3: String(details.udf3 || ''),
+        udf4: String(details.udf4 || ''),
+        udf5: String(details.udf5 || ''),
+        bank_ref_num: String(details.bank_ref_num || ''),
+        unmappedstatus: String(details.unmappedstatus || '')
+      }
+    };
+  } catch {
+    return { ok: false, found: false };
+  }
+}
+
 export function generatePayUTxnId(prefix = 'JNV'): string {
   const rand = crypto.randomBytes(4).toString('hex').toUpperCase();
   return `${prefix}${Date.now().toString(36).toUpperCase()}${rand}`.slice(0, 30);
